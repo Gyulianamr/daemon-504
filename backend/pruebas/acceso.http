@@ -1,8 +1,3 @@
-# ═══════════════════════════════════════════════════════════════════
-# ESTA PARTE LA TIENE QUE INTEGRAR: Genesis Medina
-# Tarea A4-01 · Rama: feature/a4-base · Fecha límite: miércoles 25 de noviembre
-# Commit: "test(auth): pruebas de acceso y del encabezado Bearer"
-# ═══════════════════════════════════════════════════════════════════
 # Pruebas de /api/acceso. Enviarlas EN ORDEN con REST Client.
 # Antes: npm run db:preparar y npm run dev.
 # Desde ahora TODAS las rutas del jugador usan "Authorization: Bearer {{token}}" (ya no X-Usuario-Id).

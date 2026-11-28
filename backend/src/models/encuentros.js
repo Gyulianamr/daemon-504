@@ -1,8 +1,3 @@
-/* ═══════════════════════════════════════════════════════════════════
- * ESTA PARTE LA TIENE QUE INTEGRAR: Genesis Medina
- * Tarea A3-03 · Rama: feature/a3-jugador · Turno 1 (fecha máxima: miércoles 18 de noviembre)
- * Commit: "feat(db): modelo de encuentros"
- * ═══════════════════════════════════════════════════════════════════ */
 // Consultas del combate activo (máximo uno por personaje). Devuelve la misma forma que
 // partida.encuentro del Front-End: { id, rival: { criaturaId, nivel, vida }, guardianId, activaId, turno }.
 import { actualizarFila } from '../db/pool.js';

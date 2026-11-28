@@ -1,8 +1,3 @@
-/* ═══════════════════════════════════════════════════════════════════
- * ESTA PARTE LA TIENE QUE INTEGRAR: Genesis Medina
- * Tarea A4-01 · Rama: feature/a4-base · Fecha límite: miércoles 25 de noviembre
- * Commit: "feat(api): cliente de la API con Bearer y manejo de errores"
- * ═══════════════════════════════════════════════════════════════════ */
 // Cliente de la API: todas las peticiones del Front-End al Back-End pasan por aquí.
 // Agrega la dirección de la API, envía y recibe JSON, identifica al usuario con su token
 // (Authorization: Bearer) y convierte las respuestas { "error": "..." } en un ErrorJuego con su código HTTP.

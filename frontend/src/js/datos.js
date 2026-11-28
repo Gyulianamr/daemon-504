@@ -1,8 +1,3 @@
-/* ═══════════════════════════════════════════════════════════════════
- * ESTA PARTE LA TIENE QUE INTEGRAR: Genesis Medina
- * Tarea A4-01 · Rama: feature/a4-base · Fecha límite: miércoles 25 de noviembre
- * Commit: "feat(datos): leer el catálogo desde la API"
- * ═══════════════════════════════════════════════════════════════════ */
 // Carga los datos fijos del juego (criaturas, zonas, objetos, tipos y eventos) desde la API: GET /api/catalogo.
 // Como el catálogo no cambia durante la partida, se pide una sola vez.
 import { api } from './api.js';

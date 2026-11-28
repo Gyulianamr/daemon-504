@@ -1,8 +1,3 @@
-/* ═══════════════════════════════════════════════════════════════════
- * ESTA PARTE LA TIENE QUE INTEGRAR: Genesis Medina
- * Tarea A4-01 · Rama: feature/a4-base · Fecha límite: miércoles 25 de noviembre
- * Commit: "feat(acceso): sesión con token en el Front-End"
- * ═══════════════════════════════════════════════════════════════════ */
 import { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import Mensaje from '../../components/Mensaje.jsx';
 import { EVENTO_SESION_VENCIDA } from '../api.js';

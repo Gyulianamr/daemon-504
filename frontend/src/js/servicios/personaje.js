@@ -1,8 +1,3 @@
-/* ═══════════════════════════════════════════════════════════════════
- * ESTA PARTE LA TIENE QUE INTEGRAR: Genesis Medina
- * Tarea A4-02 · Rama: feature/a4-personaje · Fecha límite: jueves 26 de noviembre
- * Commit: "feat(personaje): crear y consultar el personaje en la API"
- * ═══════════════════════════════════════════════════════════════════ */
 // Personaje del jugador. Los 300 bytes, los objetos iniciales y el nivel de la criatura los pone el servidor.
 import { api } from '../api.js';
 

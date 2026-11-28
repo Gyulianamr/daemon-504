@@ -1,8 +1,3 @@
-/* ═══════════════════════════════════════════════════════════════════
- * ESTA PARTE LA TIENE QUE INTEGRAR: Genesis Medina
- * Tarea A3-01 · Rama: feature/a3-servidor · Turno 1 (fecha máxima: miércoles 18 de noviembre)
- * Commit: "chore(api): crear proyecto Node con Express"
- * ═══════════════════════════════════════════════════════════════════ */
 import js from '@eslint/js';
 import globals from 'globals';
 

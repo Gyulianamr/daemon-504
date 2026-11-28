@@ -1,8 +1,3 @@
-/* ═══════════════════════════════════════════════════════════════════
- * ESTA PARTE LA TIENE QUE INTEGRAR: Genesis Medina
- * Tarea A4-02 · Rama: feature/a4-personaje · Fecha límite: jueves 26 de noviembre
- * Commit: "feat(historial): consultar el historial en la API"
- * ═══════════════════════════════════════════════════════════════════ */
 // Historial de la partida. El servidor lo escribe en cada acción; aquí solo se consulta.
 import { api } from '../api.js';
 

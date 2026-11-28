@@ -1,8 +1,3 @@
-/* ═══════════════════════════════════════════════════════════════════
- * ESTA PARTE LA TIENE QUE INTEGRAR: Genesis Medina
- * Tarea A3-02 · Rama: feature/a3-base-datos · Turno 1 (fecha máxima: miércoles 18 de noviembre)
- * Commit: "feat(catalogo): leer el catálogo desde la base de datos"
- * ═══════════════════════════════════════════════════════════════════ */
 // Lee el catálogo (datos fijos del juego) y lo arma con la MISMA forma que los JSON del Front-End
 // (criaturas, zonas, objetos, tipos, eventos). Como no cambia, se lee una vez y queda en memoria.
 import { pool } from '../db/pool.js';

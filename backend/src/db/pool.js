@@ -1,8 +1,3 @@
-/* ═══════════════════════════════════════════════════════════════════
- * ESTA PARTE LA TIENE QUE INTEGRAR: Genesis Medina
- * Tarea A3-02 · Rama: feature/a3-base-datos · Turno 1 (fecha máxima: miércoles 18 de noviembre)
- * Commit: "feat(db): conexión a PostgreSQL y transacciones"
- * ═══════════════════════════════════════════════════════════════════ */
 // Conexión a PostgreSQL (Supabase). Las consultas que solo leen usan pool directamente;
 // las acciones que cambian la partida usan transaccion() para guardar todo junto o nada.
 import pg from 'pg';

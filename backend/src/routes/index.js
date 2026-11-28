@@ -1,8 +1,3 @@
-/* ═══════════════════════════════════════════════════════════════════
- * ESTA PARTE LA TIENE QUE INTEGRAR: Genesis Medina
- * Tarea A4-01 · Rama: feature/a4-base · Fecha límite: miércoles 25 de noviembre
- * Commit: "feat(auth): endpoints de /api/acceso con sesión por token"
- * ═══════════════════════════════════════════════════════════════════ */
 // Punto de entrada de todas las rutas de la API (se monta en /api).
 // Cada módulo nuevo agrega aquí su línea con su prefijo.
 import { Router } from 'express';

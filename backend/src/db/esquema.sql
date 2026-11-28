@@ -1,8 +1,3 @@
--- ═══════════════════════════════════════════════════════════════════
--- ESTA PARTE LA TIENE QUE INTEGRAR: Genesis Medina
--- Tarea A4-01 · Rama: feature/a4-base · Fecha límite: miércoles 25 de noviembre
--- Commit: "feat(db): contraseña cifrada y tabla de sesiones"
--- ═══════════════════════════════════════════════════════════════════
 -- Modelo de datos de DAEMON 504: 10 tablas de catálogo (datos fijos del juego) y 8 de partida
 -- (lo de cada jugador). npm run db:preparar ejecuta este archivo: borra todo y lo vuelve a crear.
 

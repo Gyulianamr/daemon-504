@@ -1,4 +1,3 @@
-<!-- ESTA PARTE LA TIENE QUE INTEGRAR: Genesis Medina · Tarea A4-01 · Rama: feature/a4-base · Commit: "test(auth): pruebas de acceso y del encabezado Bearer" -->
 # backend/
 
 API REST de DAEMON 504: **Node.js 20+ · Express 5 · PostgreSQL (Supabase)**.

@@ -1,8 +1,3 @@
-/* ═══════════════════════════════════════════════════════════════════
- * ESTA PARTE LA TIENE QUE INTEGRAR: Genesis Medina
- * Tarea A4-01 · Rama: feature/a4-base · Fecha límite: miércoles 25 de noviembre
- * Commit: "feat(acceso): sesión con token en el Front-End"
- * ═══════════════════════════════════════════════════════════════════ */
 // Registro, inicio y cierre de sesión contra la API (/api/acceso).
 // La API responde { usuario: { id, correo }, token }; se guarda en el navegador y api.js envía el token en cada petición.
 import { api, ErrorJuego, leerSesion, guardarSesion, borrarSesion } from '../api.js';
