@@ -43,10 +43,18 @@
   font-size: var(--texto-lg);
 }
 
-.combate__acciones {
+.combate__acciones,
+.acciones-captura {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
   gap: var(--espacio-1);
+}
+
+.combate__accion,
+.acciones-captura .boton {
+  flex: 1 1 140px;
 }
 
 .combate__nota {
