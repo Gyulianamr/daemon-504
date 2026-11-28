@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import Mensaje from '../../components/Mensaje.jsx';
 import { EVENTO_SESION_VENCIDA } from '../api.js';
 import {
@@ -15,6 +15,7 @@ export function SesionProvider({ children }) {
   const [personaje, setPersonaje] = useState(null);
   const [cargando, setCargando] = useState(true);
   const [errorCarga, setErrorCarga] = useState('');
+  const montado = useRef(false);
 
   const actualizarSesion = useCallback((sesion) => {
     setUsuario(sesion.usuario);
@@ -23,31 +24,36 @@ export function SesionProvider({ children }) {
 
   const refrescar = useCallback(async () => {
     const sesion = await obtenerSesion();
-    actualizarSesion(sesion);
-    setErrorCarga('');
+    if (montado.current) {
+      actualizarSesion(sesion);
+      setErrorCarga('');
+    }
     return sesion;
   }, [actualizarSesion]);
 
   const iniciarSesion = useCallback(async (correo, contrasena) => {
     const sesion = await iniciarSesionServicio(correo, contrasena);
-    actualizarSesion(sesion);
+    if (montado.current) actualizarSesion(sesion);
     return sesion;
   }, [actualizarSesion]);
 
   const registrarse = useCallback(async (correo, contrasena) => {
     const sesion = await registrarseServicio(correo, contrasena);
-    actualizarSesion(sesion);
+    if (montado.current) actualizarSesion(sesion);
     return sesion;
   }, [actualizarSesion]);
 
   const cerrarSesion = useCallback(async () => {
     await cerrarSesionServicio();
-    setUsuario(null);
-    setPersonaje(null);
+    if (montado.current) {
+      setUsuario(null);
+      setPersonaje(null);
+    }
   }, []);
 
   useEffect(() => {
     let activo = true;
+    montado.current = true;
 
     refrescar()
       .catch((error) => {
@@ -63,6 +69,7 @@ export function SesionProvider({ children }) {
 
     return () => {
       activo = false;
+      montado.current = false;
     };
   }, [refrescar]);
 

@@ -4,6 +4,7 @@
 const URL_API = import.meta.env.VITE_API_URL || 'http://localhost:3000/api';
 const CLAVE_SESION = 'daemon504-sesion';
 export const EVENTO_SESION_VENCIDA = 'daemon504:sesion-vencida';
+let sesionVencidaNotificada = false;
 
 // Error con código HTTP (status) y mensaje para mostrar al usuario. status 0 = no hubo respuesta.
 export class ErrorJuego extends Error {
@@ -17,13 +18,40 @@ export class ErrorJuego extends Error {
 // La partida NO se guarda aquí: vive en la base de datos.
 export function leerSesion() {
   try {
-    return JSON.parse(localStorage.getItem(CLAVE_SESION));
+    const valor = localStorage.getItem(CLAVE_SESION);
+    if (valor === null) return null;
+
+    const sesion = JSON.parse(valor);
+    if (!sesion?.usuario || typeof sesion.token !== 'string' || !sesion.token.trim()) {
+      borrarSesion();
+      return null;
+    }
+
+    return sesion;
   } catch {
+    borrarSesion();
     return null;
   }
 }
-export const guardarSesion = (sesion) => localStorage.setItem(CLAVE_SESION, JSON.stringify(sesion));
-export const borrarSesion = () => localStorage.removeItem(CLAVE_SESION);
+export const guardarSesion = (sesion) => {
+  sesionVencidaNotificada = false;
+  localStorage.setItem(CLAVE_SESION, JSON.stringify(sesion));
+};
+export const borrarSesion = () => {
+  try {
+    localStorage.removeItem(CLAVE_SESION);
+  } catch {
+    // El almacenamiento puede estar bloqueado por el navegador.
+  }
+};
+
+function esRutaPublicaSesion(ruta) {
+  return (
+    ruta === '/acceso/iniciar-sesion' ||
+    ruta === '/acceso/registro' ||
+    ruta === '/acceso/cerrar-sesion'
+  );
+}
 
 async function pedir(metodo, ruta, cuerpo) {
   const encabezados = { 'Content-Type': 'application/json' };
@@ -43,9 +71,9 @@ async function pedir(metodo, ruta, cuerpo) {
 
   const datos = respuesta.status === 204 ? null : await respuesta.json().catch(() => null);
   if (!respuesta.ok) {
-    // 401 con una sesión guardada = el token venció o ya no es válido: se borra y se avisa a la app.
-    // (Un 401 al iniciar sesión sin sesión previa solo significa "contraseña incorrecta".)
-    if (respuesta.status === 401 && sesion) {
+    // Los 401 de acceso son credenciales incorrectas; los demás indican que se requiere acceso.
+    if (respuesta.status === 401 && !esRutaPublicaSesion(ruta) && !sesionVencidaNotificada) {
+      sesionVencidaNotificada = true;
       borrarSesion();
       window.dispatchEvent(new Event(EVENTO_SESION_VENCIDA));
     }
