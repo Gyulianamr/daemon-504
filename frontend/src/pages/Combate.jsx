@@ -216,7 +216,6 @@ export default function Combate() {
               <div className="combate__acciones">
                 <Boton
                   className="combate__accion"
-                  ancho
                   disabled={enviando}
                   onClick={alAtacar}
                 >
@@ -225,7 +224,6 @@ export default function Combate() {
                 <Boton
                   className="combate__accion"
                   variante="secundario"
-                  ancho
                   disabled={enviando || encuentro.curaballs <= 0}
                   onClick={alUsarCuraball}
                 >
@@ -235,7 +233,6 @@ export default function Combate() {
                   <Boton
                     className="combate__accion"
                     variante="secundario"
-                    ancho
                     disabled={enviando}
                     onClick={alHuir}
                   >

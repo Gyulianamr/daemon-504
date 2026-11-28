@@ -22,7 +22,6 @@ export default function AccionesCaptura({
         <Boton
           key={esfera.id}
           variante="principal"
-          ancho
           disabled={deshabilitado || esfera.cantidad <= 0}
           onClick={() => alCapturar(esfera.id)}
         >
