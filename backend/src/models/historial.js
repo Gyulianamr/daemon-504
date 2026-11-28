@@ -1,8 +1,3 @@
-/* ═══════════════════════════════════════════════════════════════════
- * ESTA PARTE LA TIENE QUE INTEGRAR: Genesis Medina
- * Tarea A3-03 · Rama: feature/a3-jugador · Turno 1 (fecha máxima: miércoles 18 de noviembre)
- * Commit: "feat(historial): modelo del historial"
- * ═══════════════════════════════════════════════════════════════════ */
 // Consultas del historial de cada personaje. tipo = null significa «todos los tipos».
 
 export async function insertar(db, personajeId, tipo, texto) {

@@ -1,8 +1,3 @@
-/* ═══════════════════════════════════════════════════════════════════
- * ESTA PARTE LA TIENE QUE INTEGRAR: Genesis Medina
- * Tarea A3-01 · Rama: feature/a3-servidor · Turno 1 (fecha máxima: miércoles 18 de noviembre)
- * Commit: "feat(api): errores y validaciones comunes"
- * ═══════════════════════════════════════════════════════════════════ */
 // Validaciones de formato que usan los controladores antes de llamar a un servicio.
 // Si el dato no sirve, responden 400 con el mensaje que se les pasa.
 import { fallar } from './ErrorApi.js';

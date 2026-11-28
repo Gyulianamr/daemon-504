@@ -1,11 +1,21 @@
-/* ═══════════════════════════════════════════════════════════════════
- * ESTA PARTE LA TIENE QUE INTEGRAR: Genesis Medina
- * Tarea A3-03 · Rama: feature/a3-jugador · Turno 1 (fecha máxima: miércoles 18 de noviembre)
- * Commit: "feat(db): modelos de usuarios y personajes"
- * ═══════════════════════════════════════════════════════════════════ */
-// Consultas de la tabla usuarios. Por ahora solo se usa para identificar al jugador.
+// Modelo Sequelize de la tabla usuarios: una cuenta por correo, con la contraseña cifrada.
+import { DataTypes } from 'sequelize';
+import { sequelize } from '../db/sequelize.js';
 
-export async function buscarPorId(db, id) {
-  const { rows } = await db.query('SELECT id, correo FROM usuarios WHERE id = $1', [id]);
-  return rows[0] ?? null;
+export const Usuario = sequelize.define('Usuario', {
+  id: { type: DataTypes.UUID, primaryKey: true },
+  correo: { type: DataTypes.TEXT, allowNull: false, unique: true },
+  contrasenaHash: { type: DataTypes.TEXT, allowNull: false, field: 'contrasena_hash' },
+}, { tableName: 'usuarios', timestamps: false });
+
+export const buscarPorId = (id) =>
+  Usuario.findByPk(id, { attributes: ['id', 'correo'], raw: true });
+
+// Incluye el hash para poder verificar la contraseña; nunca se devuelve al navegador.
+export const buscarPorCorreo = (correo, transaction) =>
+  Usuario.findOne({ where: { correo }, raw: true, transaction });
+
+export async function crear({ id, correo, contrasenaHash }, transaction) {
+  const usuario = await Usuario.create({ id, correo, contrasenaHash }, { transaction });
+  return { id: usuario.id, correo: usuario.correo };
 }

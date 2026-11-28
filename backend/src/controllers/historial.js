@@ -1,8 +1,3 @@
-/* ═══════════════════════════════════════════════════════════════════
- * ESTA PARTE LA TIENE QUE INTEGRAR: Genesis Medina
- * Tarea A3-03 · Rama: feature/a3-jugador · Turno 1 (fecha máxima: miércoles 18 de noviembre)
- * Commit: "feat(historial): endpoint GET /api/historial"
- * ═══════════════════════════════════════════════════════════════════ */
 // Lee y valida el filtro y la página de la URL y responde con una página del historial.
 import * as servicio from '../services/historial.js';
 import { enteroPositivo } from '../middleware/validar.js';

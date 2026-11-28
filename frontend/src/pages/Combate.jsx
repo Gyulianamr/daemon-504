@@ -69,16 +69,16 @@ export default function Combate() {
       let respuesta;
       switch (accion) {
         case 'atacar':
-          respuesta = await atacar(encuentro.turno);
+          respuesta = await atacar(encuentro.id, encuentro.turno);
           break;
         case 'curar':
-          respuesta = await usarCuraball(encuentro.turno);
+          respuesta = await usarCuraball(encuentro.id,encuentro.turno);
           break;
         case 'huir':
-          respuesta = await huir(encuentro.turno);
+          respuesta = await huir(encuentro.id,encuentro.turno);
           break;
         case 'capturar':
-          respuesta = await capturar(encuentro.turno, esferaId);
+          respuesta = await capturar(encuentro.id,encuentro.turno, esferaId);
           break;
         default:
           throw new Error('Acción de combate no válida.');
@@ -216,7 +216,6 @@ export default function Combate() {
               <div className="combate__acciones">
                 <Boton
                   className="combate__accion"
-                  ancho
                   disabled={enviando}
                   onClick={alAtacar}
                 >
@@ -225,7 +224,6 @@ export default function Combate() {
                 <Boton
                   className="combate__accion"
                   variante="secundario"
-                  ancho
                   disabled={enviando || encuentro.curaballs <= 0}
                   onClick={alUsarCuraball}
                 >
@@ -235,7 +233,6 @@ export default function Combate() {
                   <Boton
                     className="combate__accion"
                     variante="secundario"
-                    ancho
                     disabled={enviando}
                     onClick={alHuir}
                   >

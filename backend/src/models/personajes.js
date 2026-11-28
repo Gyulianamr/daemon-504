@@ -1,8 +1,3 @@
-/* ═══════════════════════════════════════════════════════════════════
- * ESTA PARTE LA TIENE QUE INTEGRAR: Genesis Medina
- * Tarea A3-03 · Rama: feature/a3-jugador · Turno 1 (fecha máxima: miércoles 18 de noviembre)
- * Commit: "feat(db): modelos de usuarios y personajes"
- * ═══════════════════════════════════════════════════════════════════ */
 // Consultas de personajes y de sus sellos (guardianes vencidos).
 import { actualizarFila } from '../db/pool.js';
 

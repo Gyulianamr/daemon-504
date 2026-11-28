@@ -1,8 +1,3 @@
-/* ═══════════════════════════════════════════════════════════════════
- * ESTA PARTE LA TIENE QUE INTEGRAR: Genesis Medina
- * Tarea A3-01 · Rama: feature/a3-servidor · Turno 1 (fecha máxima: miércoles 18 de noviembre)
- * Commit: "feat(api): servidor con ruta de salud"
- * ═══════════════════════════════════════════════════════════════════ */
 // Arma la aplicación Express en orden: middleware comunes → rutas de /api → ruta no encontrada → errores.
 // Se separa de server.js para poder probar la app sin abrir un puerto.
 import express from 'express';

@@ -1,8 +1,3 @@
-/* ═══════════════════════════════════════════════════════════════════
- * ESTA PARTE LA TIENE QUE INTEGRAR: Genesis Medina
- * Tarea A3-03 · Rama: feature/a3-jugador · Turno 1 (fecha máxima: miércoles 18 de noviembre)
- * Commit: "feat(historial): registrar y listar el historial"
- * ═══════════════════════════════════════════════════════════════════ */
 // registrar() lo usan todos los servicios para anotar lo que pasa (dentro de su transacción);
 // listarHistorial() lo usa GET /api/historial. Mismos tipos que el Front-End (js/servicios/historial.js).
 import { pool } from '../db/pool.js';
