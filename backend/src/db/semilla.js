@@ -45,9 +45,9 @@ async function cargarCatalogo(db, { criaturas, zonas, objetos, tipos, eventos })
 
   for (const c of criaturas) {
     await db.query(
-      `INSERT INTO criaturas (id, nombre, tipo, rol, hp, ataque, defensa, facilidad_captura, descripcion)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)`,
-      [c.id, c.nombre, c.tipo, c.rol, c.base.hp, c.base.ataque, c.base.defensa, c.facilidadCaptura, c.descripcion],
+      `INSERT INTO criaturas (id, nombre, tipo, rol, hp, ataque, defensa, facilidad_captura, descripcion, referencia_externa)
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)`,
+      [c.id, c.nombre, c.tipo, c.rol, c.base.hp, c.base.ataque, c.base.defensa, c.facilidadCaptura, c.descripcion, c.referencia ?? null],
     );
   }
 

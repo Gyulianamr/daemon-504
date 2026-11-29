@@ -33,7 +33,8 @@ CREATE TABLE criaturas (
   defensa           INTEGER NOT NULL CHECK (defensa >= 0),
   -- 0 = imposible de capturar (guardianes), 1 = muy fácil.
   facilidad_captura NUMERIC(3, 2) NOT NULL CHECK (facilidad_captura BETWEEN 0 AND 1),
-  descripcion       TEXT NOT NULL
+  descripcion       TEXT NOT NULL,
+  referencia_externa TEXT -- nombre de la especie de referencia en la PokéAPI
 );
 
 -- Los 8 lugares del mapa. Los pesos deciden qué pasa al explorar (nada, criatura, objeto o evento).

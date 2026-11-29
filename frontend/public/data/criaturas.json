@@ -10,7 +10,8 @@
       "defensa": 9
     },
     "facilidadCaptura": 0.4,
-    "descripcion": "Una llama inquieta que nunca se apaga. Leal con quien la cuida."
+    "descripcion": "Una llama inquieta que nunca se apaga. Leal con quien la cuida.",
+    "referencia": "charmander"
   },
   {
     "id": 2,
@@ -23,7 +24,8 @@
       "defensa": 11
     },
     "facilidadCaptura": 0.4,
-    "descripcion": "Guarda en su caparazón el agua más limpia del valle."
+    "descripcion": "Guarda en su caparazón el agua más limpia del valle.",
+    "referencia": "squirtle"
   },
   {
     "id": 3,
@@ -36,7 +38,8 @@
       "defensa": 10
     },
     "facilidadCaptura": 0.4,
-    "descripcion": "Nace de la tierra donde un santuario aún resiste."
+    "descripcion": "Nace de la tierra donde un santuario aún resiste.",
+    "referencia": "bulbasaur"
   },
   {
     "id": 4,
@@ -49,7 +52,8 @@
       "defensa": 8
     },
     "facilidadCaptura": 0.6,
-    "descripcion": "Corre entre las rocas dejando chispas a su paso."
+    "descripcion": "Corre entre las rocas dejando chispas a su paso.",
+    "referencia": "pikachu"
   },
   {
     "id": 5,
@@ -62,7 +66,8 @@
       "defensa": 8
     },
     "facilidadCaptura": 0.5,
-    "descripcion": "Una niebla con ojos que aparece en los lugares oscuros."
+    "descripcion": "Una niebla con ojos que aparece en los lugares oscuros.",
+    "referencia": "gastly"
   },
   {
     "id": 6,
@@ -75,7 +80,8 @@
       "defensa": 14
     },
     "facilidadCaptura": 0.5,
-    "descripcion": "Duro como una piedra; rueda cuesta abajo cuando hay tormenta."
+    "descripcion": "Duro como una piedra; rueda cuesta abajo cuando hay tormenta.",
+    "referencia": "geodude"
   },
   {
     "id": 7,
@@ -88,7 +94,8 @@
       "defensa": 10
     },
     "facilidadCaptura": 0.8,
-    "descripcion": "Se esconde entre la hierba alta y solo se mueve de noche."
+    "descripcion": "Se esconde entre la hierba alta y solo se mueve de noche.",
+    "referencia": "oddish"
   },
   {
     "id": 8,
@@ -101,7 +108,8 @@
       "defensa": 9
     },
     "facilidadCaptura": 0.8,
-    "descripcion": "Salta de charco en charco más rápido de lo que parece."
+    "descripcion": "Salta de charco en charco más rápido de lo que parece.",
+    "referencia": "poliwag"
   },
   {
     "id": 9,
@@ -114,7 +122,8 @@
       "defensa": 10
     },
     "facilidadCaptura": 0.5,
-    "descripcion": "Su crin arde más fuerte cuanto más alto sube."
+    "descripcion": "Su crin arde más fuerte cuanto más alto sube.",
+    "referencia": "ponyta"
   },
   {
     "id": 10,
@@ -127,7 +136,8 @@
       "defensa": 9
     },
     "facilidadCaptura": 0.5,
-    "descripcion": "Zumba sin parar y deja el aire cargado de estática."
+    "descripcion": "Zumba sin parar y deja el aire cargado de estática.",
+    "referencia": "joltik"
   },
   {
     "id": 11,
@@ -140,7 +150,8 @@
       "defensa": 16
     },
     "facilidadCaptura": 0.4,
-    "descripcion": "Finge ser un árbol para que nadie lo moleste."
+    "descripcion": "Finge ser un árbol para que nadie lo moleste.",
+    "referencia": "sudowoodo"
   },
   {
     "id": 12,
@@ -153,7 +164,8 @@
       "defensa": 12
     },
     "facilidadCaptura": 0.6,
-    "descripcion": "Cubierto de musgo; protege los caminos del bosque."
+    "descripcion": "Cubierto de musgo; protege los caminos del bosque.",
+    "referencia": "tangela"
   },
   {
     "id": 13,
@@ -166,7 +178,8 @@
       "defensa": 11
     },
     "facilidadCaptura": 0.4,
-    "descripcion": "Se mete en los aparatos y los hace fallar."
+    "descripcion": "Se mete en los aparatos y los hace fallar.",
+    "referencia": "rotom"
   },
   {
     "id": 14,
@@ -179,7 +192,8 @@
       "defensa": 10
     },
     "facilidadCaptura": 0.4,
-    "descripcion": "Colecciona objetos brillantes que roba a los viajeros."
+    "descripcion": "Colecciona objetos brillantes que roba a los viajeros.",
+    "referencia": "murkrow"
   },
   {
     "id": 15,
@@ -192,7 +206,8 @@
       "defensa": 10
     },
     "facilidadCaptura": 0.5,
-    "descripcion": "Se orienta en la oscuridad con chillidos que nadie escucha."
+    "descripcion": "Se orienta en la oscuridad con chillidos que nadie escucha.",
+    "referencia": "zubat"
   },
   {
     "id": 16,
@@ -205,7 +220,8 @@
       "defensa": 13
     },
     "facilidadCaptura": 0.3,
-    "descripcion": "Su cuerpo es roca fundida; deja el suelo caliente."
+    "descripcion": "Su cuerpo es roca fundida; deja el suelo caliente.",
+    "referencia": "magcargo"
   },
   {
     "id": 17,
@@ -218,7 +234,8 @@
       "defensa": 13
     },
     "facilidadCaptura": 0,
-    "descripcion": "Guardián de la Pradera. Su sello se quebró y ahora ataca a quien se acerca."
+    "descripcion": "Guardián de la Pradera. Su sello se quebró y ahora ataca a quien se acerca.",
+    "referencia": "torterra"
   },
   {
     "id": 18,
@@ -231,7 +248,8 @@
       "defensa": 17
     },
     "facilidadCaptura": 0,
-    "descripcion": "Guardián del Bosque. Bloquea el paso hacia la montaña."
+    "descripcion": "Guardián del Bosque. Bloquea el paso hacia la montaña.",
+    "referencia": "golem"
   },
   {
     "id": 19,
@@ -244,7 +262,8 @@
       "defensa": 15
     },
     "facilidadCaptura": 0,
-    "descripcion": "Guardián de la Tormenta. Lanza rayos sin control desde la cima."
+    "descripcion": "Guardián de la Tormenta. Lanza rayos sin control desde la cima.",
+    "referencia": "zapdos"
   },
   {
     "id": 20,
@@ -257,6 +276,7 @@
       "defensa": 16
     },
     "facilidadCaptura": 0,
-    "descripcion": "Guardián Oscuro. Apagó todas las luces de la ciudad."
+    "descripcion": "Guardián Oscuro. Apagó todas las luces de la ciudad.",
+    "referencia": "darkrai"
   }
 ]
