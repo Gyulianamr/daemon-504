@@ -8,6 +8,7 @@ import { fallar } from '../middleware/ErrorApi.js';
 import { hashContrasena, verificarContrasena } from './contrasenas.js';
 import * as usuarios from '../models/usuarios.js';
 import * as sesiones from '../models/sesiones.js';
+import { registro } from '../utils/registro.js';
 
 const LONGITUD_MINIMA_CONTRASENA = 8;
 const LONGITUD_MAXIMA_CONTRASENA = 72; // bcrypt ignora lo que pase de 72 bytes
@@ -56,6 +57,7 @@ export async function iniciarSesion(correo, contrasena) {
   const usuario = await usuarios.buscarPorCorreo(correoNormalizado);
   // El mismo mensaje para "no existe" y "contraseña mala": no revela qué correos tienen cuenta.
   if (!usuario || !(await verificarContrasena(contrasena, usuario.contrasenaHash))) {
+    registro.aviso('Inicio de sesión rechazado', { correo: correoNormalizado });
     fallar(401, 'Correo o contraseña incorrectos.');
   }
   await sesiones.limpiarVencidas();
