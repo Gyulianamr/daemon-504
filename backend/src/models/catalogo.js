@@ -9,7 +9,7 @@ export async function obtenerCatalogo(db = pool) {
 
   const [criaturas, zonas, guardianes, conexiones, apariciones, tienda, objetos, tipos, efectividades, eventos] =
     await Promise.all([
-      db.query(`SELECT id, nombre, tipo, rol, hp, ataque, defensa, facilidad_captura AS "facilidadCaptura", descripcion
+      db.query(`SELECT id, nombre, tipo, rol, hp, ataque, defensa, facilidad_captura AS "facilidadCaptura", descripcion, referencia_externa
                 FROM criaturas ORDER BY id`),
       db.query(`SELECT id, nombre, tipo, descripcion, nivel_min AS "nivelMin", nivel_max AS "nivelMax", requiere,
                        peso_nada AS nada, peso_criatura AS criatura, peso_objeto AS objeto, peso_evento AS evento
@@ -38,6 +38,7 @@ export async function obtenerCatalogo(db = pool) {
       base: { hp, ataque, defensa },
       facilidadCaptura: c.facilidadCaptura,
       descripcion: c.descripcion,
+      referencia: c.referencia_externa,
     })),
     zonas: zonas.rows.map((z) => {
       const guardian = guardianes.rows.find((g) => g.zonaId === z.id);
