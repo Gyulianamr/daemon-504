@@ -1,4 +1,3 @@
-
 /* ═══════════════════════════════════════════════════════════════════
  * ESTA PARTE LA TIENE QUE INTEGRAR: Jatniel Oliva
  * Tarea A4-06 · Rama: feature/a4-equipo · Fecha límite: miércoles 25 de noviembre
@@ -11,6 +10,7 @@ import TarjetaCriatura from '../components/TarjetaCriatura.jsx';
 import Boton from '../components/Boton.jsx';
 import Mensaje from '../components/Mensaje.jsx';
 import Cargando from '../components/Cargando.jsx';
+import FichaCriatura from '../components/FichaCriatura.jsx';
 import '../css/equipo.css';
 
 // Equipo activo (máximo 6) y reserva. La criatura ★ es la primera en combatir.
@@ -21,6 +21,7 @@ export default function Equipo() {
   const [aviso, setAviso] = useState('');
   const [apodo, setApodo] = useState(null); // { id, texto } mientras se escribe un apodo
   const [porLiberar, setPorLiberar] = useState(null); // id de la criatura que espera confirmación
+  const [fichaDe, setFichaDe] = useState(null); // id de la criatura que muestra su ficha de referencia
 
   if (cargando && !datos) return <Cargando />;
   if (error) return <Mensaje tipo="error">{error.message}</Mensaje>;
@@ -69,6 +70,8 @@ export default function Equipo() {
       <>
         <Boton pequeno variante="secundario" onClick={() => setApodo({ id: c.id, texto: c.apodo ?? '' })} disabled={ocupado}>Apodo</Boton>
         <Boton pequeno variante="peligro" onClick={() => setPorLiberar(c.id)} disabled={ocupado}>Liberar</Boton>
+        <Boton pequeno variante="secundario" onClick={() => setFichaDe(fichaDe === c.id ? null : c.id)}>{fichaDe === c.id ? 'Ocultar ficha' : 'Ficha'}</Boton>
+        {fichaDe === c.id && <FichaCriatura criaturaId={c.criaturaId} />}
       </>
     );
   }
