@@ -85,3 +85,19 @@ export const buscarCriatura = (catalogo, id) => catalogo.criaturas.find((c) => c
 export const buscarZona = (catalogo, id) => catalogo.zonas.find((z) => z.id === id) ?? null;
 export const buscarObjeto = (catalogo, id) => catalogo.objetos.find((o) => o.id === id) ?? null;
 export const guardianes = (catalogo) => catalogo.zonas.filter((z) => z.guardian).map((z) => z.guardian);
+
+// Los objetos del juego con dónde se encuentran y dónde se venden (solo lectura).
+// seEncuentra: puede aparecer al explorar; vendidoEn: las zonas con tienda que lo venden.
+export async function listarObjetos(db = pool) {
+  const catalogo = await obtenerCatalogo(db);
+  return catalogo.objetos.map((o) => ({
+    id: o.id,
+    nombre: o.nombre,
+    tipo: o.tipo,
+    valor: o.valor,
+    precio: o.precio,
+    descripcion: o.descripcion,
+    seEncuentra: o.pesoHallazgo > 0,
+    vendidoEn: catalogo.zonas.filter((z) => z.tienda.includes(o.id)).map((z) => ({ zonaId: z.id, zonaNombre: z.nombre })),
+  }));
+}
