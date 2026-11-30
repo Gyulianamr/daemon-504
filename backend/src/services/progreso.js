@@ -6,8 +6,9 @@
 // Progreso entre zonas: sellos, estado de cada zona y siguiente objetivo.
 // Usa solo reglas que ya existen: zona.requiere y el sello de cada guardián.
 import { pool } from '../db/pool.js';
-import { obtenerCatalogo, buscarZona, buscarCriatura } from '../models/catalogo.js';
+import { obtenerCatalogo, buscarZona, buscarCriatura, guardianes } from '../models/catalogo.js';
 import * as personajes from '../models/personajes.js';
+import * as especies from '../models/especies.js';
 import { buscarPorPersonaje as buscarEncuentro } from '../models/encuentros.js';
 import { estaBloqueada } from './mundo.js';
 
@@ -91,4 +92,39 @@ export async function obtenerProgreso(personajeId) {
     siguiente: calcularSiguiente(catalogo, personaje, sellos, combatePendiente),
     combatePendiente,
   };
+}
+
+// GET /api/progreso/especies
+// De una especie que el jugador aún no ha visto no se revela el nombre ni el tipo.
+export async function listarEspecies(personajeId) {
+  const catalogo = await obtenerCatalogo();
+  const registro = await especies.listar(pool, personajeId);
+  const lista = catalogo.criaturas.map((c) => {
+    if (!(c.id in registro)) return { id: c.id, estado: 'desconocida', nombre: '???', tipo: null };
+    return { id: c.id, estado: registro[c.id] ? 'capturada' : 'vista', nombre: c.nombre, tipo: c.tipo };
+  });
+  return {
+    especies: lista,
+    vistas: lista.filter((e) => e.estado !== 'desconocida').length,
+    capturadas: lista.filter((e) => e.estado === 'capturada').length,
+    total: lista.length,
+  };
+}
+
+// GET /api/progreso/objetivos
+export async function listarObjetivos(personajeId) {
+  const catalogo = await obtenerCatalogo();
+  const personaje = await personajes.buscarPorId(pool, personajeId);
+  const sellos = (await personajes.listarSellos(pool, personajeId)).length;
+  const { vistas, capturadas } = await listarEspecies(personajeId);
+  const totalSellos = guardianes(catalogo).length;
+
+  const objetivo = (id, texto, progreso, meta) => ({ id, texto, progreso: Math.min(progreso, meta), meta, cumplido: progreso >= meta });
+  return [
+    objetivo('combates', 'Gana 3 combates', personaje.victorias, 3),
+    objetivo('capturas', 'Captura 5 especies distintas', capturadas, 5),
+    objetivo('especies', 'Encuentra 10 especies distintas', vistas, 10),
+    objetivo('sello', 'Consigue tu primer sello', sellos, 1),
+    objetivo('umbral', 'Consigue todos los sellos', sellos, totalSellos),
+  ];
 }
