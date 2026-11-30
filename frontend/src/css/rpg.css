@@ -4,14 +4,36 @@
  * Commit: "style(rpg): botones y tarjetas con RPGUI y respaldo CSS"
  * ═══════════════════════════════════════════════════════════════════ */
 /* Estilo RPG con RPGUI. Todo lo de abajo solo se aplica con html.con-rpgui (lo pone index.html
-   cuando window.RPGUI cargó). Sin RPGUI, la página se ve con componentes.css y el tema claro de B. */
+   cuando window.RPGUI cargó). Sin RPGUI, la página se ve con componentes.css y el tema claro de B.
+   Con RPGUI el tema completo pasa a "mazmorra": fondo oscuro, piedra gris, títulos dorados. Se
+   hace redefiniendo las variables de global.css, así todas las pantallas cambian a la vez. */
 
-.boton p { margin: 0; }
+.con-rpgui {
+  --color-fondo: #1b1726;
+  --color-tarjeta: #2a2440;
+  --color-principal: #f0c75e;
+  --color-secundario: #b79cff;
+  --color-suave: #3a3258;
+  --color-borde: #51477a;
+  --color-texto: #f1ecff;
+  --color-texto-suave: #b5acd0;
+  --color-exito: #3fae7e;
+  --color-aviso: #e8a94a;
+  --color-error: #d65a5a;
+}
+.con-rpgui body { background: var(--color-fondo); color: var(--color-texto); }
+.con-rpgui img { image-rendering: pixelated; }
+
+/* Barra superior: oscura con línea dorada (el fondo ya no puede ser var(--color-principal), que ahora es dorado). */
+.con-rpgui .barra-superior { background: #100d19; color: #f1ecff; border-bottom: 3px solid var(--color-principal); }
+
+/* Campos de formulario */
+.con-rpgui .campo input,
+.con-rpgui .campo select,
+.con-rpgui .campo textarea { background: #15121f; color: var(--color-texto); border-color: var(--color-borde); }
 
 /* ── Botones ── */
-/* Las imágenes de botón de RPGUI se veían estiradas y con colores que no combinan con el tema.
-   Se conserva la clase rpgui-button, pero el aspecto es de "botón pixel": borde duro, esquinas
-   rectas y sombra inferior, todo en la paleta morada de global.css. */
+/* RPGUI da a sus botones 140px de ancho mínimo y 60px de alto: aquí se ajustan al tamaño del juego. */
 .con-rpgui .boton.rpgui-button {
   display: inline-flex;
   align-items: center;
@@ -20,61 +42,35 @@
   min-width: 0;
   min-height: 42px;
   padding: 0 20px;
-  border: 2px solid var(--color-principal);
-  border-radius: 4px;
-  background: var(--color-secundario);
-  background-image: none;
-  box-shadow: 0 4px 0 var(--color-principal);
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  image-rendering: pixelated;
   color: #fff;
-  text-shadow: none;
-  font-weight: 700;
+  text-shadow: 1px 1px 0 #000;
   filter: none;
-  overflow: visible;
-  transition: transform 0.08s, box-shadow 0.08s;
 }
-.con-rpgui .boton.rpgui-button p { margin: 0; }
-.con-rpgui .boton.rpgui-button:hover:not(:disabled) {
-  background-image: none;
-  background-color: var(--color-principal);
-  transform: translateY(-1px);
-  box-shadow: 0 5px 0 #231a40;
-}
-.con-rpgui .boton.rpgui-button:active:not(:disabled) {
-  background-image: none;
-  transform: translateY(3px);
-  box-shadow: 0 1px 0 var(--color-principal);
-}
-
-/* Secundario: claro con borde morado. */
-.con-rpgui .boton--secundario.rpgui-button {
-  background: var(--color-suave);
-  color: var(--color-principal);
-}
-.con-rpgui .boton--secundario.rpgui-button:hover:not(:disabled) { background-color: #ddd5f1; }
-
-/* Peligro: rojo del tema. */
-.con-rpgui .boton--peligro.rpgui-button {
-  background: var(--color-error);
-  border-color: #7d2f2f;
-  box-shadow: 0 4px 0 #7d2f2f;
-}
-.con-rpgui .boton--peligro.rpgui-button:hover:not(:disabled) { background-color: #9c3a3a; box-shadow: 0 5px 0 #5f2222; }
-
+.con-rpgui .boton p { margin: 0; }
 .con-rpgui .boton--pequeno.rpgui-button { min-height: 32px; min-width: 90px; padding: 0 12px; white-space: nowrap; }
+.con-rpgui .boton--peligro.rpgui-button { filter: hue-rotate(-40deg) saturate(2.2); }
 .con-rpgui .boton--ancho.rpgui-button { width: auto; min-width: 180px; align-self: flex-start; }
+.con-rpgui .boton.rpgui-button:disabled { opacity: 0.55; filter: grayscale(1); }
 
-.con-rpgui .boton.rpgui-button:disabled {
-  background: #e4e1ea;
-  border-color: #b9b4c4;
-  box-shadow: 0 4px 0 #b9b4c4;
-  color: #8a8497;
-  opacity: 1;
-  filter: none;
+/* componentes.css se carga después de rpgui.min.css y le quita la imagen de fondo a los botones
+   que no son dorados: aquí se devuelve (la regla es más específica y gana). */
+.con-rpgui .boton.rpgui-button:not(.golden) {
+  background-image: url('/vendor/rpgui/img/button.png');
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
 }
+.con-rpgui .boton.rpgui-button:not(.golden):hover:not(:disabled) { background-image: url('/vendor/rpgui/img/button-hover.png'); }
+.con-rpgui .boton.rpgui-button:not(.golden):active:not(:disabled) { background-image: url('/vendor/rpgui/img/button-down.png'); }
 
-/* Las "orejas" doradas de RPGUI se quitan. */
+/* El botón dorado trae dos "orejas" que salen 46px por cada lado y se salen de la tarjeta: se quitan. */
 .con-rpgui .boton.golden::before,
 .con-rpgui .boton.golden::after { display: none; }
+.con-rpgui .boton.rpgui-button.golden { padding-top: 0; overflow: hidden; background-size: 100% 100%; }
 
 /* ── Tarjetas ── */
 /* RPGUI pone .rpgui-container en posición fija y con su propia fuente: se devuelven al flujo normal. */
@@ -84,15 +80,14 @@
   font-family: inherit;
   border-radius: 0;
   box-shadow: none;
+  image-rendering: pixelated;
   background-image: none;
   background-color: var(--color-tarjeta);
-  /* Marco gris de RPGUI: combina con el morado y el crema del tema (el dorado chocaba). */
+  color: var(--color-texto);
   border-width: 7px;
   padding: var(--espacio-2);
 }
 @media (max-width: 480px) {
   .con-rpgui .tarjeta.rpgui-container { border-width: 7px; padding: var(--espacio-1); }
 }
-
-/* El marco ya destaca la tarjeta: se quita el borde doble de .tarjeta--destacada. */
 .con-rpgui .tarjeta--destacada { border: none; }
