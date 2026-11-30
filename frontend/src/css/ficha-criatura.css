@@ -1,0 +1,39 @@
+.ficha {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  padding: var(--espacio-1) var(--espacio-2);
+  background: var(--color-suave);
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+}
+
+.ficha__titulo {
+  font-weight: 600;
+  color: var(--color-principal);
+}
+
+.ficha__especie {
+  text-transform: capitalize;
+}
+
+.ficha__estadisticas {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 4px var(--espacio-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--texto-sm);
+}
+
+.ficha__estadisticas li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--espacio-1);
+}
+
+.ficha__estadisticas span {
+  color: var(--color-texto-suave);
+}
