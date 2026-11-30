@@ -26,6 +26,8 @@
 }
 .con-rpgui .boton--pequeno.rpgui-button { min-height: 32px; min-width: 90px; padding: 0 12px; white-space: nowrap; }
 .con-rpgui .boton--peligro.rpgui-button { filter: hue-rotate(-40deg) saturate(2.2); }
+/* El botón dorado es naranja y chocaba con el morado del tema: se gira el tono a morado. */
+.con-rpgui .boton.rpgui-button.golden { filter: hue-rotate(235deg) saturate(0.85); }
 .con-rpgui .boton:disabled { opacity: 0.6; filter: grayscale(1); }
 
 /* "Explorar" y "Desafiar" (boton--ancho) se ven mejor a tamaño normal, no estirados a toda la tarjeta. */
@@ -65,12 +67,12 @@
   box-shadow: none;
   background-image: none;
   background-color: var(--color-tarjeta);
-  /* El marco dorado de RPGUI trae 15px de borde: se adelgaza para que el contenido respire. */
-  border-width: 8px;
+  /* Marco gris de RPGUI: combina con el morado y el crema del tema (el dorado chocaba). */
+  border-width: 7px;
   padding: var(--espacio-2);
 }
 @media (max-width: 480px) {
-  .con-rpgui .tarjeta.rpgui-container { border-width: 8px; padding: var(--espacio-1); }
+  .con-rpgui .tarjeta.rpgui-container { border-width: 7px; padding: var(--espacio-1); }
 }
 
 /* El marco ya destaca la tarjeta: se quita el borde doble de .tarjeta--destacada. */

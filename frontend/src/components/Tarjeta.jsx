@@ -12,7 +12,7 @@ export default function Tarjeta({
   children,
 }) {
   return (
-    <section className={`tarjeta rpgui-container framed-golden ${destacada ? 'tarjeta--destacada' : ''}`}>
+    <section className={`tarjeta rpgui-container framed-grey ${destacada ? 'tarjeta--destacada' : ''}`}>
       {(titulo || subtitulo || extra) && (
         <header className="tarjeta__encabezado">
           <div>
