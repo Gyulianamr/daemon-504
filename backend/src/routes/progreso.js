@@ -9,5 +9,7 @@ import * as c from '../controllers/progreso.js';
 const router = Router();
 
 router.get('/', c.obtener); // GET /api/progreso
+router.get('/especies', c.especies); // GET /api/progreso/especies
+router.get('/objetivos', c.objetivos); // GET /api/progreso/objetivos
 
 export default router;

@@ -212,8 +212,10 @@ export async function terminar(ctx, resultado, mensajes) {
     const bytesGanados = encuentro.rival.nivel * BYTES_RIVAL_POR_NIVEL + recompensa;
     await personajes.actualizar(ctx.db, ctx.personajeId, {
       bytes: ctx.personaje.bytes + bytesGanados,
+      victorias: ctx.personaje.victorias + 1,
     });
     ctx.personaje.bytes += bytesGanados;
+    ctx.personaje.victorias += 1;
     mensajes.push(`Ganaste ${bytesGanados} bytes.`);
 
     if (guardian && (await personajes.agregarSello(ctx.db, ctx.personajeId, guardian.id))) {
