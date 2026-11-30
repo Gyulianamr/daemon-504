@@ -1,0 +1,38 @@
+/* ═══════════════════════════════════════════════════════════════════
+ * ESTA PARTE LA TIENE QUE INTEGRAR: Dinora Padilla
+ * Tarea A6-03 · Rama: feature/a6-rpg-base · Fecha límite: domingo 29 de noviembre
+ * Commit: "style(rpg): botones y tarjetas con RPGUI y respaldo CSS"
+ * ═══════════════════════════════════════════════════════════════════ */
+/* Estilo RPG con RPGUI. Todo lo de abajo solo se aplica con html.con-rpgui (lo pone index.html
+   cuando window.RPGUI cargó). Sin RPGUI, la página se ve con componentes.css y el tema claro de B. */
+
+.boton p { margin: 0; }
+
+/* ── Botones ── */
+.con-rpgui .boton.rpgui-button {
+  min-height: 42px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  color: #fff;
+  text-shadow: 1px 1px 0 #000;
+}
+.con-rpgui .boton--pequeno.rpgui-button { min-height: 32px; padding: 0 12px; }
+.con-rpgui .boton--peligro.rpgui-button { filter: hue-rotate(-40deg) saturate(2.2); }
+.con-rpgui .boton:disabled { opacity: 0.6; filter: grayscale(1); }
+
+/* ── Tarjetas ── */
+/* RPGUI pone .rpgui-container en posición fija y con su propia fuente: se devuelven al flujo normal. */
+.con-rpgui .tarjeta.rpgui-container {
+  position: relative;
+  z-index: auto;
+  font-family: inherit;
+  border-radius: 0;
+  box-shadow: none;
+  background-image: none;
+  background-color: var(--color-tarjeta);
+}
+@media (max-width: 480px) {
+  .con-rpgui .tarjeta.rpgui-container { border-width: 10px; padding: var(--espacio-1); }
+}

@@ -5,6 +5,7 @@ import { SesionProvider } from './js/sesion/SesionContext.jsx';
 import App from './App.jsx';
 import './css/global.css';
 import './css/componentes.css';
+import './css/rpg.css'; 
 
 // Punto de entrada: activa las rutas (BrowserRouter) y comparte la sesión con todas las páginas.
 createRoot(document.getElementById('root')).render(
