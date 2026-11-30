@@ -1,4 +1,4 @@
-// npm run db:preparar → borra y crea las 18 tablas (esquema.sql) y carga el catálogo desde los
+// npm run db:preparar → borra y crea las 19 tablas (esquema.sql) y carga el catálogo desde los
 // mismos JSON del Front-End (frontend/public/data) más los dos usuarios de prueba. Todo en una transacción.
 import { readFile } from 'node:fs/promises';
 import { pool, transaccion } from './pool.js';
@@ -121,6 +121,10 @@ async function cargarUsuarios(db, demo) {
       `INSERT INTO criaturas_jugador (id, personaje_id, criatura_id, nivel, experiencia, vida, posicion)
        VALUES ($1, $2, $3, $4, $5, $6, $7)`,
       [c.id, personajeId, c.criaturaId, c.nivel, c.experiencia, c.vida, c.posicion],
+    );
+    await db.query(
+      'INSERT INTO especies_vistas (personaje_id, criatura_id, capturada) VALUES ($1, $2, true) ON CONFLICT DO NOTHING',
+      [personajeId, c.criaturaId],
     );
   }
   // Como los ids se pusieron a mano, el contador sigue después del mayor.

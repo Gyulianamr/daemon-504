@@ -2,7 +2,7 @@
 -- (lo de cada jugador). npm run db:preparar ejecuta este archivo: borra todo y lo vuelve a crear.
 
 -- Se borra en orden inverso a las dependencias; CASCADE quita también las claves foráneas.
-DROP TABLE IF EXISTS historial, encuentros, inventario, criaturas_jugador, sellos, personajes, sesiones, usuarios,
+DROP TABLE IF EXISTS especies_vistas, historial, encuentros, inventario, criaturas_jugador, sellos, personajes, sesiones, usuarios,
   eventos, tienda, objetos, apariciones, conexiones, guardianes, zonas, criaturas, efectividades, tipos CASCADE;
 
 -- ─────────────────────────────── CATÁLOGO ───────────────────────────────
@@ -139,6 +139,7 @@ CREATE TABLE personajes (
   usuario_id       UUID NOT NULL UNIQUE REFERENCES usuarios (id) ON DELETE CASCADE,
   nombre           TEXT NOT NULL CHECK (char_length(nombre) BETWEEN 3 AND 20),
   bytes            INTEGER NOT NULL DEFAULT 300 CHECK (bytes >= 0),
+  victorias        INTEGER NOT NULL DEFAULT 0 CHECK (victorias >= 0), -- combates ganados (para los objetivos)
   zona_actual      TEXT NOT NULL REFERENCES zonas (id),
   ultima_localidad TEXT NOT NULL REFERENCES zonas (id),
   creado_en        TIMESTAMPTZ NOT NULL DEFAULT now()
@@ -150,6 +151,15 @@ CREATE TABLE sellos (
   guardian_id  TEXT NOT NULL REFERENCES guardianes (id),
   obtenido_en  TIMESTAMPTZ NOT NULL DEFAULT now(),
   PRIMARY KEY (personaje_id, guardian_id)
+);
+
+-- Registro de especies: las que el personaje ha visto (encuentros) y las que ha capturado.
+CREATE TABLE especies_vistas (
+  personaje_id INTEGER NOT NULL REFERENCES personajes (id) ON DELETE CASCADE,
+  criatura_id  INTEGER NOT NULL REFERENCES criaturas (id),
+  capturada    BOOLEAN NOT NULL DEFAULT false,
+  vista_en     TIMESTAMPTZ NOT NULL DEFAULT now(),
+  PRIMARY KEY (personaje_id, criatura_id)
 );
 
 -- Las criaturas que tiene cada jugador. posicion 1..6 = equipo activo (la 1 es la activa); NULL = reserva.
@@ -223,6 +233,7 @@ ALTER TABLE usuarios          ENABLE ROW LEVEL SECURITY;
 ALTER TABLE sesiones          ENABLE ROW LEVEL SECURITY;
 ALTER TABLE personajes        ENABLE ROW LEVEL SECURITY;
 ALTER TABLE sellos            ENABLE ROW LEVEL SECURITY;
+ALTER TABLE especies_vistas   ENABLE ROW LEVEL SECURITY;
 ALTER TABLE criaturas_jugador ENABLE ROW LEVEL SECURITY;
 ALTER TABLE inventario        ENABLE ROW LEVEL SECURITY;
 ALTER TABLE encuentros        ENABLE ROW LEVEL SECURITY;
