@@ -9,6 +9,7 @@ import { pool, transaccion } from '../db/pool.js';
 import * as personajes from '../models/personajes.js';
 import * as encuentros from '../models/encuentros.js';
 import * as criaturasJugador from '../models/criaturasJugador.js';
+import { marcarCapturada } from '../models/especies.js';
 import { obtenerCatalogo, buscarCriatura } from '../models/catalogo.js';
 import { estadisticas, MAXIMO_EQUIPO, MAXIMO_APODO } from './reglas.js';
 import { fallar } from '../middleware/ErrorApi.js';
@@ -37,12 +38,14 @@ export async function agregarCriatura(db, catalogo, personajeId, criaturaId, niv
   const especie = buscarCriatura(catalogo, criaturaId);
   if (!especie) throw new Error(`La criatura ${criaturaId} no existe en el catálogo.`);
   const enEquipo = equipoActivo(await criaturasJugador.listar(db, personajeId)).length;
-  return criaturasJugador.crear(db, personajeId, {
+  const criatura = await criaturasJugador.crear(db, personajeId, {
     criaturaId,
     nivel,
     vida: vida ?? estadisticas(especie, nivel).vidaMax,
     posicion: enEquipo < MAXIMO_EQUIPO ? enEquipo + 1 : null,
   });
+  await marcarCapturada(db, personajeId, criaturaId); // registro de especies: queda capturada aunque la libere
+  return criatura;
 }
 
 // { activo, reserva, maximo } con la vista de cada criatura.
