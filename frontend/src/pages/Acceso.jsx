@@ -81,27 +81,27 @@ export default function Acceso() {
   }
 
   return (
-    <main className="contenedor-centrado">
-      <section className="acceso tarjeta">
+    <main className="contenedor-centrado acceso-pagina">
+      <section className="acceso tarjeta rpgui-container framed-golden">
         <h1>Daemon 504</h1>
         <div className="acceso__pestanas" role="tablist" aria-label="Acceso">
           <button
             type="button"
-            className={`acceso__pestana ${pestana === 'iniciar' ? 'acceso__pestana--activa' : ''}`}
+            className={`acceso__pestana boton boton--pequeno rpgui-button ${pestana === 'iniciar' ? 'acceso__pestana--activa golden' : ''}`}
             role="tab"
             aria-selected={pestana === 'iniciar'}
             onClick={() => alCambiarPestana('iniciar')}
           >
-            Iniciar sesión
+            <p>Iniciar sesión</p>
           </button>
           <button
             type="button"
-            className={`acceso__pestana ${pestana === 'registrar' ? 'acceso__pestana--activa' : ''}`}
+            className={`acceso__pestana boton boton--pequeno rpgui-button ${pestana === 'registrar' ? 'acceso__pestana--activa golden' : ''}`}
             role="tab"
             aria-selected={pestana === 'registrar'}
             onClick={() => alCambiarPestana('registrar')}
           >
-            Registrarse
+            <p>Registrarse</p>
           </button>
         </div>
 
@@ -130,8 +130,8 @@ export default function Acceso() {
               aria-invalid={Boolean(error) && contrasena.length < 8}
             />
           </div>
-          <button className="boton boton--principal boton--ancho" type="submit" disabled={enviando}>
-            {enviando ? 'Enviando…' : pestana === 'iniciar' ? 'Iniciar sesión' : 'Crear cuenta'}
+          <button className="boton boton--principal boton--ancho rpgui-button golden" type="submit" disabled={enviando}>
+            <p>{enviando ? 'Enviando…' : pestana === 'iniciar' ? 'Iniciar sesión' : 'Crear cuenta'}</p>
           </button>
         </form>
 

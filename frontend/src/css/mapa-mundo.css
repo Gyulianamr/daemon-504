@@ -62,3 +62,17 @@
 .mapa__zona--bloqueada .mapa__nombre {
   fill: var(--color-texto-suave);
 }
+/* ── Fondo del mapa hecho solo con CSS (solo con RPGUI) ── */
+.con-rpgui .mapa {
+  border: 4px solid #51477a;
+  background:
+    radial-gradient(circle at 25% 28%, rgba(63, 174, 126, 0.28) 0 14%, transparent 15%),
+    radial-gradient(circle at 25% 78%, rgba(60, 120, 200, 0.30) 0 13%, transparent 14%),
+    radial-gradient(circle at 56% 30%, rgba(40, 110, 70, 0.28) 0 12%, transparent 13%),
+    radial-gradient(circle at 60% 55%, rgba(150, 140, 190, 0.28) 0 13%, transparent 14%),
+    radial-gradient(circle at 92% 50%, rgba(120, 70, 190, 0.32) 0 12%, transparent 13%),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.045) 0 1px, transparent 1px 24px),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.045) 0 1px, transparent 1px 24px),
+    linear-gradient(180deg, #1c2748 0%, #231d3f 100%);
+  image-rendering: pixelated;
+}

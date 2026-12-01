@@ -41,3 +41,79 @@
   color: var(--color-principal);
   font-size: var(--texto-md);
 }
+
+/* ── Pantalla de acceso estilo RPG, hecha solo con CSS (solo con RPGUI) ── */
+.con-rpgui .acceso-pagina {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #0b0a1c 0%, #1b1740 55%, #3a2b63 100%);
+}
+
+/* Estrellas: una sola sombra repetida en distintas posiciones */
+.con-rpgui .acceso-pagina::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 3px;
+  height: 3px;
+  background: #fff;
+  box-shadow:
+    8vw 6vh #fff, 17vw 14vh #b79cff, 26vw 4vh #fff, 34vw 19vh #f0c75e,
+    43vw 8vh #fff, 52vw 16vh #fff, 61vw 5vh #b79cff, 70vw 12vh #fff,
+    79vw 20vh #fff, 88vw 7vh #f0c75e, 94vw 17vh #fff, 4vw 24vh #fff,
+    13vw 31vh #fff, 31vw 28vh #b79cff, 47vw 26vh #fff, 66vw 29vh #fff,
+    84vw 33vh #fff, 97vw 27vh #b79cff;
+  pointer-events: none;
+}
+
+/* Luna y colinas pixel con clip-path */
+.con-rpgui .acceso-pagina::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 28vh;
+  background: #0d0b1f;
+  clip-path: polygon(
+    0 60%, 8% 60%, 8% 45%, 18% 45%, 18% 30%, 28% 30%, 28% 50%, 38% 50%,
+    38% 62%, 48% 62%, 48% 40%, 60% 40%, 60% 22%, 70% 22%, 70% 42%, 82% 42%,
+    82% 55%, 92% 55%, 92% 38%, 100% 38%, 100% 100%, 0 100%
+  );
+  pointer-events: none;
+}
+
+.con-rpgui .acceso-pagina > .acceso {
+  position: relative;
+  z-index: 1;
+}
+
+.con-rpgui .acceso.tarjeta.rpgui-container {
+  position: relative;
+  border-width: 7px;
+  background: rgba(27, 23, 38, 0.94);
+  border-radius: 0;
+  image-rendering: pixelated;
+}
+
+.con-rpgui .acceso h1 {
+  color: var(--color-principal);
+  text-shadow: 2px 2px 0 #000;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.con-rpgui .acceso__pestana.rpgui-button {
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  padding: 0 20px;
+  color: #fff;
+  font-weight: 400;
+}
+
+.con-rpgui .acceso__pestana.rpgui-button.golden {
+  background-color: transparent;
+  color: #fff;
+}
