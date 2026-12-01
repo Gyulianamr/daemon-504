@@ -5,6 +5,7 @@ import { obtenerProgreso } from '../js/servicios/progreso.js';
 import { desafiarGuardian } from '../js/servicios/combate.js';
 import { useCargar } from '../js/utils/useCargar.js';
 import { useSesion } from '../js/sesion/SesionContext.jsx';
+import { estiloFondoZona } from '../js/utils/zonas.js';
 import Boton from '../components/Boton.jsx';
 import Cargando from '../components/Cargando.jsx';
 import Destinos from '../components/Destinos.jsx';
@@ -74,6 +75,13 @@ export default function Exploracion() {
         <h1>Exploración</h1>
         <span className="texto-suave">{zona.nombre}</span>
       </div>
+
+      <div
+        className="exploracion__cabecera"
+        style={estiloFondoZona(zona.id)}
+        role="img"
+        aria-label={`Paisaje de ${zona.nombre}`}
+      />
 
       <Mensaje tipo="error">{aviso || (error && error.message) || (errorProgreso && errorProgreso.message)}</Mensaje>
 

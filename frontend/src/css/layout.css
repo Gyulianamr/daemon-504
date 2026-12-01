@@ -185,3 +185,14 @@
     padding-bottom: var(--espacio-3);
   }
 }
+
+/* Móvil: la barra de navegación inferior es fija; dejar espacio para que no tape el final */
+@media (max-width: 767px) {
+  .layout__contenido {
+    padding-bottom: calc(var(--espacio-4) + 72px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .layout__pie {
+    padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+  }
+}

@@ -9,6 +9,7 @@ import TarjetaCriatura from '../components/TarjetaCriatura.jsx';
 import { useSesion } from '../js/sesion/SesionContext.jsx';
 import { atacar, obtenerEncuentro, huir, usarCuraball } from '../js/servicios/combate.js';
 import { capturar } from '../js/servicios/captura.js';
+import { estiloFondoZona } from '../js/utils/zonas.js';
 import '../css/combate.css';
 
 const TEXTOS_FINAL = {
@@ -19,7 +20,7 @@ const TEXTOS_FINAL = {
 };
 
 export default function Combate() {
-  const { refrescar } = useSesion();
+  const { refrescar, personaje } = useSesion();
   const [encuentro, setEncuentro] = useState(null);
   const [mensajes, setMensajes] = useState([]);
   const [final, setFinal] = useState(null);
@@ -195,7 +196,10 @@ export default function Combate() {
 
       {encuentro && (
         <>
-          <div className="combate__escena">
+          <div
+            className="combate__escena"
+            style={estiloFondoZona(encuentro.zonaId || personaje?.zonaId)}
+          >
             <section className="combate__lado combate__lado--rival">
               <h2 className="combate__etiqueta">Rival</h2>
               <TarjetaCriatura criatura={encuentro.rival} />

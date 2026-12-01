@@ -141,8 +141,14 @@
 .con-rpgui .combate__escena {
   padding: var(--espacio-2);
   border: 4px solid #51477a;
-  background:
+  /* capa oscura + imagen de la zona (--zona-img, opcional) + degradado de respaldo */
+  background-image:
+    linear-gradient(rgba(16, 13, 25, 0.45), rgba(16, 13, 25, 0.45)),
+    var(--zona-img, linear-gradient(transparent, transparent)),
     linear-gradient(180deg, #1e2a52 0%, #2f3f78 55%, #3d7a4f 55%, #2c5a3a 100%);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
   image-rendering: pixelated;
 }
 
