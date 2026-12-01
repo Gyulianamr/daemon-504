@@ -4,6 +4,7 @@ import { crearPersonaje, INICIALES } from '../js/servicios/personaje.js';
 import { cargarDatos, buscarCriatura } from '../js/datos.js';
 import { useSesion } from '../js/sesion/SesionContext.jsx';
 import Boton from '../components/Boton.jsx';
+import ImagenCriatura from '../components/ImagenCriatura.jsx';
 import Mensaje from '../components/Mensaje.jsx';
 import '../css/crear-personaje.css';
 
@@ -57,6 +58,7 @@ export default function CrearPersonaje() {
             onClick={() => setElegida(c.id)}
             aria-pressed={elegida === c.id}
           >
+            <ImagenCriatura id={c.id} nombre={c.nombre} />
             <span className="crear__simbolo">{c.tipo.toUpperCase()}</span>
             <strong className="crear__opcion-nombre">{c.nombre}</strong>
             <span className="crear__opcion-tipo">{c.tipo} · {c.rol}</span>
