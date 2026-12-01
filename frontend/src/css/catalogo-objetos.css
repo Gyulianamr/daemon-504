@@ -1,0 +1,22 @@
+.pestanas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-1);
+}
+
+.catalogo__origen {
+  margin: 0;
+  padding-left: var(--espacio-2);
+  font-size: var(--texto-sm);
+  color: var(--color-texto-suave);
+}
+
+.catalogo__tienes {
+  font-weight: 600;
+  color: var(--color-exito);
+}
+
+.catalogo__no-tienes {
+  font-weight: 600;
+  color: var(--color-aviso);
+}
