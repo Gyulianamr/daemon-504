@@ -1,0 +1,64 @@
+.mapa {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.mapa__camino {
+  stroke: var(--color-exito);
+  stroke-width: 3;
+}
+
+.mapa__camino--bloqueado {
+  stroke: var(--color-borde);
+  stroke-dasharray: 6 6;
+}
+
+.mapa__icono {
+  stroke-width: 3;
+}
+
+.mapa__icono--actual {
+  fill: var(--color-principal);
+  stroke: var(--color-secundario);
+}
+
+.mapa__icono--desbloqueada {
+  fill: var(--color-tarjeta);
+  stroke: var(--color-exito);
+}
+
+.mapa__icono--bloqueada {
+  fill: var(--color-suave);
+  stroke: var(--color-aviso);
+  stroke-dasharray: 5 4;
+}
+
+.mapa__simbolo {
+  font-size: 16px;
+  font-weight: 700;
+  fill: var(--color-texto);
+  pointer-events: none;
+}
+
+.mapa__zona--actual .mapa__simbolo {
+  fill: var(--color-tarjeta);
+}
+
+.mapa__zona--desbloqueada .mapa__simbolo {
+  fill: var(--color-exito);
+}
+
+.mapa__zona--bloqueada .mapa__simbolo {
+  fill: var(--color-aviso);
+}
+
+.mapa__nombre {
+  font-size: 12px;
+  font-weight: 600;
+  fill: var(--color-texto);
+}
+
+.mapa__zona--bloqueada .mapa__nombre {
+  fill: var(--color-texto-suave);
+}
