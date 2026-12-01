@@ -78,3 +78,15 @@ plugins:
       limit_by: consumer
       fault_tolerant: true
       hide_client_headers: false
+
+  # cliente-alpha es el Front-End real: límite más alto para que navegar no lo corte.
+  # cliente-beta sigue con el límite bajo (3/min) para demostrar el 429 a propósito.
+  - name: rate-limiting
+    consumer: cliente-alpha
+    config:
+      minute: 60
+      hour: 1000
+      policy: local
+      limit_by: consumer
+      fault_tolerant: true
+      hide_client_headers: false
