@@ -4,6 +4,9 @@ dist/
 .env.local
 .env.*.local
 *.log
+kong/.env
+kong/kong.yml
+kong/logs/
 .DS_Store
 .vscode/*
 !.vscode/extensions.json
