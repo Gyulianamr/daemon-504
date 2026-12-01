@@ -6,3 +6,9 @@
 import { api } from '../api.js';
 
 export const obtenerProgreso = () => api.get('/progreso');
+
+export const listarEspecies = () => api.get('/progreso/especies');
+
+export const listarObjetivos = () => api.get('/progreso/objetivos');
+
+export const listarObjetosCatalogo = () => api.get('/catalogo/objetos');
