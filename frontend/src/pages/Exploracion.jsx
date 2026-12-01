@@ -81,7 +81,12 @@ export default function Exploracion() {
         style={estiloFondoZona(zona.id)}
         role="img"
         aria-label={`Paisaje de ${zona.nombre}`}
-      />
+      >
+        <div className="exploracion__cabecera-texto">
+          <span className="exploracion__cabecera-etiqueta">Zona actual</span>
+          <strong className="exploracion__cabecera-nombre">{zona.nombre}</strong>
+        </div>
+      </div>
 
       <Mensaje tipo="error">{aviso || (error && error.message) || (errorProgreso && errorProgreso.message)}</Mensaje>
 

@@ -218,3 +218,57 @@
     margin-top: var(--espacio-4, 32px);
   }
 }
+
+/* ── Escena más alta y tarjetas compactas: el paisaje se aprecia entre las criaturas ── */
+.con-rpgui .combate__escena {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 520px;
+}
+
+.con-rpgui .combate__lado {
+  width: min(100%, 420px);
+}
+
+.con-rpgui .combate__lado--rival {
+  align-self: flex-end;
+}
+
+.con-rpgui .combate__lado--jugador {
+  align-self: flex-start;
+  margin-top: 0;
+}
+
+.con-rpgui .combate__lado .tarjeta-criatura {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  column-gap: var(--espacio-1);
+  align-items: center;
+  padding: var(--espacio-1);
+  background: rgba(16, 13, 25, 0.74);
+}
+
+.con-rpgui .combate__lado .tarjeta-criatura > * {
+  grid-column: 2;
+  min-width: 0;
+}
+
+.con-rpgui .combate__lado .tarjeta-criatura > .imagen-criatura {
+  grid-column: 1;
+  grid-row: 1 / span 3;
+  width: 72px;
+  height: 72px;
+}
+
+@media (min-width: 768px) {
+  .con-rpgui .combate__escena {
+    min-height: 440px;
+  }
+
+  .con-rpgui .combate__lado--rival,
+  .con-rpgui .combate__lado--jugador {
+    grid-column: auto;
+    grid-row: auto;
+  }
+}

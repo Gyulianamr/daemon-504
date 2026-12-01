@@ -42,3 +42,32 @@
     height: 220px;
   }
 }
+
+/* El nombre de la zona sobre la imagen le da contexto al paisaje */
+.exploracion__cabecera {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+}
+
+.exploracion__cabecera-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  width: 100%;
+  padding: var(--espacio-3, 24px) var(--espacio-2) var(--espacio-1);
+  background: linear-gradient(180deg, rgba(16, 13, 25, 0) 0%, rgba(16, 13, 25, 0.88) 100%);
+}
+
+.exploracion__cabecera-etiqueta {
+  color: var(--color-secundario);
+  font-size: var(--texto-sm);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.exploracion__cabecera-nombre {
+  color: var(--color-principal);
+  font-size: var(--texto-lg);
+  text-shadow: 2px 2px 0 #000;
+}

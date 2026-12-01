@@ -52,6 +52,7 @@
 /* Estrellas: una sola sombra repetida en distintas posiciones */
 .con-rpgui .acceso-pagina::before {
   content: '';
+  z-index: 0;
   position: absolute;
   top: 0;
   left: 0;
@@ -70,11 +71,12 @@
 /* Luna y colinas pixel con clip-path */
 .con-rpgui .acceso-pagina::after {
   content: '';
+  z-index: 0;
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  height: 28vh;
+  height: 18vh;
   background: #0d0b1f;
   clip-path: polygon(
     0 60%, 8% 60%, 8% 45%, 18% 45%, 18% 30%, 28% 30%, 28% 50%, 38% 50%,
@@ -84,9 +86,18 @@
   pointer-events: none;
 }
 
-.con-rpgui .acceso-pagina > .acceso {
+.con-rpgui .acceso-pagina > .acceso.tarjeta.rpgui-container {
   position: relative;
-  z-index: 1;
+  z-index: 2;
+  margin-bottom: 8vh;
+}
+
+/* El autocompletado del navegador pinta los campos de blanco: se mantiene el tema oscuro */
+.con-rpgui .acceso .campo input:-webkit-autofill,
+.con-rpgui .acceso .campo input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--color-texto);
+  box-shadow: 0 0 0 100px #15121f inset;
+  caret-color: var(--color-texto);
 }
 
 .con-rpgui .acceso.tarjeta.rpgui-container {
