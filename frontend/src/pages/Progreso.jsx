@@ -15,6 +15,7 @@ import Cargando from '../components/Cargando.jsx';
 import SiguienteObjetivo from '../components/SiguienteObjetivo.jsx';
 import PanelCamino from '../components/PanelCamino.jsx';
 import MapaMundo from '../components/MapaMundo.jsx';
+import ImagenCriatura from '../components/ImagenCriatura.jsx';
 
 import '../css/progreso.css';
 
@@ -101,6 +102,7 @@ export default function Progreso() {
         <ul className="especies">
           {especies.especies.map((especie) => (
             <li key={especie.id} className={`especies__item especies__item--${especie.estado}`}>
+              {especie.estado !== 'desconocida' && <ImagenCriatura id={especie.id} nombre={especie.nombre} />}
               <span className="especies__numero">#{especie.id}</span>
               <span className="especies__nombre">{especie.nombre}</span>
               <span className="texto-suave">{especie.tipo ?? '—'}</span>
