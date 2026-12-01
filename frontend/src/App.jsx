@@ -10,6 +10,7 @@ import Inventario from './pages/Inventario.jsx';
 import Tienda from './pages/Tienda.jsx';
 import Historial from './pages/Historial.jsx';
 import NoEncontrada from './pages/NoEncontrada.jsx';
+import Progreso from './pages/Progreso.jsx';
 
 // Mapa de pantallas del juego. Las pantallas internas exigen sesión y personaje (RutaProtegida)
 // y comparten la barra superior y el menú (Layout).
@@ -25,6 +26,8 @@ export default function App() {
         <Route path="/inventario" element={<Inventario />} />
         <Route path="/tienda" element={<Tienda />} />
         <Route path="/historial" element={<Historial />} />
+        <Route path="/progreso" element={<Progreso />} />
+
       </Route>
       <Route path="*" element={<NoEncontrada />} />
     </Routes>
