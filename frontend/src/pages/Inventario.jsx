@@ -12,6 +12,7 @@ import Tarjeta from '../components/Tarjeta.jsx';
 import Boton from '../components/Boton.jsx';
 import Mensaje from '../components/Mensaje.jsx';
 import Cargando from '../components/Cargando.jsx';
+import CatalogoObjetos from '../components/CatalogoObjetos.jsx';
 
 import '../css/inventario.css';
 
@@ -28,6 +29,7 @@ export default function Inventario() {
   const [criaturaId, setCriaturaId] = useState('');
   const [aviso, setAviso] = useState(null);
   const [ocupado, setOcupado] = useState(false);
+  const [pestana, setPestana] = useState('mis'); // «mis» objetos o «catalogo»
 
   // Muestra el indicador mientras se cargan los datos.
   if (cargando && !datos) return <Cargando />;
@@ -75,6 +77,11 @@ export default function Inventario() {
     <div className="pila">
       <h1>Inventario</h1>
 
+      <div className="pestanas">
+        <Boton pequeno variante={pestana === 'mis' ? 'principal' : 'secundario'} onClick={() => setPestana('mis')}>Mis objetos</Boton>
+        <Boton pequeno variante={pestana === 'catalogo' ? 'principal' : 'secundario'} onClick={() => setPestana('catalogo')}>Catálogo</Boton>
+      </div>
+
       <Mensaje
         tipo={aviso?.tipo}
         alCerrar={() => setAviso(null)}
@@ -82,6 +89,7 @@ export default function Inventario() {
         {aviso?.texto}
       </Mensaje>
 
+      {pestana === 'mis' && (
       <div className="inventario">
         {/* Lista de objetos disponibles */}
         <div className="rejilla rejilla--2">
@@ -152,6 +160,9 @@ export default function Inventario() {
           </p>
         </Tarjeta>
       </div>
+      )}
+
+      {pestana === 'catalogo' && <CatalogoObjetos inventario={datos.objetos} />}
     </div>
   );
 }

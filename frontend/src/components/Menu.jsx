@@ -6,6 +6,7 @@ const ENLACES = [
   { ruta: '/inventario', texto: 'Inventario' },
   { ruta: '/tienda', texto: 'Tienda' },
   { ruta: '/historial', texto: 'Historial' },
+  { ruta: '/progreso', texto: 'Progreso' },
 ];
 
 const claseEnlace = ({ isActive }) => (isActive ? 'menu__enlace menu__enlace--activo' : 'menu__enlace');
