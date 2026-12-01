@@ -91,3 +91,16 @@
   .con-rpgui .tarjeta.rpgui-container { border-width: 7px; padding: var(--espacio-1); }
 }
 .con-rpgui .tarjeta--destacada { border: none; }
+
+/* ── Barra de vida (A6-04) ── */
+.barra-vida__rpgui { display: none; }
+.con-rpgui .barra-vida {
+  height: 42px;
+  overflow: visible;
+  background: none;
+  border: 0;
+  border-radius: 0;
+}
+.con-rpgui .barra-vida__relleno { display: none; }
+.con-rpgui .barra-vida__rpgui { display: block; margin: 0; }
+.con-rpgui .barra-vida__texto { color: #fff; text-shadow: 1px 1px 0 #000; }
