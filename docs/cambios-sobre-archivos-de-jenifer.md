@@ -35,9 +35,9 @@ Nota: `Menu.jsx` usa `Link` en vez de `NavLink` para poder decidir la pestaña a
 ¿Se mantienen los cambios de estilo sobre los archivos del mapa de Progreso o se revierten a `develop`?
 Sugerencia: mantenerlos y avisar a Jenifer antes del merge.
 
-## Unificación de estados de los mapas (rama `style/a6-estados-mapas`)
+## Unificación de estados de los mapas (`style/a6-estados-mapas` → `integracion/a7-estados-mapas`)
 
-**Pendiente de avisar a Jenifer antes de integrar.** El cambio vive en una rama aparte (sale de `integracion/a6-estilo`) y no está en la rama de integración.
+**Jenifer fue notificada y aceptó el cambio** (confirmado por Genesis el 2 de diciembre de 2026). Se incorporó a `integracion/a7-estados-mapas` con `cherry-pick -x` del commit `07dee3d` (original en `style/a6-estados-mapas`); todavía no está en `develop`.
 
 Significado único en `/mapa` y en el mapa de Progreso: ★ región actual · ● desbloqueada · ✓ completada · 🔒 bloqueada.
 Antes, el mapa de Progreso ponía ✓ a toda zona desbloqueada y `/mapa` reservaba ✓ para las completadas.
