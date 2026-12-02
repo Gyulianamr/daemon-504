@@ -340,3 +340,16 @@
     --escala-nombre: 2.6;
   }
 }
+
+/* Escritorio: mapa grande a la izquierda y panel a la derecha */
+@media (min-width: 1024px) {
+  .mapa-vista {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    align-items: start;
+  }
+
+  .mapa-vista__panel {
+    max-width: none;
+    margin-inline: 0;
+  }
+}
