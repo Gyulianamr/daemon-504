@@ -12,7 +12,7 @@ import * as inventario from '../models/inventario.js';
 import { fallar } from '../middleware/ErrorApi.js';
 import { registrar } from './historial.js';
 import { agregarCriatura } from './equipo.js';
-import { cargarCombate, turnoDelRival, terminar, respuesta } from './combate.js';
+import { cargarCombate, turnoDelRival, terminar, respuesta, emitir } from './combate.js';
 
 const PROBABILIDAD_MINIMA = 0;
 const PROBABILIDAD_MAXIMA = 0.95;
@@ -52,6 +52,14 @@ export const capturar = (personajeId, encuentroId, turno, objetoId) =>
     if (Math.random() < probabilidad) {
       const criatura = await agregarCriatura(db, ctx.catalogo, personajeId, rival.criaturaId, rival.nivel, rival.vida);
       mensajes.push(`¡Capturaste a ${rival.nombre}!`);
+      emitir(ctx, {
+        tipo: 'captura',
+        exito: true,
+        esferaId: esfera.id,
+        esfera: esfera.nombre,
+        criatura: rival.nombre,
+        enReserva: criatura.posicion === null,
+      });
       if (criatura.posicion === null) mensajes.push(`Tu equipo está lleno: ${rival.nombre} pasó a la reserva.`);
       await registrar(db, personajeId, 'CAPTURA', `Capturaste a ${rival.nombre} (Nv ${rival.nivel}) con ${esfera.nombre}.`);
       return respuesta(ctx, mensajes, 'captura');
@@ -59,6 +67,14 @@ export const capturar = (personajeId, encuentroId, turno, objetoId) =>
 
     // 5. si falla: el rival ataca
     mensajes.push(`${rival.nombre} escapó de ${esfera.nombre}.`);
+    emitir(ctx, {
+      tipo: 'captura',
+      exito: false,
+      esferaId: esfera.id,
+      esfera: esfera.nombre,
+      criatura: rival.nombre,
+      enReserva: false,
+    });
     if ((await turnoDelRival(ctx, mensajes)) === 'derrota') {
       await terminar(ctx, 'derrota', mensajes);
       return respuesta(ctx, mensajes, 'derrota');

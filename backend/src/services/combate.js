@@ -28,6 +28,12 @@ const VIDA_MINIMA = 0;
 const ID_CURABALL = 3;
 const RECOMPENSA_SIN_GUARDIAN = 0;
 
+// Registra un evento estructurado del servidor (daño, curación, captura...) para que el cliente lo represente.
+// No decide nada: se llama en los mismos puntos donde ya se produce el resultado real.
+export function emitir(ctx, evento) {
+  (ctx.eventos ||= []).push(evento);
+}
+
 export function calcularEfectividad(tipoAtacante, tipoDefensor, tablaTipos) {
   const fuertes = tablaTipos.fuerteContra[tipoAtacante] || [];
   return fuertes.includes(tipoDefensor) ? EFECTIVIDAD_FUERTE : EFECTIVIDAD_NORMAL;
@@ -156,9 +162,20 @@ export async function turnoDelRival(ctx, mensajes) {
 
   await actualizarVidaCriatura(ctx, criatura, vida);
   mensajes.push(`${ctx.rival.nombre} causó ${dano} de daño a ${ctx.activa.vista.nombre}.`);
+  emitir(ctx, {
+    tipo: 'ataque',
+    origen: 'rival',
+    atacante: ctx.rival.nombre,
+    objetivo: ctx.activa.vista.nombre,
+    dano,
+    efectividad,
+    vidaRestante: vida,
+    vidaMax: ctx.activa.vista.vidaMax,
+  });
 
   const turno = ctx.encuentro.turno + INCREMENTO_TURNO;
   if (vida === VIDA_MINIMA) {
+    emitir(ctx, { tipo: 'criatura_derrotada', lado: 'jugador', nombre: ctx.activa.vista.nombre });
     const siguiente = ctx.equipo.find(
       (elemento) => elemento.id !== criatura.id && elemento.vida > VIDA_MINIMA,
     );
@@ -173,6 +190,13 @@ export async function turnoDelRival(ctx, mensajes) {
       vista: vistaCriatura(ctx.catalogo, siguiente),
     };
     mensajes.push(`${ctx.activa.vista.nombre} entra al combate.`);
+    emitir(ctx, {
+      tipo: 'entrada',
+      lado: 'jugador',
+      nombre: ctx.activa.vista.nombre,
+      vida: siguiente.vida,
+      vidaMax: ctx.activa.vista.vidaMax,
+    });
     return null;
   }
 
@@ -188,6 +212,7 @@ export async function terminar(ctx, resultado, mensajes) {
     let experiencia = activa.experiencia + experienciaGanada;
     let nivel = activa.nivel;
     mensajes.push(`Ganaste ${experienciaGanada} puntos de experiencia.`);
+    emitir(ctx, { tipo: 'experiencia', cantidad: experienciaGanada });
 
     while (experiencia >= EXP_POR_NIVEL) {
       experiencia -= EXP_POR_NIVEL;
@@ -195,6 +220,11 @@ export async function terminar(ctx, resultado, mensajes) {
       mensajes.push(
         `${vistaCriatura(ctx.catalogo, { ...activa, nivel }).nombre} subió al nivel ${nivel}.`,
       );
+      emitir(ctx, {
+        tipo: 'nivel',
+        nombre: vistaCriatura(ctx.catalogo, { ...activa, nivel }).nombre,
+        nivel,
+      });
     }
 
     await ctx.db.query(
@@ -217,6 +247,7 @@ export async function terminar(ctx, resultado, mensajes) {
     ctx.personaje.bytes += bytesGanados;
     ctx.personaje.victorias += 1;
     mensajes.push(`Ganaste ${bytesGanados} bytes.`);
+    emitir(ctx, { tipo: 'bytes', cantidad: bytesGanados });
 
     if (guardian && (await personajes.agregarSello(ctx.db, ctx.personajeId, guardian.id))) {
       await registrar(ctx.db, ctx.personajeId, 'DESBLOQUEO', `Obtuviste el ${guardian.sello}.`);
@@ -234,6 +265,7 @@ export async function terminar(ctx, resultado, mensajes) {
       await actualizarVidaCriatura(ctx, criatura, vidaMax);
     }
     mensajes.push('Tu equipo fue derrotado. Regresaste a la última localidad y fue curado.');
+    emitir(ctx, { tipo: 'derrota_equipo' });
   }
 }
 
@@ -253,6 +285,7 @@ export async function respuesta(ctx, mensajes, final = null) {
 
   return {
     mensajes,
+    eventos: ctx.eventos || [],
     final,
     encuentro: final ? null : ctx.encuentro,
   };
@@ -354,10 +387,21 @@ export const atacar = (personajeId, encuentroId, turno) =>
     const dano = calcularDano(ctx.activa.vista, ctx.rival, efectividad, azar);
     const vidaRival = Math.max(VIDA_MINIMA, ctx.encuentro.rival.vida - dano);
     const mensajes = [`${ctx.activa.vista.nombre} causó ${dano} de daño a ${ctx.rival.nombre}.`];
+    emitir(ctx, {
+      tipo: 'ataque',
+      origen: 'jugador',
+      atacante: ctx.activa.vista.nombre,
+      objetivo: ctx.rival.nombre,
+      dano,
+      efectividad,
+      vidaRestante: vidaRival,
+      vidaMax: ctx.rival.vidaMax,
+    });
 
     await actualizarEncuentro(ctx, { rivalVida: vidaRival });
     if (vidaRival === VIDA_MINIMA) {
       mensajes.push(`${ctx.rival.nombre} fue derrotado.`);
+      emitir(ctx, { tipo: 'criatura_derrotada', lado: 'rival', nombre: ctx.rival.nombre });
       await terminar(ctx, 'victoria', mensajes);
       return respuesta(ctx, mensajes, 'victoria');
     }
@@ -391,6 +435,13 @@ export const usarCuraball = (personajeId, encuentroId, turno) =>
     ctx.inventario[ID_CURABALL] = cantidad - CURABALL_USADA;
     const curado = vida - vidaAnterior;
     const mensajes = [`${ctx.activa.vista.nombre} recuperó ${curado} puntos de vida.`];
+    emitir(ctx, {
+      tipo: 'curacion',
+      nombre: ctx.activa.vista.nombre,
+      cantidad: curado,
+      vidaRestante: vida,
+      vidaMax: ctx.activa.vista.vidaMax,
+    });
 
     if ((await turnoDelRival(ctx, mensajes)) === 'derrota') {
       await terminar(ctx, 'derrota', mensajes);
@@ -409,10 +460,12 @@ export const huir = (personajeId, encuentroId, turno) =>
     const mensajes = [];
     if (Math.random() < PROBABILIDAD_HUIDA) {
       mensajes.push('Lograste huir del combate.');
+      emitir(ctx, { tipo: 'huida', exito: true });
       return respuesta(ctx, mensajes, 'huida');
     }
 
     mensajes.push('No lograste huir del combate.');
+    emitir(ctx, { tipo: 'huida', exito: false });
     if ((await turnoDelRival(ctx, mensajes)) === 'derrota') {
       await terminar(ctx, 'derrota', mensajes);
       return respuesta(ctx, mensajes, 'derrota');
