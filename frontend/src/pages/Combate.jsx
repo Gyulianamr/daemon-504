@@ -41,7 +41,7 @@ export default function Combate() {
 
   // Al empezar un combate las dos criaturas entran a la escena (una sola vez por encuentro).
   useEffect(() => {
-    if (encuentro?.id) entrar();
+    if (encuentro?.id) entrar(encuentro.id);
   }, [encuentro?.id, entrar]);
 
   useEffect(() => {

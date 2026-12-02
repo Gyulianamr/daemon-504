@@ -14,6 +14,7 @@ export default function useAnimacionCombate({ rivalRef, jugadorRef, capaRef }) {
   const [mensajes, setMensajes] = useState([]);
   const [enCurso, setEnCurso] = useState('');
   const vivo = useRef(true);
+  const entradaReproducida = useRef(null);
 
   useEffect(() => {
     vivo.current = true;
@@ -46,10 +47,12 @@ export default function useAnimacionCombate({ rivalRef, jugadorRef, capaRef }) {
   }, [escribirUno]);
 
   // Al empezar el combate: las dos criaturas entran a la escena.
-  const entrar = useCallback(() => {
+  const entrar = useCallback((idEncuentro) => {
+    if (entradaReproducida.current === idEncuentro) return;
     const rival = rivalRef.current;
     const jugador = jugadorRef.current;
     if (!rival || !jugador) return;
+    entradaReproducida.current = idEncuentro;
     sonar('entrada');
     fx.entrada(rival, 'derecha');
     fx.entrada(jugador, 'izquierda');

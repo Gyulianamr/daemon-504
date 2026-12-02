@@ -6,6 +6,12 @@ const CLAVES = {
   volumenMusica: 'daemon504.volumen-musica', // 0–100
   volumenEfectos: 'daemon504.volumen-efectos', // 0–100
 };
+const GANANCIA_MUSICA = 0.25;
+const GANANCIA_EFECTOS = 0.35;
+const CANALES = {
+  musica: new Map(),
+  efectos: new Map(),
+};
 
 function leer(clave) {
   try {
@@ -23,7 +29,7 @@ function leerPorcentaje(clave, porDefecto) {
 let estado = {
   efectosActivos: leer(CLAVES.efectos) !== 'silencio',
   musicaActiva: leer(CLAVES.musica) !== 'off',
-  volumenMusica: leerPorcentaje(CLAVES.volumenMusica, 0.4),
+  volumenMusica: leerPorcentaje(CLAVES.volumenMusica, 0.2),
   volumenEfectos: leerPorcentaje(CLAVES.volumenEfectos, 1),
 };
 const suscriptores = new Set();
@@ -42,8 +48,32 @@ let busEfectos = null;
 function aplicarGanancias() {
   if (!contexto) return;
   const ahora = contexto.currentTime;
-  busMusica.gain.setTargetAtTime(estado.musicaActiva ? estado.volumenMusica : 0, ahora, 0.05);
-  busEfectos.gain.setTargetAtTime(estado.efectosActivos ? estado.volumenEfectos : 0, ahora, 0.05);
+  const suavizar = (parametro, destino) => {
+    parametro.cancelScheduledValues(ahora);
+    parametro.setValueAtTime(parametro.value, ahora);
+    parametro.linearRampToValueAtTime(destino, ahora + 0.04);
+  };
+  suavizar(busMusica.gain, estado.musicaActiva ? estado.volumenMusica * GANANCIA_MUSICA : 0);
+  suavizar(busEfectos.gain, estado.efectosActivos ? estado.volumenEfectos * GANANCIA_EFECTOS : 0);
+}
+
+export function detenerFuentes(canal, cuando) {
+  for (const [fuente, finNatural] of CANALES[canal]) {
+    const fin = Math.min(finNatural, cuando);
+    CANALES[canal].set(fuente, fin);
+    fuente.stop(fin);
+  }
+}
+
+export function registrarFuente(canal, fuente, alTerminar = () => {}, finNatural = Infinity) {
+  const fuentes = CANALES[canal];
+  if (!fuentes) throw new Error(`Canal de audio desconocido: ${canal}`);
+  fuentes.set(fuente, finNatural);
+  fuente.addEventListener('ended', () => {
+    fuentes.delete(fuente);
+    fuente.disconnect();
+    alTerminar();
+  }, { once: true });
 }
 
 // Cambia una o varias preferencias, las guarda y avisa a quien esté suscrito.
@@ -61,6 +91,11 @@ export function ajustar(cambios) {
     /* la preferencia dura solo esta sesión */
   }
   aplicarGanancias();
+  if (contexto) {
+    const cuando = contexto.currentTime + 0.04;
+    if (!estado.musicaActiva || estado.volumenMusica === 0) detenerFuentes('musica', cuando);
+    if (!estado.efectosActivos || estado.volumenEfectos === 0) detenerFuentes('efectos', cuando);
+  }
   suscriptores.forEach((fn) => fn());
 }
 

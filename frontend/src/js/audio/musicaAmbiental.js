@@ -3,12 +3,15 @@
 // - Transiciones: la pista actual se desvanece y, al terminar, entra la siguiente (nunca suenan dos a la vez).
 // - Nada suena ni se crea antes de la primera interacción del usuario.
 import { PISTAS } from './musicaPistas.js';
-import { alPrimeraInteraccion, crearContexto, leerAudio, salidaMusica, suscribir } from './contextoAudio.js';
+import {
+  alPrimeraInteraccion, crearContexto, detenerFuentes, leerAudio, registrarFuente, salidaMusica, suscribir,
+} from './contextoAudio.js';
 
 const ADELANTO = 0.7; // segundos de música que se programan por adelantado
 const INTERVALO = 120; // ms entre revisiones del programador
 const FADE_SALIDA = 0.9;
 const FADE_ENTRADA = 1.6;
+const VOLUMEN_COMBATE = 0.3;
 const MINIMO = 0.0001;
 
 let deseada = null;
@@ -57,6 +60,7 @@ function programarNota(c, destino, voz, e, t, segundosPorPaso) {
   oscilador.type = voz.onda;
   oscilador.frequency.value = 440 * 2 ** ((e.n - 69) / 12);
   const ganancia = c.createGain();
+  let filtro = null;
   let fin;
   if (voz.tipo === 'pulso') {
     ganancia.gain.setValueAtTime(voz.vol, t);
@@ -71,7 +75,7 @@ function programarNota(c, destino, voz, e, t, segundosPorPaso) {
     ganancia.gain.exponentialRampToValueAtTime(MINIMO, fin);
   }
   if (voz.filtro) {
-    const filtro = c.createBiquadFilter();
+    filtro = c.createBiquadFilter();
     filtro.type = 'lowpass';
     filtro.frequency.value = voz.filtro;
     oscilador.connect(filtro).connect(ganancia);
@@ -79,6 +83,10 @@ function programarNota(c, destino, voz, e, t, segundosPorPaso) {
     oscilador.connect(ganancia);
   }
   ganancia.connect(destino);
+  registrarFuente('musica', oscilador, () => {
+    filtro?.disconnect();
+    ganancia.disconnect();
+  }, fin + 0.05);
   oscilador.start(t);
   oscilador.stop(fin + 0.05);
 }
@@ -86,12 +94,22 @@ function programarNota(c, destino, voz, e, t, segundosPorPaso) {
 function golpe(c, destino, e, t) {
   const ganancia = c.createGain();
   ganancia.connect(destino);
+  const fuentes = new Set();
+  const registrarGolpe = (fuente, fin, alTerminar = () => {}) => {
+    fuentes.add(fuente);
+    registrarFuente('musica', fuente, () => {
+      fuentes.delete(fuente);
+      alTerminar();
+      if (fuentes.size === 0) ganancia.disconnect();
+    }, fin);
+  };
   const sinusoide = (desde, hasta, dur) => {
     const o = c.createOscillator();
     o.type = 'sine';
     o.frequency.setValueAtTime(desde, t);
     o.frequency.exponentialRampToValueAtTime(hasta, t + dur);
     o.connect(ganancia);
+    registrarGolpe(o, t + dur + 0.05);
     o.start(t);
     o.stop(t + dur + 0.05);
     return dur;
@@ -103,6 +121,7 @@ function golpe(c, destino, e, t) {
     filtro.type = tipoFiltro;
     filtro.frequency.value = frecuencia;
     fuente.connect(filtro).connect(ganancia);
+    registrarGolpe(fuente, t + dur + 0.05, () => filtro.disconnect());
     fuente.start(t);
     fuente.stop(t + dur + 0.05);
     return dur;
@@ -150,7 +169,7 @@ function iniciarPista(nombre, c) {
 
   const ahora = c.currentTime;
   salida.gain.setValueAtTime(MINIMO, ahora);
-  salida.gain.linearRampToValueAtTime(1, ahora + FADE_ENTRADA);
+  salida.gain.linearRampToValueAtTime(nombre === 'combate' ? VOLUMEN_COMBATE : 1, ahora + FADE_ENTRADA);
 
   const segundosPorPaso = 60 / pista.bpm / 4;
   let siguiente = ahora + 0.15;
@@ -168,15 +187,16 @@ function iniciarPista(nombre, c) {
   return { nombre, salida, entrada, retardo, retro, mezcla, temporizador };
 }
 
-async function detener(pista, c) {
+async function detener(pista, c, duracion = FADE_SALIDA) {
   clearInterval(pista.temporizador);
   const ahora = c.currentTime;
+  detenerFuentes('musica', ahora + duracion);
   pista.salida.gain.cancelScheduledValues(ahora);
-  pista.salida.gain.setValueAtTime(Math.max(pista.salida.gain.value, MINIMO), ahora);
-  pista.salida.gain.linearRampToValueAtTime(MINIMO, ahora + FADE_SALIDA);
+  pista.salida.gain.setValueAtTime(Math.max(pista.salida.gain.value, 0), ahora);
+  pista.salida.gain.linearRampToValueAtTime(0, ahora + duracion);
   actual = null;
   publicar();
-  await esperar(FADE_SALIDA * 1000 + 80);
+  await esperar(duracion * 1000 + 80);
   for (const nodo of [pista.salida, pista.entrada, pista.retardo, pista.retro, pista.mezcla]) nodo.disconnect();
   audibles -= 1;
   publicar();
@@ -186,9 +206,16 @@ async function aplicar() {
   if (!desbloqueado) return;
   const c = crearContexto();
   if (!c) return;
-  const querida = () => (leerAudio().musicaActiva && PISTAS[deseada] ? deseada : null);
+  const querida = () => {
+    const audio = leerAudio();
+    return audio.musicaActiva && audio.volumenMusica > 0 && PISTAS[deseada] ? deseada : null;
+  };
   if ((actual?.nombre ?? null) === querida()) return;
-  if (actual) await detener(actual, c);
+  if (actual) {
+    const audio = leerAudio();
+    const duracion = audio.musicaActiva && audio.volumenMusica > 0 ? FADE_SALIDA : 0.04;
+    await detener(actual, c, duracion);
+  }
   const objetivo = querida(); // puede haber cambiado durante el desvanecimiento
   if (!objetivo) return;
   actual = iniciarPista(objetivo, c);

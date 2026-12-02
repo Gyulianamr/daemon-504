@@ -27,95 +27,110 @@ const percusion = (compases, patrones) => {
   return salida;
 };
 
-// ───────────────────────── Menú y acceso: lento, misterioso (re dórico) ─────────────────────────
+// ───────────────────────── Menú y acceso: misterio medieval (re frigio) ─────────────────────────
 const ACORDES_MENU = [
-  { raiz: 38, tonos: [62, 65, 69] }, // Dm
-  { raiz: 46, tonos: [58, 62, 65] }, // Bb
-  { raiz: 43, tonos: [58, 62, 67] }, // Gm
-  { raiz: 45, tonos: [57, 61, 64] }, // A
-  { raiz: 38, tonos: [62, 65, 69] }, // Dm
-  { raiz: 41, tonos: [57, 60, 65] }, // F
-  { raiz: 43, tonos: [58, 62, 67] }, // Gm
-  { raiz: 45, tonos: [57, 61, 64] }, // A
+  { raiz: 38, tonos: [62, 63, 65, 69] }, // Dm con segunda menor: umbral inquietante
+  { raiz: 39, tonos: [63, 67, 70] }, // Eb
+  { raiz: 34, tonos: [58, 62, 65] }, // Bb
+  { raiz: 31, tonos: [55, 58, 62] }, // Gm
+  { raiz: 41, tonos: [57, 62, 65] }, // F
+  { raiz: 36, tonos: [60, 63, 67] }, // Cm
+  { raiz: 34, tonos: [58, 62, 65] }, // Bb
+  { raiz: 45, tonos: [57, 60, 63, 66] }, // A°7: regreso a Dm
 ];
 
 const MENU = {
-  bpm: 66,
+  bpm: 58,
   compases: 8,
-  eco: { tiempo: 0.45, retro: 0.42, mezcla: 0.38 },
+  eco: { tiempo: 0.52, retro: 0.2, mezcla: 0.24 },
   voces: [
-    { id: 'bruma', onda: 'sine', vol: 0.035, tipo: 'sostenido', ataque: 1.2, liberacion: 1.6,
+    { id: 'cuerdas', onda: 'sawtooth', vol: 0.027, tipo: 'sostenido', ataque: 2.1, liberacion: 2.2, filtro: 760,
       eventos: sostenidos(ACORDES_MENU, 8) },
-    { id: 'bajo', onda: 'sine', vol: 0.12, tipo: 'sostenido', ataque: 0.04, liberacion: 0.8,
-      eventos: porCompas(ACORDES_MENU, 8, (a, b) => [nota(b, a.raiz, 8), nota(b + 8, a.raiz, 8)]) },
-    { id: 'arpa', onda: 'triangle', vol: 0.055, tipo: 'pulso',
-      eventos: porCompas(ACORDES_MENU, 8, (a, b) =>
-        [0, 1, 2, 1, 0, 1, 2, 1].map((idx, i) => nota(b + i * 2, a.tonos[idx] + 12, 3))) },
-    { id: 'campana', onda: 'sine', vol: 0.085, tipo: 'sostenido', ataque: 0.03, liberacion: 1.4,
+    { id: 'bordón', onda: 'sine', vol: 0.060, tipo: 'sostenido', ataque: 0.18, liberacion: 0.65,
+      eventos: porCompas(ACORDES_MENU, 8, (a, b) => [nota(b, a.raiz, 8), nota(b + 8, a.raiz + 7, 8)]) },
+    { id: 'laúd', onda: 'triangle', vol: 0.036, tipo: 'pulso', filtro: 1500,
+      eventos: porCompas(ACORDES_MENU, 8, (a, b) => {
+        const figuras = [
+          [[0, 0], [5, 2], [10, 1], [14, 3]],
+          [[0, 1], [6, 2], [11, 0]],
+          [[1, 0], [5, 2], [9, 3], [13, 1]],
+          [[0, 2], [7, 1], [12, 0]],
+        ];
+        return figuras[(b / PC) % figuras.length]
+          .map(([paso, indice]) => nota(b + paso, a.tonos[indice % a.tonos.length], 3));
+      }) },
+    { id: 'llamada', onda: 'triangle', vol: 0.0345, tipo: 'sostenido', ataque: 0.22, liberacion: 1.1, filtro: 1700,
       eventos: lista([
-        [0, 69, 6], [8, 72, 4], [12, 69, 4],
-        [16, 65, 8], [24, 67, 4], [28, 65, 4],
-        [32, 62, 6], [40, 65, 4], [44, 67, 4],
-        [48, 64, 8], [56, 61, 4], [60, 64, 4],
-        [64, 74, 6], [72, 72, 4], [76, 69, 4],
-        [80, 72, 8], [88, 69, 4], [92, 65, 4],
-        [96, 70, 6], [104, 69, 4], [108, 67, 4],
-        [112, 64, 6], [118, 61, 2], [120, 64, 8],
+        [4, 65, 7], [15, 63, 3], [24, 62, 8],
+        [36, 69, 5], [44, 67, 4], [55, 65, 7],
+        [68, 63, 5], [76, 62, 8], [92, 58, 4],
+        [100, 62, 6], [110, 63, 4], [120, 62, 8],
       ]) },
   ],
-  percusion: [0, 2, 4, 6].map((c) => ({ p: c * PC, tipo: 'tambor', vol: 0.2 })),
+  percusion: percusion(8, { tambor: [[0, 0.045], [8, 0.022]] }),
 };
 
-// ───────────────────────── Exploración: viajera, medieval (la menor) ─────────────────────────
+// ───────────────────────── Exploración: aventura cálida (la dórico) ─────────────────────────
 const ACORDES_EXPLORACION = [
   { raiz: 45, tonos: [57, 60, 64] }, // Am
-  { raiz: 41, tonos: [57, 60, 65] }, // F
-  { raiz: 48, tonos: [55, 60, 64] }, // C
   { raiz: 43, tonos: [55, 59, 62] }, // G
+  { raiz: 38, tonos: [54, 57, 62] }, // D
+  { raiz: 36, tonos: [55, 60, 64] }, // C
+  { raiz: 40, tonos: [55, 59, 64] }, // Em
+  { raiz: 43, tonos: [55, 59, 62] }, // G
+  { raiz: 38, tonos: [54, 57, 62] }, // D
   { raiz: 45, tonos: [57, 60, 64] }, // Am
-  { raiz: 41, tonos: [57, 60, 65] }, // F
-  { raiz: 40, tonos: [56, 59, 64] }, // E
+  { raiz: 36, tonos: [55, 60, 64] }, // C
+  { raiz: 43, tonos: [55, 59, 62] }, // G
+  { raiz: 38, tonos: [54, 57, 62] }, // D
+  { raiz: 40, tonos: [55, 59, 64] }, // Em
+  { raiz: 45, tonos: [57, 60, 64] }, // Am
+  { raiz: 36, tonos: [55, 60, 64] }, // C
+  { raiz: 43, tonos: [55, 59, 62] }, // G
   { raiz: 45, tonos: [57, 60, 64] }, // Am
 ];
 
 const EXPLORACION = {
-  bpm: 96,
+  bpm: 88,
   compases: 16,
-  eco: { tiempo: 0.31, retro: 0.3, mezcla: 0.28 },
+  eco: { tiempo: 0.29, retro: 0.18, mezcla: 0.2 },
   voces: [
-    { id: 'viento', onda: 'sine', vol: 0.03, tipo: 'sostenido', ataque: 0.9, liberacion: 1.2,
+    { id: 'cuerdas', onda: 'triangle', vol: 0.027, tipo: 'sostenido', ataque: 1.1, liberacion: 1.6, filtro: 1450,
       eventos: sostenidos(ACORDES_EXPLORACION, 16) },
-    { id: 'laud', onda: 'triangle', vol: 0.095, tipo: 'pulso',
-      eventos: porCompas(ACORDES_EXPLORACION, 16, (a, b) =>
-        [0, 1, 2, 1, 0, 1, 2, 1].map((idx, i) => nota(b + i * 2, a.tonos[idx] + (idx === 0 ? 0 : 12), 2))) },
-    { id: 'bajo', onda: 'triangle', vol: 0.16, tipo: 'sostenido', ataque: 0.01, liberacion: 0.25,
-      eventos: porCompas(ACORDES_EXPLORACION, 16, (a, b) => [
-        nota(b, a.raiz, 3), nota(b + 4, a.raiz + 7, 3), nota(b + 8, a.raiz, 3), nota(b + 12, a.raiz + 7, 3),
-      ]) },
-    { id: 'flauta', onda: 'sine', vol: 0.12, tipo: 'sostenido', ataque: 0.04, liberacion: 0.35,
+    { id: 'bordón', onda: 'sine', vol: 0.078, tipo: 'sostenido', ataque: 0.08, liberacion: 0.35,
+      eventos: porCompas(ACORDES_EXPLORACION, 16, (a, b) => [nota(b, a.raiz, 8), nota(b + 8, a.raiz + 7, 8)]) },
+    { id: 'laúd', onda: 'triangle', vol: 0.054, tipo: 'pulso', filtro: 1850,
+      eventos: porCompas(ACORDES_EXPLORACION, 16, (a, b) => {
+        const figuras = [
+          [[0, 0], [3, 1], [6, 2], [10, 1], [13, 0]],
+          [[0, 0], [4, 2], [7, 1], [11, 2], [14, 1]],
+          [[1, 2], [4, 1], [8, 0], [11, 1], [14, 2]],
+          [[0, 1], [3, 2], [7, 0], [10, 2], [13, 1]],
+        ];
+        return figuras[(b / PC) % figuras.length]
+          .map(([paso, indice], i) => nota(b + paso, a.tonos[indice] + (i === 2 ? 12 : 0), 2));
+      }) },
+    { id: 'flauta', onda: 'triangle', vol: 0.057, tipo: 'sostenido', ataque: 0.12, liberacion: 0.55, filtro: 1900,
       eventos: lista([
-        // primera vuelta
-        [0, 69, 4], [4, 72, 2], [6, 71, 2], [8, 69, 4], [12, 64, 4],
-        [16, 65, 4], [20, 69, 2], [22, 72, 2], [24, 69, 8],
-        [32, 72, 4], [36, 67, 2], [38, 64, 2], [40, 67, 4], [44, 72, 4],
-        [48, 71, 4], [52, 67, 4], [56, 62, 4], [60, 67, 4],
-        [64, 69, 4], [68, 76, 4], [72, 74, 2], [74, 72, 2], [76, 71, 4],
-        [80, 72, 4], [84, 69, 4], [88, 65, 4], [92, 69, 4],
-        [96, 68, 4], [100, 71, 4], [104, 76, 4], [108, 71, 4],
-        [112, 69, 8], [120, 64, 8],
-        // segunda vuelta (variación)
-        [128, 72, 6], [134, 71, 2], [136, 69, 4], [140, 71, 4],
-        [144, 72, 4], [148, 77, 4], [152, 76, 4], [156, 72, 4],
-        [160, 76, 6], [166, 74, 2], [168, 72, 4], [172, 67, 4],
-        [176, 74, 6], [182, 71, 2], [184, 67, 8],
-        [192, 69, 4], [196, 72, 4], [200, 76, 8],
-        [208, 77, 6], [214, 76, 2], [216, 72, 4], [220, 69, 4],
-        [224, 71, 4], [228, 68, 4], [232, 71, 4], [236, 76, 4],
+        [0, 69, 6], [8, 72, 4], [12, 76, 4],
+        [16, 74, 4], [22, 71, 2], [24, 69, 8],
+        [32, 66, 4], [36, 69, 4], [40, 74, 8],
+        [48, 71, 4], [54, 69, 2], [56, 67, 8],
+        [64, 69, 6], [72, 72, 2], [76, 71, 4], [80, 69, 8],
+        [96, 67, 4], [100, 71, 4], [104, 74, 8],
+        [112, 72, 4], [116, 71, 4], [120, 69, 8],
+        [128, 76, 4], [132, 74, 4], [136, 72, 8],
+        [144, 71, 4], [148, 69, 4], [152, 67, 8],
+        [160, 66, 4], [164, 69, 4], [168, 74, 8],
+        [176, 71, 4], [180, 67, 4], [184, 69, 8],
+        [192, 72, 4], [196, 69, 4], [200, 67, 8],
+        [208, 71, 4], [212, 74, 4], [216, 76, 8],
+        [224, 74, 4], [228, 72, 4], [232, 71, 8],
         [240, 69, 16],
       ]) },
   ],
   percusion: [
-    ...percusion(16, { tambor: [[0, 0.17], [8, 0.13]], pandero: [[4, 0.07], [12, 0.07]] }),
+    ...percusion(16, { tambor: [[0, 0.04], [8, 0.022]] }),
   ],
 };
 
