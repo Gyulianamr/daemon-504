@@ -65,3 +65,15 @@ Estado: pendiente de revisión; sin push ni merge a `develop`. **Pendiente avisa
 | `frontend/src/components/MapaProgresoMovil.jsx` | nuevo | Mapa interactivo reutilizando `MapaInteractivo`, `LeyendaMapa` y `PanelTerritorio` (panel debajo del mapa). |
 
 Sin cambios: escritorio (≥768 px) sigue con el `MapaMundo` de Jenifer; backend, endpoints, reglas de progreso y combate intactos; sin dependencias nuevas.
+
+## Eventos estructurados de combate (`feature/animacion-combate`)
+
+Estado: sin push ni merge a `develop`; pendiente avisar a Jenifer.
+
+| Archivo | Autoría previa | Cambio |
+|---|---|---|
+| `backend/src/services/captura.js` | Jenifer (1 commit) | Importa `emitir` y emite un evento `captura` (éxito o fallo) junto a los mensajes existentes. Fórmula, probabilidad y flujo intactos. |
+| `backend/src/services/combate.js` | Dinora965, Felipe, Gyulianamr | Helper `emitir` y eventos (`ataque`, `curacion`, `huida`, `criatura_derrotada`, `entrada`, `experiencia`, `nivel`, `bytes`, `derrota_equipo`) en los puntos donde ya se produce cada resultado; `respuesta` agrega `eventos`. `mensajes`, `final` y `encuentro` no cambian. |
+
+Prueba: `node pruebas/eventos-combate.mjs` (no escribe archivos).
+
