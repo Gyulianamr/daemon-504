@@ -5,10 +5,10 @@ import { obtenerProgreso } from '../js/servicios/progreso.js';
 import { desafiarGuardian } from '../js/servicios/combate.js';
 import { useCargar } from '../js/utils/useCargar.js';
 import { useSesion } from '../js/sesion/SesionContext.jsx';
-import { estiloFondoZona } from '../js/utils/zonas.js';
 import Boton from '../components/Boton.jsx';
 import Cargando from '../components/Cargando.jsx';
 import Destinos from '../components/Destinos.jsx';
+import EscenaZona from '../components/EscenaZona.jsx';
 import Mensaje from '../components/Mensaje.jsx';
 import ListaZonas from '../components/ListaZonas.jsx';
 import PanelExploracion from '../components/PanelExploracion.jsx';
@@ -67,8 +67,6 @@ export default function Exploracion() {
     actualizar().catch((err) => setAviso(err.message));
   };
 
-  const guardian = zona.guardian;
-
   return (
     <div className="pila">
       <div className="encabezado-pagina">
@@ -80,65 +78,23 @@ export default function Exploracion() {
 
       <Mensaje tipo="error">{aviso || (error && error.message) || (errorProgreso && errorProgreso.message)}</Mensaje>
 
+      <EscenaZona zona={zona} combatePendiente={combatePendiente}>
+        <PanelExploracion
+          zona={zona}
+          deshabilitado={bloqueado}
+          combatePendiente={combatePendiente}
+          alExplorar={alExplorar}
+          alError={(err) => setAviso(err.message)}
+          alDesafiar={desafiar}
+        />
+      </EscenaZona>
+
       <div className="exploracion">
-        <div className="exploracion__principal">
-          <Tarjeta titulo={zona.nombre} subtitulo={`Niveles ${zona.nivelMin}–${zona.nivelMax}`} destacada>
-            <div className="pila">
-              <div className="exploracion__zona">
-                <div
-                  className="exploracion__miniatura"
-                  style={estiloFondoZona(zona.id)}
-                  role="img"
-                  aria-label={`Paisaje de ${zona.nombre}`}
-                />
-                <div className="pila exploracion__zona-texto">
-                  <p>{zona.descripcion}</p>
-                  {zona.tieneTienda && (
-                    <div className="fila">
-                      <Boton variante="secundario" onClick={() => navegar('/tienda')}>
-                        Ir a la tienda
-                      </Boton>
-                    </div>
-                  )}
-                </div>
-              </div>
+        <Tarjeta titulo="Destinos">
+          <Destinos destinos={destinos} zonas={progreso?.zonas} alMover={viajar} ocupado={bloqueado} />
+        </Tarjeta>
 
-              <PanelExploracion
-                deshabilitado={bloqueado}
-                combatePendiente={combatePendiente}
-                alExplorar={alExplorar}
-                alError={(err) => setAviso(err.message)}
-              />
-            </div>
-          </Tarjeta>
-        </div>
-
-        <div className="exploracion__lateral">
-          <Tarjeta titulo="Destinos">
-            <Destinos destinos={destinos} zonas={progreso?.zonas} alMover={viajar} ocupado={bloqueado} />
-          </Tarjeta>
-
-          {guardian && (
-            <Tarjeta
-              titulo="Guardián"
-              subtitulo={`${guardian.nombre} · nivel ${guardian.nivel}`}
-              destacada={!guardian.derrotado}
-            >
-              <div className="pila">
-                <p className="texto-suave">Sello: {guardian.sello}</p>
-                {guardian.derrotado ? (
-                  <p className="exploracion__vencido">Vencido</p>
-                ) : (
-                  <Boton variante="principal" ancho disabled={bloqueado} onClick={desafiar}>
-                    Desafiar
-                  </Boton>
-                )}
-              </div>
-            </Tarjeta>
-          )}
-
-          {progreso && <SiguienteObjetivo siguiente={progreso.siguiente} />}
-        </div>
+        {progreso && <SiguienteObjetivo siguiente={progreso.siguiente} />}
 
         {progreso && (
           <div className="exploracion__zonas">

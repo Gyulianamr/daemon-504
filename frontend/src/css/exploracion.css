@@ -1,69 +1,22 @@
+/* Debajo de la escena: destinos y misión a dos columnas; zonas a lo ancho */
 .exploracion {
   display: grid;
   grid-template-columns: 1fr;
   gap: var(--espacio-2);
+  align-items: start;
 }
 
-.exploracion__principal,
-.exploracion__lateral {
-  display: flex;
-  flex-direction: column;
-  gap: var(--espacio-2);
-  min-width: 0;
-}
-
-.exploracion__vencido {
-  font-weight: 700;
-  color: var(--color-exito);
-}
-
-@media (min-width: 900px) {
-  .exploracion {
-    grid-template-columns: 2fr 1fr;
-    align-items: start;
-  }
-}
-
-/* Zonas debajo, a lo ancho */
 .exploracion__zonas {
   min-width: 0;
 }
 
 @media (min-width: 900px) {
+  .exploracion {
+    grid-template-columns: 2fr 1fr;
+  }
+
   .exploracion__zonas {
     grid-column: 1 / -1;
-  }
-}
-
-/* Tarjeta de la zona: miniatura dinámica (cambia con la región) + descripción */
-.exploracion__zona {
-  display: flex;
-  gap: var(--espacio-2);
-  align-items: flex-start;
-}
-
-.exploracion__zona-texto {
-  flex: 1;
-  min-width: 0;
-}
-
-.exploracion__miniatura {
-  flex: none;
-  width: 160px;
-  aspect-ratio: 16 / 9;
-  border: 3px solid #51477a;
-  background-image:
-    var(--zona-img, linear-gradient(transparent, transparent)),
-    linear-gradient(180deg, #1e2a52 0%, #2f3f78 55%, #3d7a4f 55%, #2c5a3a 100%);
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
-  image-rendering: pixelated;
-}
-
-@media (max-width: 480px) {
-  .exploracion__miniatura {
-    width: 104px;
   }
 }
 
