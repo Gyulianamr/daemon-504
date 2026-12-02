@@ -15,6 +15,7 @@
 import { readdirSync, readFileSync, statSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join, dirname, extname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import http from 'node:http';
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const arg = (n, d) => (process.argv.find((a) => a.startsWith(`--${n}=`)) ?? `--${n}=${d}`).split('=').slice(1).join('=');
@@ -41,6 +42,21 @@ async function llamar(metodo, ruta, { token, cuerpo, cabeceras = {}, crudo } = {
   } catch (e) {
     return { estado: 0, datos: { error: `No se pudo conectar: ${e.message}` }, cabeceras: new Headers() };
   }
+}
+
+// fetch no deja enviar cuerpo en un GET; para la prueba 4.7 se usa node:http.
+function getConCuerpo(ruta, token, cuerpo) {
+  return new Promise((resolver) => {
+    const url = new URL(API + ruta);
+    const datos = JSON.stringify(cuerpo);
+    const req = http.request(url, { method: 'GET', headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json', 'Content-Length': Buffer.byteLength(datos) } }, (res) => {
+      let texto = '';
+      res.on('data', (t) => { texto += t; });
+      res.on('end', () => { let d = null; try { d = JSON.parse(texto); } catch { d = texto; } resolver({ estado: res.statusCode, datos: d }); });
+    });
+    req.on('error', (e) => resolver({ estado: 0, datos: { error: e.message } }));
+    req.end(datos);
+  });
 }
 
 function anotar(grupo, id, prueba, esperado, ok, obtenido, nota = '') {
@@ -135,19 +151,6 @@ async function main() {
   anotar(G2, '2.6', 'Usar un objeto que no existe o no posee (regla 4)', '400, 404 o 409', [400, 404, 409].includes(objInexistente.estado), `${codigo(objInexistente)} ${objInexistente.datos?.error ?? ''}`.trim());
   prueba(G2, '2.7', 'Actuar en un combate que no existe (regla 5)', '404', await llamar('POST', '/encuentros/999999/atacar', { token: estado.demo, cuerpo: { turno: 1 } }), (r) => r.estado === 404);
 
-  // Regla 5 completa: repetir el mismo turno en un combate real.
-  let c = await llamar('GET', '/encuentros/actual', { token: estado.demo });
-  if (!c.datos) c = await llamar('POST', '/encuentros/guardian', { token: estado.demo });
-  const enc = c.datos?.encuentro ?? c.datos;
-  if (enc?.id) {
-    const turno = enc.turno ?? 1;
-    const a1 = await llamar('POST', `/encuentros/${enc.id}/atacar`, { token: estado.demo, cuerpo: { turno } });
-    const a2 = await llamar('POST', `/encuentros/${enc.id}/atacar`, { token: estado.demo, cuerpo: { turno } });
-    anotar(G2, '2.8', 'Repetir el mismo turno en un combate (regla 5)', '1.º 200 y el repetido 409', a1.estado === 200 && a2.estado === 409, `${codigo(a1)} y ${codigo(a2)}`);
-  } else {
-    manual(G2, '2.8', 'Repetir el mismo turno en un combate (regla 5)', '409', 'combate.http: repetir la misma solicitud de atacar');
-  }
-
   const antes = await llamar('GET', '/personaje', { token: estado.demo });
   const bytesAntes = antes.datos?.bytes ?? antes.datos?.personaje?.bytes;
   const ren = await llamar('PATCH', '/personaje', { token: estado.demo, cuerpo: { nombre: antes.datos?.nombre ?? antes.datos?.personaje?.nombre ?? 'Aria', bytes: 99999 } });
@@ -196,7 +199,7 @@ async function main() {
   anotar(G4, '4.5', 'Demo: siguiente objetivo', 'Montaña de la Tormenta; falta el Sello del Bosque', pDemo.estado === 200 && /Tormenta/i.test(textoDemo) && /Sello del Bosque/i.test(textoDemo), codigo(pDemo));
   const pAjeno = await llamar('GET', `/progreso?personajeId=${AJENO}&usuarioId=${AJENO}`, { token: estado.demo });
   anotar(G4, '4.6', 'personajeId y usuarioId en la URL se ignoran', '200 igual que el progreso del demo', pAjeno.estado === 200 && JSON.stringify(pAjeno.datos) === textoDemo, codigo(pAjeno));
-  const pCuerpo = await llamar('GET', '/progreso', { token: estado.demo, crudo: JSON.stringify({ usuarioId: AJENO, personajeId: AJENO }) });
+  const pCuerpo = await getConCuerpo('/progreso', estado.demo, { usuarioId: AJENO, personajeId: AJENO });
   anotar(G4, '4.7', 'usuarioId y personajeId en el cuerpo se ignoran', '200 igual que el progreso del demo', pCuerpo.estado === 200 && JSON.stringify(pCuerpo.datos) === textoDemo, codigo(pCuerpo));
 
   const crear = await llamar('POST', '/personaje', { token: estado.cuentaNueva, cuerpo: { nombre: 'Prueba', criaturaInicialId: 1 } });
@@ -236,6 +239,20 @@ async function main() {
   manual(G6, '6.2', 'Local Storage → daemon504-sesion', 'Tiene usuario y token; sin contraseña', 'F12 → Application (captura)');
   manual(G6, '6.3', 'Cambiar una letra del token guardado y pulsar un botón', 'Vuelve a la pantalla de acceso', 'Captura');
   manual(G6, '6.4', 'En Equipo, pulsar «Ficha»', 'Muestra la ficha con «Fuente: PokéAPI»', 'Captura');
+
+  // Va al final: deja un combate pendiente y, con uno pendiente, el servidor responde 409 a cualquier movimiento.
+  // Regla 5 completa: repetir el mismo turno en un combate real.
+  let c = await llamar('GET', '/encuentros/actual', { token: estado.demo });
+  if (!c.datos) c = await llamar('POST', '/encuentros/guardian', { token: estado.demo });
+  const enc = c.datos?.encuentro ?? c.datos;
+  if (enc?.id) {
+    const turno = enc.turno ?? 1;
+    const a1 = await llamar('POST', `/encuentros/${enc.id}/atacar`, { token: estado.demo, cuerpo: { turno } });
+    const a2 = await llamar('POST', `/encuentros/${enc.id}/atacar`, { token: estado.demo, cuerpo: { turno } });
+    anotar(G2, '2.8', 'Repetir el mismo turno en un combate (regla 5)', '1.º 200 y el repetido 409', a1.estado === 200 && a2.estado === 409, `${codigo(a1)} y ${codigo(a2)}`);
+  } else {
+    manual(G2, '2.8', 'Repetir el mismo turno en un combate (regla 5)', '409', 'combate.http: repetir la misma solicitud de atacar');
+  }
 
   // ═════════ Límite de intentos (al final: bloquea la IP) ═════════
   const G7 = '7. Límite de intentos';
