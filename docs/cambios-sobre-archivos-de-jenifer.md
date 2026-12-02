@@ -34,3 +34,34 @@ Nota: `Menu.jsx` usa `Link` en vez de `NavLink` para poder decidir la pestaña a
 
 ¿Se mantienen los cambios de estilo sobre los archivos del mapa de Progreso o se revierten a `develop`?
 Sugerencia: mantenerlos y avisar a Jenifer antes del merge.
+
+## Unificación de estados de los mapas (`style/a6-estados-mapas` → `integracion/a7-estados-mapas`)
+
+**Jenifer fue notificada y aceptó el cambio** (confirmado por Genesis el 2 de diciembre de 2026). Se incorporó a `integracion/a7-estados-mapas` con `cherry-pick -x` del commit `07dee3d` (original en `style/a6-estados-mapas`); todavía no está en `develop`.
+
+Significado único en `/mapa` y en el mapa de Progreso: ★ región actual · ● desbloqueada · ✓ completada · 🔒 bloqueada.
+Antes, el mapa de Progreso ponía ✓ a toda zona desbloqueada y `/mapa` reservaba ✓ para las completadas.
+
+Una zona está «completada» solo si tiene guardián y la zona que ese guardián abre ya no está bloqueada (sello obtenido). Las zonas sin guardián (Valle del Encanto, Lago Sombrío, Ciudad Umbral) nunca aparecen completadas. No se cambió el backend ni sus estados; la regla se calcula en el cliente con los datos que ya entrega `GET /api/progreso`.
+
+Archivos de Jenifer tocados (cambios mínimos):
+- `components/IconoZona.jsx`: símbolos `desbloqueada: '●'` y `completada: '✓'`.
+- `css/mapa-mundo.css`: estilos del estado `completada` (mismo verde que antes tenía «desbloqueada», con trazo más grueso) y símbolo verde compartido.
+- `pages/Progreso.jsx`: solo el mapa recibe las zonas con el estado visual; el resto de la pantalla (lista de camino, objetivos, especies) no cambia.
+
+Archivo mío: `js/mapaMundoLayout.js` (nueva función `estadosVisuales`, usada por ambos mapas; `/mapa` se comporta igual que antes).
+
+Si se revierte: el mapa de Progreso vuelve a mostrar ✓ en toda zona desbloqueada y los dos mapas dejan de coincidir.
+
+## Mapa interactivo de Progreso en celular (`fix/progreso-mapa-movil`)
+
+Estado: pendiente de revisión; sin push ni merge a `develop`. **Pendiente avisar a Jenifer** (su aceptación previa cubrió solo la unificación de estados).
+
+| Archivo | Autoría previa | Cambio |
+|---|---|---|
+| `frontend/src/pages/Progreso.jsx` | Jenifer (1 commit) + Gyulianamr (2) | En <768 px el bloque `.progreso__lista` muestra `MapaProgresoMovil` y, debajo, la lista de zonas plegada en `<details>` «Ver lista de zonas». |
+| `frontend/src/css/progreso.css` | Jenifer | Estilos del `<details>` plegable (resumen de 44 px, foco visible, separación). |
+| `frontend/src/components/PanelTerritorio.jsx` | Gyulianamr | Prop opcional `soloLectura` (por defecto `false`): oculta «Viajar», «Estás aquí» y avisos de conexión. `/mapa` no cambia. |
+| `frontend/src/components/MapaProgresoMovil.jsx` | nuevo | Mapa interactivo reutilizando `MapaInteractivo`, `LeyendaMapa` y `PanelTerritorio` (panel debajo del mapa). |
+
+Sin cambios: escritorio (≥768 px) sigue con el `MapaMundo` de Jenifer; backend, endpoints, reglas de progreso y combate intactos; sin dependencias nuevas.

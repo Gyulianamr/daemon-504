@@ -7,6 +7,7 @@ import { obtenerProgreso, listarEspecies, listarObjetivos } from '../js/servicio
 import { obtenerPersonaje } from '../js/servicios/personaje.js';
 import { cargarDatos } from '../js/datos.js';
 import { caminos } from '../js/mapaLayout.js';
+import { estadosVisuales } from '../js/mapaMundoLayout.js';
 import { useCargar } from '../js/utils/useCargar.js';
 
 import Tarjeta from '../components/Tarjeta.jsx';
@@ -15,6 +16,7 @@ import Cargando from '../components/Cargando.jsx';
 import SiguienteObjetivo from '../components/SiguienteObjetivo.jsx';
 import PanelCamino from '../components/PanelCamino.jsx';
 import MapaMundo from '../components/MapaMundo.jsx';
+import MapaProgresoMovil from '../components/MapaProgresoMovil.jsx';
 import ImagenCriatura from '../components/ImagenCriatura.jsx';
 
 import '../css/progreso.css';
@@ -42,6 +44,9 @@ export default function Progreso() {
 
   const { personaje, progreso, especies, objetivos, catalogo } = datos;
   const cumplidos = objetivos.filter((o) => o.cumplido).length;
+  // Solo el mapa usa el estado visual compartido con /mapa (incluye «completada»); el resto de la pantalla no cambia.
+  const estados = estadosVisuales(catalogo.zonas, progreso.zonas);
+  const zonasMapa = progreso.zonas.map((z) => ({ ...z, estado: estados[z.id] || z.estado }));
 
   return (
     <div className="pila">
@@ -67,11 +72,15 @@ export default function Progreso() {
       
       <div className="progreso__mapa">
         <Tarjeta titulo="Mapa de zonas" subtitulo={`Estás en ${progreso.zonaActual.nombre}`}>
-          <MapaMundo zonas={progreso.zonas} caminos={caminos(catalogo.zonas)} />
+          <MapaMundo zonas={zonasMapa} caminos={caminos(catalogo.zonas)} />
         </Tarjeta>
       </div>
       <div className="progreso__lista">
-        <PanelCamino progreso={progreso} />
+        <MapaProgresoMovil catalogo={catalogo} progreso={progreso} />
+        <details className="progreso__zonas-plegable">
+          <summary>Ver lista de zonas</summary>
+          <PanelCamino progreso={progreso} />
+        </details>
       </div>
 
       <Tarjeta titulo="Objetivos" subtitulo={`${cumplidos} de ${objetivos.length} cumplidos`}>
