@@ -73,7 +73,9 @@ export default function Exploracion() {
     <div className="pila">
       <div className="encabezado-pagina">
         <h1>Exploración</h1>
-        <span className="texto-suave">{zona.nombre}</span>
+        <Boton variante="secundario" onClick={() => navegar('/mapa')}>
+          Ver mapa del mundo
+        </Boton>
       </div>
 
       <div

@@ -1,0 +1,272 @@
+/* Vista /mapa: mapa del mundo interactivo (ilustración + rutas y marcadores SVG) */
+.mapa-vista {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--espacio-2);
+}
+
+.mapa-vista__lienzo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-1);
+  min-width: 0;
+}
+
+/* Marco decorativo discreto: borde pixel doble en violeta y dorado */
+.mapa-vista__marco {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 6px solid #2a2440;
+  background: #0a0a1f;
+  box-shadow: 0 0 0 2px #f0c75e, inset 0 0 0 2px #51477a;
+}
+
+.mapa-vista__svg {
+  display: block;
+  width: 100%;
+  min-width: 720px;
+  aspect-ratio: 16 / 9;
+  height: auto;
+  user-select: none;
+}
+
+.mapa-vista__imagen {
+  image-rendering: pixelated;
+}
+
+.mapa-vista__velo {
+  fill: rgba(10, 8, 28, 0.2);
+}
+
+/* ── Rutas ── */
+.camino-mapa {
+  fill: none;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 2px #000);
+}
+
+.camino-mapa--completado {
+  stroke: #6fe0a6;
+  stroke-width: 4;
+}
+
+.camino-mapa--disponible {
+  stroke: #f0d98a;
+  stroke-width: 4;
+}
+
+.camino-mapa--bloqueado {
+  stroke: #b9a6ff;
+  stroke-width: 3;
+  stroke-dasharray: 6 9;
+  opacity: 0.8;
+}
+
+/* ── Marcadores ── */
+.marcador {
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.marcador__area {
+  fill: rgba(0, 0, 0, 0);
+}
+
+.marcador__cuerpo {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 0.2s ease;
+}
+
+.marcador:hover .marcador__cuerpo,
+.marcador:focus-visible .marcador__cuerpo {
+  transform: scale(1.15);
+}
+
+.marcador__base {
+  stroke-width: 4;
+  transition: fill 0.2s ease, stroke 0.2s ease;
+}
+
+.marcador__halo {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 3;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.marcador--seleccionado .marcador__halo,
+.marcador:focus-visible .marcador__halo {
+  opacity: 1;
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.9));
+}
+
+.marcador--actual .marcador__base {
+  fill: #f0c75e;
+  stroke: #fff1b8;
+  filter: drop-shadow(0 0 8px rgba(240, 199, 94, 0.9));
+}
+
+.marcador__simbolo {
+  font-size: 24px;
+  fill: #2a1d05;
+  pointer-events: none;
+}
+
+.marcador__pulso {
+  fill: none;
+  stroke: #f0c75e;
+  stroke-width: 3;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: marcador-pulso 2s ease-out infinite;
+}
+
+.marcador--completada .marcador__base {
+  fill: #10201a;
+  stroke: #6fe0a6;
+}
+
+.marcador__check {
+  fill: none;
+  stroke: #6fe0a6;
+  stroke-width: 4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.marcador--desbloqueada .marcador__base {
+  fill: #2b2347;
+  stroke: #f0d98a;
+}
+
+.marcador__punto {
+  fill: #f0d98a;
+}
+
+.marcador--bloqueada .marcador__base {
+  fill: #161229;
+  stroke: #8a76d6;
+}
+
+.marcador__candado path {
+  fill: none;
+  stroke: #b9a6ff;
+  stroke-width: 3;
+}
+
+.marcador__candado rect {
+  fill: #b9a6ff;
+}
+
+/* Nombres: crema con contorno oscuro para que se lean sobre la ilustración */
+.marcador__nombre {
+  fill: #f6ecd0;
+  font-size: 18px;
+  font-weight: 700;
+  stroke: #0b0a1c;
+  stroke-width: 5;
+  paint-order: stroke;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.marcador--bloqueada .marcador__nombre {
+  fill: #cfc4ee;
+}
+
+@keyframes marcador-pulso {
+  0% {
+    transform: scale(1);
+    opacity: 0.9;
+  }
+  100% {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .marcador__pulso {
+    animation: none;
+    opacity: 0.6;
+  }
+
+  .marcador__cuerpo,
+  .marcador__halo,
+  .marcador__base {
+    transition: none;
+  }
+}
+
+/* ── Leyenda ── */
+.leyenda-mapa {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-1) var(--espacio-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+}
+
+.leyenda-mapa__item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.leyenda-mapa__marca {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 3px solid;
+}
+
+.leyenda-mapa__marca--actual { background: #f0c75e; border-color: #fff1b8; }
+.leyenda-mapa__marca--completada { background: #10201a; border-color: #6fe0a6; }
+.leyenda-mapa__marca--desbloqueada { background: #2b2347; border-color: #f0d98a; }
+.leyenda-mapa__marca--bloqueada { background: #161229; border-color: #8a76d6; }
+
+/* ── Panel del territorio ── */
+.panel-territorio__datos {
+  display: grid;
+  gap: var(--espacio-1);
+  margin: 0;
+}
+
+.panel-territorio__datos div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--espacio-2);
+}
+
+.panel-territorio__datos dt {
+  color: var(--color-texto-suave);
+}
+
+.panel-territorio__datos dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 600;
+}
+
+.panel-territorio__requisito {
+  color: var(--color-aviso);
+}
+
+/* Escritorio: mapa grande a la izquierda y panel a la derecha */
+@media (min-width: 1024px) {
+  .mapa-vista {
+    grid-template-columns: minmax(0, 1fr) 320px;
+    align-items: start;
+  }
+
+  .mapa-vista__svg {
+    min-width: 0;
+  }
+}
