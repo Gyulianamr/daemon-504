@@ -45,3 +45,20 @@
 .panel-exploracion__item:last-child {
   border-bottom: none;
 }
+
+/* Explorar es la acción principal de la pantalla: botón grande a lo ancho */
+.panel-exploracion__explorar,
+.con-rpgui .boton.rpgui-button.panel-exploracion__explorar {
+  width: 100%;
+  min-height: 60px;
+  align-self: stretch;
+  font-size: var(--texto-lg);
+  letter-spacing: 1px;
+}
+
+.panel-exploracion__pendiente {
+  margin: 0;
+  padding: var(--espacio-1) var(--espacio-2);
+  border-left: 6px solid var(--color-aviso);
+  background: var(--color-suave);
+}
