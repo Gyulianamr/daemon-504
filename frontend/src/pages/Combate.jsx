@@ -2,10 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import AccionesCaptura from '../components/AccionesCaptura.jsx';
 import Boton from '../components/Boton.jsx';
+import BotonSonido from '../components/BotonSonido.jsx';
+import CapaEfectos from '../components/CapaEfectos.jsx';
 import Cargando from '../components/Cargando.jsx';
 import Mensaje from '../components/Mensaje.jsx';
+import RegistroCombate from '../components/RegistroCombate.jsx';
 import Tarjeta from '../components/Tarjeta.jsx';
 import TarjetaCriatura from '../components/TarjetaCriatura.jsx';
+import useAnimacionCombate from '../hooks/useAnimacionCombate.js';
 import { useSesion } from '../js/sesion/SesionContext.jsx';
 import { atacar, obtenerEncuentro, huir, usarCuraball } from '../js/servicios/combate.js';
 import { capturar } from '../js/servicios/captura.js';
@@ -22,7 +26,6 @@ const TEXTOS_FINAL = {
 export default function Combate() {
   const { refrescar, personaje } = useSesion();
   const [encuentro, setEncuentro] = useState(null);
-  const [mensajes, setMensajes] = useState([]);
   const [final, setFinal] = useState(null);
   const [cargando, setCargando] = useState(true);
   const [enviando, setEnviando] = useState(false);
@@ -30,6 +33,16 @@ export default function Combate() {
   const envioRef = useRef(false);
   const montadoRef = useRef(false);
   const refrescoFinalRef = useRef(false);
+  const rivalRef = useRef(null);
+  const jugadorRef = useRef(null);
+  const capaRef = useRef(null);
+  const animacion = useAnimacionCombate({ rivalRef, jugadorRef, capaRef });
+  const { entrar } = animacion;
+
+  // Al empezar un combate las dos criaturas entran a la escena (una sola vez por encuentro).
+  useEffect(() => {
+    if (encuentro?.id) entrar();
+  }, [encuentro?.id, entrar]);
 
   useEffect(() => {
     let activo = true;
@@ -87,11 +100,17 @@ export default function Combate() {
 
       if (!montadoRef.current) return;
 
-      setMensajes((anteriores) => [...anteriores, ...respuesta.mensajes]);
+      // El resultado ya lo decidió el servidor: aquí solo se representa (movimientos, sonido y mensajes).
+      // El encuentro nuevo se pide antes para que las barras terminen en el valor real.
+      const actualizado = respuesta.final ? null : await obtenerEncuentro();
+      if (!montadoRef.current) return;
+      await animacion.reproducir(respuesta, encuentro, actualizado);
+      if (!montadoRef.current) return;
 
       if (respuesta.final) {
         setEncuentro(null);
         setFinal(respuesta.final);
+        animacion.liberar();
         if (!refrescoFinalRef.current) {
           refrescoFinalRef.current = true;
           try {
@@ -102,10 +121,9 @@ export default function Combate() {
         }
       } else {
         // El servicio devuelve el encuentro sin las vistas que usa la pantalla;
-        // pedimos el encuentro completo para redibujar las tarjetas.
-        const actualizado = await obtenerEncuentro();
-        if (!montadoRef.current) return;
+        // se pidió el encuentro completo para redibujar las tarjetas.
         setEncuentro(actualizado);
+        animacion.liberar();
       }
     } catch (errorAccion) {
       if (!montadoRef.current) return;
@@ -179,7 +197,8 @@ export default function Combate() {
     );
   }
 
-  const mensajesVisibles = mensajes.slice(-8);
+  const rival = animacion.vista?.rival ?? encuentro?.rival;
+  const activa = animacion.vista?.activa ?? encuentro?.activa;
 
   return (
     <div className="pila">
@@ -189,9 +208,12 @@ export default function Combate() {
 
       <div className="encabezado-pagina">
         <h1>Combate</h1>
-        {encuentro && (
-          <span className="texto-suave">Turno {encuentro.turno}</span>
-        )}
+        <div className="fila">
+          {encuentro && (
+            <span className="texto-suave">Turno {encuentro.turno}</span>
+          )}
+          <BotonSonido />
+        </div>
       </div>
 
       {encuentro && (
@@ -200,14 +222,15 @@ export default function Combate() {
             className="combate__escena"
             style={estiloFondoZona(encuentro.zonaId || personaje?.zonaId)}
           >
-            <section className="combate__lado combate__lado--rival">
+            <section className="combate__lado combate__lado--rival" ref={rivalRef}>
               <h2 className="combate__etiqueta">Rival</h2>
-              <TarjetaCriatura criatura={encuentro.rival} />
+              <TarjetaCriatura criatura={rival} />
             </section>
-            <section className="combate__lado combate__lado--jugador">
+            <section className="combate__lado combate__lado--jugador" ref={jugadorRef}>
               <h2 className="combate__etiqueta">Criatura activa</h2>
-              <TarjetaCriatura criatura={encuentro.activa} activa />
+              <TarjetaCriatura criatura={activa} activa />
             </section>
+            <CapaEfectos ref={capaRef} />
           </div>
 
           {!final && (
@@ -264,21 +287,7 @@ export default function Combate() {
         </>
       )}
 
-      {mensajesVisibles.length > 0 && (
-        <section className="combate__registro rpgui-container framed-grey">
-          <h2 className="combate__etiqueta">Registro del combate</h2>
-          <ol className="combate__lista">
-            {mensajesVisibles.map((mensaje, indice) => (
-              <li
-                className="combate__mensaje"
-                key={mensajes.length - mensajesVisibles.length + indice}
-              >
-                {mensaje}
-              </li>
-            ))}
-          </ol>
-        </section>
-      )}
+      <RegistroCombate mensajes={animacion.mensajes} enCurso={animacion.enCurso} />
 
       {final && (
         <section className={`combate__resultado rpgui-container framed-golden combate__resultado--${final}`}>
