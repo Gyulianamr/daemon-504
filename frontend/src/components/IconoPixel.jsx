@@ -65,9 +65,36 @@ ICONOS['sello-vacio'] = celdas((x, y, d) => {
   return '#2a2440';
 });
 
+// Jugador: cabeza y hombros (placa del HUD)
+ICONOS.jugador = celdas((x, y) => {
+  if (y >= 1 && y <= 5 && x >= 3 && x <= 8) return y === 1 || x === 3 || x === 8 ? '#c9962e' : '#f6ecd0';
+  if (y === 3 && (x === 4 || x === 7)) return '#2a2440';
+  if (y >= 7 && y <= 10 && x >= 1 && x <= 10) return y === 7 && (x === 1 || x === 10) ? null : '#8a76d6';
+  return null;
+});
+
+// Región: marcador de mapa
+ICONOS.region = celdas((x, y) => {
+  if (y <= 7 && Math.hypot(x - 5.5, y - 4) <= 4.2) return Math.hypot(x - 5.5, y - 4) < 1.6 ? '#2a2440' : '#d65a5a';
+  if (y >= 8 && y <= 10 && Math.abs(x - 5.5) <= 3.4 - (y - 8) * 1.3) return '#d65a5a';
+  return null;
+});
+
+// Pergamino (Historial)
+ICONOS.pergamino = celdas((x, y) => {
+  if (x >= 2 && x <= 9 && y >= 1 && y <= 10) {
+    if (y === 1 || y === 10 || x === 2 || x === 9) return '#8a6a1e';
+    if ((y === 3 || y === 5 || y === 7) && x >= 4 && x <= 7) return '#8a6a1e';
+    return '#f6ecd0';
+  }
+  return null;
+});
+
 const IMAGENES = {
   espada: '/vendor/rpgui/img/icons/sword.png',
   alerta: '/vendor/rpgui/img/icons/exclamation.png',
+  escudo: '/vendor/rpgui/img/icons/shield.png',
+  pocion: '/vendor/rpgui/img/icons/potion-red.png',
 };
 
 export default function IconoPixel({ nombre, tamano = 24 }) {
