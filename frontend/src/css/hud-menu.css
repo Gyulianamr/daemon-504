@@ -233,3 +233,16 @@
     box-shadow: inset 0 0 0 2px #6a5a28, inset 0 -4px 0 var(--color-principal);
   }
 }
+
+/* ── Anchos intermedios (768–819 px) ──
+   Con el HUD y el menú en una sola fila, a 768 px el contenido pasaba de los 768 px
+   (Salir y el último comando quedaban fuera de la pantalla). En este rango se reducen solo los
+   espacios y el ancho mínimo de las placas; no se ocultan comandos ni se cambia el tamaño de letra
+   o de icono. Desde 820 px todo queda como estaba. */
+@media (min-width: 768px) and (max-width: 819px) {
+  .hud__contenido { gap: 4px; }
+  .hud__placas { gap: 4px; }
+  .hud__placa { min-width: 96px; }
+  .menu__lista { gap: 4px; }
+  .menu__enlace { padding: 0 12px; }
+}
