@@ -22,6 +22,32 @@
   display: none;
 }
 
+/* Celular: mapa interactivo y, debajo, la lista de zonas plegada (en escritorio .progreso__lista se oculta) */
+.progreso__zonas-plegable {
+  margin-top: var(--espacio-2);
+}
+
+.progreso__zonas-plegable > summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 var(--espacio-2);
+  border: 2px solid #51477a;
+  background: #1a1533;
+  color: var(--color-principal);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.progreso__zonas-plegable > summary:focus-visible {
+  outline: 3px solid #f0c75e;
+  outline-offset: 2px;
+}
+
+.progreso__zonas-plegable[open] > summary {
+  margin-bottom: var(--espacio-2);
+}
+
 @media (min-width: 768px) {
   .progreso__mapa {
     display: block;

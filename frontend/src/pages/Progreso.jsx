@@ -16,6 +16,7 @@ import Cargando from '../components/Cargando.jsx';
 import SiguienteObjetivo from '../components/SiguienteObjetivo.jsx';
 import PanelCamino from '../components/PanelCamino.jsx';
 import MapaMundo from '../components/MapaMundo.jsx';
+import MapaProgresoMovil from '../components/MapaProgresoMovil.jsx';
 import ImagenCriatura from '../components/ImagenCriatura.jsx';
 
 import '../css/progreso.css';
@@ -75,7 +76,11 @@ export default function Progreso() {
         </Tarjeta>
       </div>
       <div className="progreso__lista">
-        <PanelCamino progreso={progreso} />
+        <MapaProgresoMovil catalogo={catalogo} progreso={progreso} />
+        <details className="progreso__zonas-plegable">
+          <summary>Ver lista de zonas</summary>
+          <PanelCamino progreso={progreso} />
+        </details>
       </div>
 
       <Tarjeta titulo="Objetivos" subtitulo={`${cumplidos} de ${objetivos.length} cumplidos`}>
