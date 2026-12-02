@@ -2,6 +2,8 @@
 
 Fecha: 2026-12-01. Base: `origin/develop` (`c82ee5c`). Solo local: sin push, sin merge a `develop`, sin borrar ramas.
 Las pruebas se hicieron con el frontend de la rama (build contra la API real), el backend sin cambios y la base preparada con `npm run db:preparar`.
+
+> **Aclaración:** `npm run pruebas` **no está disponible en `integracion/a6-estilo`**. El script (`backend/pruebas/ejecutar-pruebas.mjs`) y la entrada `pruebas` de `backend/package.json` los añade el commit `c6f01d7`, excluido a propósito de esta integración. Las pruebas del script que se citan abajo se ejecutaron con una copia de ese script, fuera de la rama, contra un backend idéntico al de `origin/develop`. Desde esta rama no se pueden reproducir con `npm run pruebas`.
 Resoluciones revisadas: 360, 390, 820 y 1366 px.
 
 ## Resultado
@@ -16,7 +18,7 @@ Resoluciones revisadas: 360, 390, 820 y 1366 px.
 | 6 | Archivos temporales y cambios accidentales | Sin archivos temporales ni rastreados no deseados. `backend/`, `kong/` y los `package*.json` sin diferencias contra `origin/develop`. `c6f01d7` y `dbafce6` no están en la rama. |
 | 7 | `docs/avance5/` | Sin modificar (mismo contenido y fecha antes y después). Sigue sin seguimiento. |
 
-## Pruebas del script (`npm run pruebas`, servidor recién iniciado, límite por defecto)
+## Pruebas del script (copia de `ejecutar-pruebas.mjs` de `c6f01d7`, no incluido en esta rama; servidor recién iniciado, límite por defecto)
 
 48 ✔ · 2 ✘ · 13 manuales.
 
@@ -28,9 +30,9 @@ Resoluciones revisadas: 360, 390, 820 y 1366 px.
 
 ## Observaciones (no se corrigieron)
 
-1. **Marca ✓ distinta en los dos mapas.** El mapa de Progreso (código de Jenifer) pone ✓ a toda zona desbloqueada; `/mapa` reserva ✓ para zonas completadas (sello obtenido). Con la misma partida, Progreso muestra ✓ en Valle, Pradera, Lago y Umbral, y `/mapa` solo en Pradera. Es visual; no cambia reglas. Decidir si se unifica.
+1. **Marca ✓ distinta en los dos mapas.** El mapa de Progreso (código de Jenifer) pone ✓ a toda zona desbloqueada; `/mapa` reserva ✓ para zonas completadas (sello obtenido). Con la misma partida, Progreso muestra ✓ en Valle, Pradera, Lago y Umbral, y `/mapa` solo en Pradera. Es visual; no cambia reglas. **Estado:** la unificación está resuelta en la rama aparte `style/a6-estados-mapas` (`07dee3d`), que **no forma parte de `integracion/a6-estilo`** (verificado: `07dee3d` no es ancestro de la integración). En esta rama el desajuste sigue presente hasta que se integre esa rama, previo aviso a Jenifer.
 2. **Cambios sobre archivos de Jenifer:** conservados; documentados en `docs/cambios-sobre-archivos-de-jenifer.md`. Avisarle antes del merge.
 3. **`fix/a6-mapa-movil` (`81d4cf4`):** no integrada; la rama se conserva.
 4. Combate: la captura es inmediata al pulsar una esfera (sin preselección), según lo acordado.
 5. No probado en un celular real ni un combate completo de varios turnos.
-6. Los resultados de las pruebas vienen de una copia de la base y el servidor fuera de tu máquina; conviene repetirlos en tu entorno antes de publicar.
+6. Los resultados de las pruebas vienen de una copia de la base y el servidor fuera de tu máquina, y de una copia del script que no está en esta rama (ver la aclaración al inicio); conviene repetirlos en tu entorno, desde una rama que incluya `c6f01d7`, antes de publicar.

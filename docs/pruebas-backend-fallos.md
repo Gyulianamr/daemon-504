@@ -3,6 +3,11 @@
 Estado: **pendientes de confirmar en el entorno del equipo**. No se modificó el backend.
 Análisis hecho en una copia limpia (BD nueva + servidor nuevo).
 
+> **`npm run pruebas` no está disponible en `integracion/a6-estilo`.** El script `backend/pruebas/ejecutar-pruebas.mjs` y la entrada `pruebas` de `backend/package.json`
+> los añade el commit `c6f01d7`, que se excluyó de la integración a propósito. En esta rama solo existen los archivos manuales `backend/pruebas/*.http`.
+> El análisis de esta página se hizo con una copia de ese script fuera de la rama, contra un backend idéntico al de `origin/develop`.
+> Para repetirlo hay que usar una rama que incluya `c6f01d7` (por ejemplo `test/a5-script-pruebas`) o esa misma copia del script.
+
 | Caso | Causa identificada | Tipo | Estado |
 |------|--------------------|------|--------|
 | 4.7  | El script usa `fetch` de Node con un GET que lleva cuerpo; Node lo rechaza y la prueba recibe estado 0. Con `curl` el backend ignora el cuerpo y responde igual que sin él. | Defecto del script de pruebas | Pendiente de corregir el script |
@@ -11,4 +16,4 @@ Análisis hecho en una copia limpia (BD nueva + servidor nuevo).
 
 Con BD nueva, servidor nuevo y `--sin-limite` fallan solo 4.7 y 4.11.
 
-Pendiente: repetir `npm run pruebas` en el entorno del equipo con la BD limpia para confirmar.
+Pendiente: repetir `npm run pruebas` en el entorno del equipo con la BD limpia para confirmar, desde una rama que incluya `c6f01d7`.

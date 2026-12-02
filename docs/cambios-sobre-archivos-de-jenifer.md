@@ -7,13 +7,22 @@ Estado: **pendiente de acordar con Jenifer**. Nada se ha revertido ni integrado 
 `Progreso.jsx` usa `MapaMundo.jsx` y `mapaLayout.js`. El mapa interactivo `/mapa` NO los usa
 (usa `mapaMundoLayout.js` y `MapaInteractivo.jsx`, de Genesis).
 
-| Archivo | Qué se cambió | Por qué | Commits (ramas de estilo) |
+| Archivo | Qué se cambió | Por qué | Commits en `integracion/a6-estilo` |
 |---|---|---|---|
-| `js/mapaLayout.js` | Lienzo 700×270 → 1000×563 (16:9) y nuevas posiciones de las 8 zonas | Que los nodos coincidan con la ilustración del mundo | `4042b1e`, `1de7531` |
-| `components/MapaMundo.jsx` | +3/−1 líneas: usa `FondoMapa` | Mostrar la ilustración en el mapa de Progreso | `4042b1e`, `1de7531` |
-| `components/IconoZona.jsx` | +11/−4 líneas de ajuste de iconos | Legibilidad sobre la ilustración | `1de7531` |
-| `css/mapa-mundo.css` | +97/−1 líneas de estilos | Estilo de fantasía oscura | `f4027b4`, `1de7531`, `4042b1e` |
-| `components/FondoMapa.jsx` | Archivo nuevo (no existe en `develop`) | Dibuja el fondo del mapa | `1de7531`, `4042b1e` |
+| `js/mapaLayout.js` | Lienzo 700×270 → 1000×563 (16:9) y nuevas posiciones de las 8 zonas | Que los nodos coincidan con la ilustración del mundo | `a8262b1` |
+| `components/MapaMundo.jsx` | +3/−1 líneas: usa `FondoMapa` | Mostrar la ilustración en el mapa de Progreso | `d1394f6`, `a8262b1` |
+| `components/IconoZona.jsx` | +11/−4 líneas de ajuste de iconos | Legibilidad sobre la ilustración | `d1394f6` |
+| `css/mapa-mundo.css` | +97/−1 líneas de estilos | Estilo de fantasía oscura | `632412c`, `d1394f6`, `a8262b1` |
+| `components/FondoMapa.jsx` | Archivo nuevo (no existe en `develop`) | Dibuja el fondo del mapa | `d1394f6`, `a8262b1` |
+
+Los hashes son los de `integracion/a6-estilo`. Esos commits son copias (`cherry-pick -x`) de los de las ramas de estilo locales, que no se publican;
+la equivalencia se verificó con el identificador de parche (`git patch-id`, idéntico en cada par) y con la línea `(cherry picked from commit …)` de cada commit:
+
+| En la integración | Original en la rama de estilo local |
+|---|---|
+| `632412c` | `f4027b4` |
+| `d1394f6` | `1de7531` |
+| `a8262b1` | `4042b1e` |
 
 Si se revierten a `develop`: el mapa de Progreso vuelve al esquema original de 700×270, funcional pero con el
 estilo anterior; `FondoMapa.jsx` queda sin uso; no cambia ninguna lógica, dato ni contrato.
