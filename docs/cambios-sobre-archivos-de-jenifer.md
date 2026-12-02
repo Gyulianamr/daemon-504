@@ -52,3 +52,16 @@ Archivos de Jenifer tocados (cambios mínimos):
 Archivo mío: `js/mapaMundoLayout.js` (nueva función `estadosVisuales`, usada por ambos mapas; `/mapa` se comporta igual que antes).
 
 Si se revierte: el mapa de Progreso vuelve a mostrar ✓ en toda zona desbloqueada y los dos mapas dejan de coincidir.
+
+## Mapa interactivo de Progreso en celular (`fix/progreso-mapa-movil`)
+
+Estado: pendiente de revisión; sin push ni merge a `develop`. **Pendiente avisar a Jenifer** (su aceptación previa cubrió solo la unificación de estados).
+
+| Archivo | Autoría previa | Cambio |
+|---|---|---|
+| `frontend/src/pages/Progreso.jsx` | Jenifer (1 commit) + Gyulianamr (2) | En <768 px el bloque `.progreso__lista` muestra `MapaProgresoMovil` y, debajo, la lista de zonas plegada en `<details>` «Ver lista de zonas». |
+| `frontend/src/css/progreso.css` | Jenifer | Estilos del `<details>` plegable (resumen de 44 px, foco visible, separación). |
+| `frontend/src/components/PanelTerritorio.jsx` | Gyulianamr | Prop opcional `soloLectura` (por defecto `false`): oculta «Viajar», «Estás aquí» y avisos de conexión. `/mapa` no cambia. |
+| `frontend/src/components/MapaProgresoMovil.jsx` | nuevo | Mapa interactivo reutilizando `MapaInteractivo`, `LeyendaMapa` y `PanelTerritorio` (panel debajo del mapa). |
+
+Sin cambios: escritorio (≥768 px) sigue con el `MapaMundo` de Jenifer; backend, endpoints, reglas de progreso y combate intactos; sin dependencias nuevas.
