@@ -32,6 +32,39 @@ const ICONOS = {
   }),
 };
 
+const nuevo = (cuadros) => cuadros.map(([x, y, color]) => ({ x, y, color }));
+const marcar = (puntos, color) => puntos.map(([x, y]) => [x, y, color]);
+
+// Candado violeta (región bloqueada)
+ICONOS.candado = celdas((x, y) => {
+  if (y >= 7 && y <= 7 && (x === 5 || x === 6)) return '#161229';
+  if (y === 8 && (x === 5 || x === 6)) return '#161229';
+  if (y >= 6 && y <= 10 && x >= 2 && x <= 9) return '#b9a6ff';
+  if (y === 1 && x >= 4 && x <= 7) return '#b9a6ff';
+  if (y >= 2 && y <= 5 && (x === 3 || x === 8)) return '#b9a6ff';
+  if (y === 2 && (x === 4 || x === 7)) return '#b9a6ff';
+  return null;
+});
+
+// Marca de verificación verde (región completada)
+ICONOS.check = nuevo(marcar([
+  [1, 6], [2, 7], [3, 8], [4, 9], [5, 8], [6, 7], [7, 6], [8, 5], [9, 4], [10, 3],
+  [1, 5], [2, 6], [3, 7], [4, 8], [5, 7], [6, 6], [7, 5], [8, 4], [9, 3], [10, 2],
+], '#6fe0a6'));
+
+// Sello: disco dorado con anillo oscuro; «sello-vacio» es el hueco del sello que falta
+ICONOS.sello = celdas((x, y, d) => {
+  if (d > 5.7) return null;
+  if (d > 4.4) return '#8a6a1e';
+  if (d < 1.8) return '#8a6a1e';
+  return '#f0c75e';
+});
+ICONOS['sello-vacio'] = celdas((x, y, d) => {
+  if (d > 5.7) return null;
+  if (d > 4.4) return '#7a6fa8';
+  return '#2a2440';
+});
+
 const IMAGENES = {
   espada: '/vendor/rpgui/img/icons/sword.png',
   alerta: '/vendor/rpgui/img/icons/exclamation.png',

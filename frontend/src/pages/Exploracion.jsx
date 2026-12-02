@@ -1,5 +1,7 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { cargarDatos } from '../js/datos.js';
+import { construirCaminos, construirTerritorios } from '../js/mapaMundoLayout.js';
 import { obtenerZonaActual, moverA } from '../js/servicios/mundo.js';
 import { obtenerProgreso } from '../js/servicios/progreso.js';
 import { desafiarGuardian } from '../js/servicios/combate.js';
@@ -7,13 +9,12 @@ import { useCargar } from '../js/utils/useCargar.js';
 import { useSesion } from '../js/sesion/SesionContext.jsx';
 import Boton from '../components/Boton.jsx';
 import Cargando from '../components/Cargando.jsx';
-import Destinos from '../components/Destinos.jsx';
+import DestinosVisual from '../components/DestinosVisual.jsx';
 import EscenaZona from '../components/EscenaZona.jsx';
 import Mensaje from '../components/Mensaje.jsx';
-import ListaZonas from '../components/ListaZonas.jsx';
 import PanelExploracion from '../components/PanelExploracion.jsx';
-import SiguienteObjetivo from '../components/SiguienteObjetivo.jsx';
-import Tarjeta from '../components/Tarjeta.jsx';
+import MisionActiva from '../components/MisionActiva.jsx';
+import RutaMundo from '../components/RutaMundo.jsx';
 import '../css/exploracion.css';
 
 export default function Exploracion() {
@@ -21,17 +22,28 @@ export default function Exploracion() {
   const { refrescar } = useSesion();
   const { datos, cargando, error, recargar } = useCargar(obtenerZonaActual);
   const { datos: progreso, error: errorProgreso, recargar: recargarProgreso } = useCargar(obtenerProgreso);
+  const { datos: catalogo, error: errorCatalogo } = useCargar(cargarDatos);
   const [ocupado, setOcupado] = useState(false);
   const [aviso, setAviso] = useState('');
 
-  
+  // Estados, conexiones y requisitos: los mismos que usa el mapa del mundo (catálogo + progreso reales).
+  const territorios = useMemo(
+    () => (catalogo && progreso ? construirTerritorios(catalogo, progreso) : []),
+    [catalogo, progreso],
+  );
+  const caminos = useMemo(
+    () => (catalogo ? construirCaminos(catalogo, territorios) : []),
+    [catalogo, territorios],
+  );
+
+
   if (cargando && !datos) return <Cargando />;
   if (error && !datos) return <Mensaje tipo="error">{error.message}</Mensaje>;
 
   const { zona, destinos, combatePendiente } = datos;
   const bloqueado = ocupado || combatePendiente;
 
-  
+
   async function actualizar() {
     await Promise.all([recargar(), recargarProgreso()]);
     await refrescar();
@@ -76,7 +88,7 @@ export default function Exploracion() {
         </Boton>
       </div>
 
-      <Mensaje tipo="error">{aviso || (error && error.message) || (errorProgreso && errorProgreso.message)}</Mensaje>
+      <Mensaje tipo="error">{aviso || (error && error.message) || (errorProgreso && errorProgreso.message) || (errorCatalogo && errorCatalogo.message)}</Mensaje>
 
       <EscenaZona zona={zona} combatePendiente={combatePendiente}>
         <PanelExploracion
@@ -90,15 +102,22 @@ export default function Exploracion() {
       </EscenaZona>
 
       <div className="exploracion">
-        <Tarjeta titulo="Destinos">
-          <Destinos destinos={destinos} zonas={progreso?.zonas} alMover={viajar} ocupado={bloqueado} />
-        </Tarjeta>
+        {territorios.length > 0 && (
+          <DestinosVisual
+            key={zona.id}
+            destinos={destinos}
+            territorios={territorios}
+            combatePendiente={combatePendiente}
+            ocupado={ocupado}
+            alViajar={viajar}
+          />
+        )}
 
-        {progreso && <SiguienteObjetivo siguiente={progreso.siguiente} />}
+        {progreso && <MisionActiva siguiente={progreso.siguiente} />}
 
-        {progreso && (
+        {territorios.length > 0 && (
           <div className="exploracion__zonas">
-            <ListaZonas progreso={progreso} />
+            <RutaMundo territorios={territorios} caminos={caminos} sellos={progreso.sellos} />
           </div>
         )}
       </div>
