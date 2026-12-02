@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import IconoPixel from '../components/IconoPixel.jsx';
 import Mensaje from '../components/Mensaje.jsx';
 import { useSesion } from '../js/sesion/SesionContext.jsx';
 import '../css/acceso.css';
@@ -14,6 +15,7 @@ export default function Acceso() {
   const [errorCuenta, setErrorCuenta] = useState('');
   const [cuentaPrueba, setCuentaPrueba] = useState(null);
   const [enviando, setEnviando] = useState(false);
+  const [verContrasena, setVerContrasena] = useState(false);
 
   useEffect(() => {
     let activa = true;
@@ -48,8 +50,9 @@ export default function Acceso() {
     }
   }, [cargando, navegar, personaje, usuario]);
 
-  function alCambiarPestana(nuevaPestana) {
-    setPestana(nuevaPestana);
+  // Un solo formulario: el enlace de abajo alterna entre iniciar sesión y crear cuenta.
+  function alternarModo() {
+    setPestana(pestana === 'iniciar' ? 'registrar' : 'iniciar');
     setError('');
   }
 
@@ -80,60 +83,75 @@ export default function Acceso() {
     return null;
   }
 
+  const entrando = pestana === 'iniciar';
+
   return (
     <main className="contenedor-centrado acceso-pagina">
-      <section className="acceso tarjeta rpgui-container framed-golden">
-        <h1>Daemon 504</h1>
-        <div className="acceso__pestanas" role="tablist" aria-label="Acceso">
-          <button
-            type="button"
-            className={`acceso__pestana boton boton--pequeno rpgui-button ${pestana === 'iniciar' ? 'acceso__pestana--activa golden' : ''}`}
-            role="tab"
-            aria-selected={pestana === 'iniciar'}
-            onClick={() => alCambiarPestana('iniciar')}
-          >
-            <p>Iniciar sesión</p>
-          </button>
-          <button
-            type="button"
-            className={`acceso__pestana boton boton--pequeno rpgui-button ${pestana === 'registrar' ? 'acceso__pestana--activa golden' : ''}`}
-            role="tab"
-            aria-selected={pestana === 'registrar'}
-            onClick={() => alCambiarPestana('registrar')}
-          >
-            <p>Registrarse</p>
-          </button>
-        </div>
+      <section className="acceso tarjeta rpgui-container framed-golden" aria-labelledby="acceso-titulo">
+        <p className="acceso__insignia">{entrando ? 'Retorno al Umbral' : 'Nuevo aventurero'}</p>
+        <h1 id="acceso-titulo">{entrando ? 'Portal de Ingreso' : 'Crear cuenta'}</h1>
+        <p className="acceso__descripcion">
+          {entrando
+            ? 'Introduce tus credenciales de aventurero para cruzar el umbral y reanudar tu travesía.'
+            : 'Elige un correo y una contraseña de al menos 8 caracteres para empezar tu aventura.'}
+        </p>
+        <hr className="acceso__separador" />
 
         {error && <Mensaje tipo="error">{error}</Mensaje>}
         <form className="acceso__formulario" onSubmit={alEnviar}>
           <div className="campo">
-            <label htmlFor="correo">Correo</label>
+            <label htmlFor="correo">
+              <IconoPixel nombre="sobre" tamano={16} />
+              Correo electrónico
+            </label>
             <input
               id="correo"
               type="text"
               inputMode="email"
               autoComplete="email"
+              placeholder="explorador@ejemplo.com"
               value={correo}
               onChange={(evento) => setCorreo(evento.target.value)}
               aria-invalid={Boolean(error) && !correo.includes('@')}
             />
           </div>
           <div className="campo">
-            <label htmlFor="contrasena">Contraseña</label>
-            <input
-              id="contrasena"
-              type="password"
-              autoComplete={pestana === 'iniciar' ? 'current-password' : 'new-password'}
-              value={contrasena}
-              onChange={(evento) => setContrasena(evento.target.value)}
-              aria-invalid={Boolean(error) && contrasena.length < 8}
-            />
+            <label htmlFor="contrasena">
+              <IconoPixel nombre="candado" tamano={16} />
+              Contraseña
+            </label>
+            <div className="acceso__clave">
+              <input
+                id="contrasena"
+                type={verContrasena ? 'text' : 'password'}
+                autoComplete={entrando ? 'current-password' : 'new-password'}
+                placeholder="Ingresa tu contraseña"
+                value={contrasena}
+                onChange={(evento) => setContrasena(evento.target.value)}
+                aria-invalid={Boolean(error) && contrasena.length < 8}
+              />
+              <button
+                type="button"
+                className="acceso__ojo"
+                aria-label={verContrasena ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                aria-pressed={verContrasena}
+                onClick={() => setVerContrasena(!verContrasena)}
+              >
+                {verContrasena ? 'Ocultar' : 'Mostrar'}
+              </button>
+            </div>
           </div>
-          <button className="boton boton--principal boton--ancho rpgui-button golden" type="submit" disabled={enviando}>
-            <p>{enviando ? 'Enviando…' : pestana === 'iniciar' ? 'Iniciar sesión' : 'Crear cuenta'}</p>
+          <button className="boton boton--principal boton--ancho rpgui-button golden acceso__enviar" type="submit" disabled={enviando}>
+            <p>{enviando ? 'Enviando…' : entrando ? 'Iniciar sesión' : 'Crear cuenta'}</p>
           </button>
         </form>
+
+        <p className="acceso__alterno">
+          {entrando ? '¿No tienes cuenta?' : '¿Ya tienes cuenta?'}{' '}
+          <button type="button" className="acceso__enlace" onClick={alternarModo}>
+            {entrando ? 'Regístrate' : 'Inicia sesión'}
+          </button>
+        </p>
 
         <aside className="acceso__cuenta">
           <h2>Cuenta de prueba</h2>

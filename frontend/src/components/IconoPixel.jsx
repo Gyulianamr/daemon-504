@@ -90,6 +90,14 @@ ICONOS.pergamino = celdas((x, y) => {
   return null;
 });
 
+// Sobre de correo (pantalla de acceso)
+ICONOS.sobre = celdas((x, y) => {
+  if (y < 2 || y > 9 || x < 1 || x > 10) return null;
+  if (y === 2 || y === 9 || x === 1 || x === 10) return '#f0c75e';
+  if ((y === 3 && (x === 2 || x === 9)) || (y === 4 && (x === 3 || x === 8)) || (y === 5 && (x === 4 || x === 7)) || (y === 6 && (x === 5 || x === 6))) return '#f0c75e';
+  return '#2a2440';
+});
+
 const IMAGENES = {
   espada: '/vendor/rpgui/img/icons/sword.png',
   alerta: '/vendor/rpgui/img/icons/exclamation.png',

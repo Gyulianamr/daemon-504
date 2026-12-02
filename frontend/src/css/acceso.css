@@ -2,28 +2,6 @@
   width: 100%;
 }
 
-.acceso__pestanas {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: var(--espacio-1);
-}
-
-.acceso__pestana {
-  padding: var(--espacio-1);
-  border: solid var(--color-borde);
-  border-radius: var(--radio);
-  background: var(--color-tarjeta);
-  color: var(--color-texto-suave);
-  cursor: pointer;
-}
-
-.acceso__pestana--activa {
-  border-color: var(--color-principal);
-  background: var(--color-suave);
-  color: var(--color-principal);
-  font-weight: 600;
-}
-
 .acceso__formulario,
 .acceso__cuenta {
   display: flex;
@@ -115,16 +93,123 @@
   text-transform: uppercase;
 }
 
-.con-rpgui .acceso__pestana.rpgui-button {
-  border: 0;
-  border-radius: 0;
-  background-color: transparent;
-  padding: 0 20px;
-  color: #fff;
-  font-weight: 400;
+/* ── Portal de ingreso: una sola tarjeta, un solo botón de envío ── */
+.acceso {
+  max-width: 440px;
 }
 
-.con-rpgui .acceso__pestana.rpgui-button.golden {
-  background-color: transparent;
-  color: #fff;
+.acceso__insignia {
+  align-self: center;
+  margin: 0 auto var(--espacio-1);
+  padding: 4px 14px;
+  width: fit-content;
+  background: #2a2440;
+  border: 3px solid var(--color-principal);
+  color: var(--color-principal);
+  font-size: var(--texto-xs);
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.con-rpgui .acceso h1 {
+  margin: var(--espacio-1) 0;
+  text-align: center;
+}
+
+.acceso__descripcion {
+  margin: 0;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+  text-align: center;
+}
+
+.acceso__separador {
+  height: 3px;
+  margin: var(--espacio-2) 0;
+  border: 0;
+  background: linear-gradient(90deg, transparent, var(--color-principal), transparent);
+  opacity: 0.6;
+}
+
+.con-rpgui .acceso .campo label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-texto);
+  font-size: var(--texto-xs);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.acceso__clave {
+  position: relative;
+  display: flex;
+}
+
+.acceso__clave input {
+  flex: 1;
+  padding-right: 92px;
+}
+
+.acceso__ojo {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  min-height: 32px;
+  padding: 0 8px;
+  transform: translateY(-50%);
+  background: transparent;
+  border: 2px solid var(--color-borde);
+  color: var(--color-texto-suave);
+  font: inherit;
+  font-size: var(--texto-xs);
+  cursor: pointer;
+}
+
+.acceso__ojo:hover,
+.acceso__ojo[aria-pressed='true'] {
+  border-color: var(--color-principal);
+  color: var(--color-principal);
+}
+
+.acceso .acceso__enviar {
+  width: 100%;
+  align-self: stretch;
+}
+
+.acceso__alterno {
+  margin: var(--espacio-2) 0 0;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+  text-align: center;
+}
+
+.acceso__enlace {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid var(--color-principal);
+  color: var(--color-principal);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.acceso__enlace:focus-visible,
+.acceso__ojo:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+
+.con-rpgui .acceso .acceso__enviar.rpgui-button {
+  width: 100%;
+  min-width: 0;
+  align-self: stretch;
+}
+
+.con-rpgui .acceso.tarjeta.rpgui-container {
+  padding: var(--espacio-3) var(--espacio-3);
 }
