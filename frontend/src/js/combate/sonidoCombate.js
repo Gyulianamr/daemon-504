@@ -1,37 +1,17 @@
 // Efectos de sonido del combate con Web Audio (sintetizados: no hay archivos ni dependencias).
-// La preferencia de silencio se recuerda en localStorage.
-const CLAVE = 'daemon504.sonido-combate';
+import { ajustar, crearContexto, leerAudio, salidaEfectos } from '../audio/contextoAudio.js';
 
-let silenciado = false;
-try {
-  silenciado = window.localStorage.getItem(CLAVE) === 'silencio';
-} catch {
-  /* sin almacenamiento: sonido activado */
-}
-let contexto = null;
-
-export const estaSilenciado = () => silenciado;
+// El contexto, el volumen y las preferencias viven en audio/contextoAudio.js (compartido con la música);
+// aquí solo están los efectos. «Silenciar» afecta únicamente a los efectos.
+export const estaSilenciado = () => !leerAudio().efectosActivos;
 
 export function silenciar(valor) {
-  silenciado = Boolean(valor);
-  try {
-    window.localStorage.setItem(CLAVE, silenciado ? 'silencio' : 'sonido');
-  } catch {
-    /* sin almacenamiento: la preferencia dura solo esta sesión */
-  }
+  ajustar({ efectosActivos: !valor });
 }
 
 function audio() {
-  if (silenciado) return null;
-  try {
-    const Contexto = window.AudioContext || window.webkitAudioContext;
-    if (!Contexto) return null;
-    contexto ||= new Contexto();
-    if (contexto.state === 'suspended') contexto.resume();
-    return contexto;
-  } catch {
-    return null;
-  }
+  if (!leerAudio().efectosActivos) return null;
+  return crearContexto();
 }
 
 function tono(c, { onda = 'square', desde, hasta = desde, dur = 0.12, vol = 0.15, retraso = 0 }) {
@@ -43,7 +23,7 @@ function tono(c, { onda = 'square', desde, hasta = desde, dur = 0.12, vol = 0.15
   oscilador.frequency.exponentialRampToValueAtTime(Math.max(hasta, 1), t0 + dur);
   ganancia.gain.setValueAtTime(vol, t0);
   ganancia.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-  oscilador.connect(ganancia).connect(c.destination);
+  oscilador.connect(ganancia).connect(salidaEfectos());
   oscilador.start(t0);
   oscilador.stop(t0 + dur + 0.02);
 }
@@ -63,7 +43,7 @@ function ruido(c, { dur = 0.15, vol = 0.15, desde = 2000, hasta = 400, retraso =
   const ganancia = c.createGain();
   ganancia.gain.setValueAtTime(vol, t0);
   ganancia.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-  fuente.connect(filtro).connect(ganancia).connect(c.destination);
+  fuente.connect(filtro).connect(ganancia).connect(salidaEfectos());
   fuente.start(t0);
 }
 

@@ -1,16 +1,16 @@
-import { useState } from 'react';
+import { useSyncExternalStore } from 'react';
 import Boton from './Boton.jsx';
-import { estaSilenciado, reproducirSonido, silenciar } from '../js/combate/sonidoCombate.js';
+import { reproducirSonido } from '../js/combate/sonidoCombate.js';
+import { ajustar, leerAudio, suscribir } from '../js/audio/contextoAudio.js';
 
-// Activa o silencia los sonidos del combate. La preferencia se recuerda en este navegador.
+// Activa o silencia los efectos de sonido del combate (la música tiene su propio control en ControlAudio).
+// Comparte el estado con ControlAudio, por eso los dos botones siempre coinciden.
 export default function BotonSonido() {
-  const [silenciado, setSilenciado] = useState(estaSilenciado());
+  const { efectosActivos } = useSyncExternalStore(suscribir, leerAudio);
 
   function alternar() {
-    const nuevo = !silenciado;
-    silenciar(nuevo);
-    setSilenciado(nuevo);
-    if (!nuevo) reproducirSonido('prueba');
+    ajustar({ efectosActivos: !efectosActivos });
+    if (!efectosActivos) reproducirSonido('prueba');
   }
 
   return (
@@ -18,11 +18,11 @@ export default function BotonSonido() {
       className="combate__sonido"
       variante="secundario"
       pequeno
-      aria-pressed={!silenciado}
-      aria-label={silenciado ? 'Activar el sonido del combate' : 'Silenciar el sonido del combate'}
+      aria-pressed={efectosActivos}
+      aria-label={efectosActivos ? 'Silenciar los efectos de sonido' : 'Activar los efectos de sonido'}
       onClick={alternar}
     >
-      {silenciado ? 'Sonido: no' : 'Sonido: sí'}
+      {efectosActivos ? 'Efectos: sí' : 'Efectos: no'}
     </Boton>
   );
 }
