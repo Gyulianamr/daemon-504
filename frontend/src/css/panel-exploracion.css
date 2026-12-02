@@ -141,6 +141,12 @@
   cursor: not-allowed;
 }
 
+/* Explorando: el botón conserva el foco (no se deshabilita) pero no responde */
+.comando[aria-disabled='true'] {
+  opacity: 0.6;
+  cursor: progress;
+}
+
 .comando__texto {
   display: flex;
   flex-direction: column;

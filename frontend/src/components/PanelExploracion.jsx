@@ -2,7 +2,7 @@
 // (Explorar, Desafiar guardián, Tienda y Continuar combate). Va dentro de EscenaZona.
 // El sorteo de la exploración lo hace el servidor; aquí solo se presenta.
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { explorar } from '../js/servicios/exploracion.js';
 import IconoPixel from './IconoPixel.jsx';
@@ -23,8 +23,18 @@ export default function PanelExploracion({
   const [historial, setHistorial] = useState([]);
   const [cargando, setCargando] = useState(false);
   const guardian = zona.guardian;
+  const botonContinuar = useRef(null);
+  const estabaPendiente = useRef(combatePendiente);
+
+  // Si la exploración termina en un combate, el foco pasa a «Continuar combate»: con teclado
+  // el botón Explorar queda deshabilitado y el foco se perdería.
+  useEffect(() => {
+    if (combatePendiente && !estabaPendiente.current) botonContinuar.current?.focus();
+    estabaPendiente.current = combatePendiente;
+  }, [combatePendiente]);
 
   async function alPulsarExplorar() {
+    if (cargando) return;
     setCargando(true);
     try {
       const nuevo = await explorar();
@@ -72,7 +82,12 @@ export default function PanelExploracion({
         <ul className="comandos">
           {combatePendiente && (
             <li>
-              <button type="button" className="comando comando--urgente" onClick={() => navegar('/combate')}>
+              <button
+                ref={botonContinuar}
+                type="button"
+                className="comando comando--urgente"
+                onClick={() => navegar('/combate')}
+              >
                 <IconoPixel nombre="alerta" />
                 <span className="comando__texto">Continuar combate</span>
               </button>
@@ -83,7 +98,8 @@ export default function PanelExploracion({
             <button
               type="button"
               className="comando comando--principal"
-              disabled={cargando || deshabilitado}
+              disabled={deshabilitado}
+              aria-disabled={cargando || undefined}
               aria-busy={cargando}
               onClick={alPulsarExplorar}
             >
