@@ -98,23 +98,30 @@
   max-width: 440px;
 }
 
-.acceso__insignia {
-  align-self: center;
-  margin: 0 auto var(--espacio-1);
-  padding: 4px 14px;
-  width: fit-content;
-  background: #2a2440;
-  border: 3px solid var(--color-principal);
-  color: var(--color-principal);
-  font-size: var(--texto-xs);
+.acceso__marca {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.acceso__sellos {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.acceso__subtitulo {
+  margin: 0;
+  color: var(--color-secundario);
+  font-size: var(--texto-sm);
   font-weight: 700;
-  letter-spacing: 2px;
-  text-align: center;
+  letter-spacing: 3px;
   text-transform: uppercase;
 }
 
 .con-rpgui .acceso h1 {
-  margin: var(--espacio-1) 0;
+  margin: 0;
+  font-size: var(--texto-xl);
   text-align: center;
 }
 

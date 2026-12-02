@@ -9,5 +9,6 @@ y un enlace que alterna entre «Iniciar sesión» y «Crear cuenta» en el mismo
 | `css/acceso.css` | Felipe, Genesis (login RPG) | Se quitaron las reglas de las pestañas; se añadió la estructura del portal |
 | `components/IconoPixel.jsx` | Genesis | Icono `sobre` |
 
-Decisiones tomadas por defecto (cambiables): paleta de DAEMON (dorado/violeta) en lugar del cian de la referencia; textos «Retorno al Umbral» / «Portal de Ingreso»;
-sin enlace «Ver créditos» (no existe esa pantalla); la cuenta de prueba sigue visible; sin fuente pixel nueva (no se añadió ninguna dependencia ni archivo de fuente).
+Diseño propio de DAEMON 504 (no copia la referencia de ejemplo): marca «Daemon 504 · Guardianes del Umbral» con las 4 ranuras de sellos vacías,
+texto «Los sellos se debilitan…» (mismo tono que Crear personaje), botón «Entrar al Umbral» / «Crear cuenta», enlace «¿Primera vez aquí? / ¿Ya eres guardián?».
+Paleta dorado/violeta del juego; sin enlace «Ver créditos» (no existe esa pantalla); la cuenta de prueba sigue visible; sin fuente ni dependencia nueva.

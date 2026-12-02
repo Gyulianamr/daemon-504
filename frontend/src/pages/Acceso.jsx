@@ -88,12 +88,19 @@ export default function Acceso() {
   return (
     <main className="contenedor-centrado acceso-pagina">
       <section className="acceso tarjeta rpgui-container framed-golden" aria-labelledby="acceso-titulo">
-        <p className="acceso__insignia">{entrando ? 'Retorno al Umbral' : 'Nuevo aventurero'}</p>
-        <h1 id="acceso-titulo">{entrando ? 'Portal de Ingreso' : 'Crear cuenta'}</h1>
+        <div className="acceso__marca">
+          <span className="acceso__sellos" aria-hidden="true">
+            {[0, 1, 2, 3].map((i) => (
+              <IconoPixel key={i} nombre="sello-vacio" tamano={20} />
+            ))}
+          </span>
+          <h1 id="acceso-titulo">Daemon 504</h1>
+          <p className="acceso__subtitulo">Guardianes del Umbral</p>
+        </div>
         <p className="acceso__descripcion">
           {entrando
-            ? 'Introduce tus credenciales de aventurero para cruzar el umbral y reanudar tu travesía.'
-            : 'Elige un correo y una contraseña de al menos 8 caracteres para empezar tu aventura.'}
+            ? 'Los sellos se debilitan. Identifícate para volver a tu misión.'
+            : 'Crea tu cuenta para elegir tu criatura inicial y custodiar el Umbral.'}
         </p>
         <hr className="acceso__separador" />
 
@@ -102,14 +109,14 @@ export default function Acceso() {
           <div className="campo">
             <label htmlFor="correo">
               <IconoPixel nombre="sobre" tamano={16} />
-              Correo electrónico
+              Correo
             </label>
             <input
               id="correo"
               type="text"
               inputMode="email"
               autoComplete="email"
-              placeholder="explorador@ejemplo.com"
+              placeholder="guardian@ejemplo.com"
               value={correo}
               onChange={(evento) => setCorreo(evento.target.value)}
               aria-invalid={Boolean(error) && !correo.includes('@')}
@@ -125,7 +132,7 @@ export default function Acceso() {
                 id="contrasena"
                 type={verContrasena ? 'text' : 'password'}
                 autoComplete={entrando ? 'current-password' : 'new-password'}
-                placeholder="Ingresa tu contraseña"
+                placeholder="Mínimo 8 caracteres"
                 value={contrasena}
                 onChange={(evento) => setContrasena(evento.target.value)}
                 aria-invalid={Boolean(error) && contrasena.length < 8}
@@ -142,14 +149,14 @@ export default function Acceso() {
             </div>
           </div>
           <button className="boton boton--principal boton--ancho rpgui-button golden acceso__enviar" type="submit" disabled={enviando}>
-            <p>{enviando ? 'Enviando…' : entrando ? 'Iniciar sesión' : 'Crear cuenta'}</p>
+            <p>{enviando ? 'Enviando…' : entrando ? 'Entrar al Umbral' : 'Crear cuenta'}</p>
           </button>
         </form>
 
         <p className="acceso__alterno">
-          {entrando ? '¿No tienes cuenta?' : '¿Ya tienes cuenta?'}{' '}
+          {entrando ? '¿Primera vez aquí?' : '¿Ya eres guardián?'}{' '}
           <button type="button" className="acceso__enlace" onClick={alternarModo}>
-            {entrando ? 'Regístrate' : 'Inicia sesión'}
+            {entrando ? 'Crear cuenta' : 'Iniciar sesión'}
           </button>
         </p>
 
