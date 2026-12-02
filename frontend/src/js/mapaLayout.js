@@ -3,18 +3,20 @@
  * Tarea A6-02 · Rama: feature/a6-progreso · Fecha límite: lunes 30 de noviembre
  * Commit: "feat(progreso): mapa de zonas adaptado de A"
  * ═══════════════════════════════════════════════════════════════════ */
-export const ANCHO = 700;
-export const ALTO = 270;
+// El lienzo tiene la misma proporción (16:9) que la imagen de fondo del mapa.
+export const ANCHO = 1000;
+export const ALTO = 563;
 
+// Cada zona se ubica sobre su región en la imagen del mundo.
 const POSICIONES = {
-  valle: { x: 60, y: 135 },
-  pradera: { x: 175, y: 55 },
-  lago: { x: 175, y: 195 },
-  bosque: { x: 290, y: 55 },
-  umbral: { x: 290, y: 195 },
-  montana: { x: 405, y: 135 },
-  oscura: { x: 520, y: 135 },
-  cueva: { x: 635, y: 135 },
+  valle: { x: 137, y: 257 },
+  pradera: { x: 257, y: 114 },
+  lago: { x: 287, y: 383 },
+  bosque: { x: 478, y: 72 },
+  umbral: { x: 556, y: 317 },
+  montana: { x: 765, y: 78 },
+  oscura: { x: 867, y: 227 },
+  cueva: { x: 825, y: 443 },
 };
 export const posicionDe = (id, indice) => POSICIONES[id] ?? { x: 60 + (indice % 6) * 115, y: ALTO - 50 };
 

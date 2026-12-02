@@ -272,3 +272,52 @@
     grid-row: auto;
   }
 }
+
+/* ── Ajuste final: criaturas más grandes, placas compactas y acciones a la vista ── */
+.con-rpgui .combate__escena {
+  min-height: 340px;
+  padding: var(--espacio-1);
+}
+
+.con-rpgui .combate__lado {
+  width: min(100%, 480px);
+  gap: 2px;
+}
+
+.con-rpgui .combate__lado .combate__etiqueta {
+  padding: 1px 6px;
+  font-size: 11px;
+}
+
+.con-rpgui .combate__lado .tarjeta-criatura {
+  grid-template-columns: 112px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-content: center;
+  padding: 8px;
+  background: rgba(16, 13, 25, 0.82);
+}
+
+.con-rpgui .combate__lado .tarjeta-criatura > .imagen-criatura {
+  grid-row: 1 / span 2;
+  width: 112px;
+  height: 112px;
+}
+
+/* En el combate solo se muestran nombre, nivel y vida (las estadísticas siguen en Equipo) */
+.con-rpgui .combate__lado .tarjeta-criatura > .tarjeta-criatura__detalle {
+  display: none;
+}
+
+.con-rpgui .combate__recursos.rpgui-container {
+  padding: var(--espacio-1) var(--espacio-2);
+}
+
+.con-rpgui .combate__acciones.rpgui-container {
+  padding: var(--espacio-1);
+}
+
+@media (min-width: 768px) {
+  .con-rpgui .combate__escena {
+    min-height: 300px;
+  }
+}

@@ -69,40 +69,33 @@
   image-rendering: pixelated;
 }
 
-/* Decoración: apagada, nunca compite con los nodos */
+/* Fondo: ilustración del mundo con un velo suave para que los nodos y nombres destaquen */
 .con-rpgui .mapa__fondo {
   shape-rendering: crispEdges;
-  opacity: 0.85;
 }
 
-.con-rpgui .fondo__arbol polygon { fill: #1f3d33; }
-.con-rpgui .fondo__tronco { fill: #3a2a24; }
-.con-rpgui .fondo__seco { fill: none; stroke: #3d2c4a; stroke-width: 2; }
-.con-rpgui .fondo__montana { fill: #2b3050; }
-.con-rpgui .fondo__nieve { fill: #5d668f; }
-.con-rpgui .fondo__lago { fill: #12306a; stroke: #1f4a94; stroke-width: 2; }
-.con-rpgui .fondo__lago-brillo { fill: #2f64b8; opacity: 0.55; }
-.con-rpgui .fondo__hierba { fill: none; stroke: #2f5a44; stroke-width: 2; }
-.con-rpgui .fondo__roca { fill: #2a2840; }
-.con-rpgui .fondo__roca-oscura { fill: #0d0b1c; }
-.con-rpgui .fondo__ruina { fill: #3a3a55; }
-.con-rpgui .fondo__casa { fill: #4a3a3a; }
-.con-rpgui .fondo__techo { fill: #6b3d3d; }
+.con-rpgui .mapa__fondo image {
+  image-rendering: pixelated;
+}
+
+.con-rpgui .mapa__velo {
+  fill: rgba(10, 8, 28, 0.28);
+}
 
 /* Caminos: delgados, con un resplandor discreto */
 .con-rpgui .mapa__camino {
-  stroke: #6fbf8f;
-  stroke-width: 2;
+  stroke: #f0d98a;
+  stroke-width: 3;
   stroke-linecap: round;
-  opacity: 0.8;
-  filter: drop-shadow(0 0 2px rgba(111, 191, 143, 0.5));
+  opacity: 0.95;
+  filter: drop-shadow(0 0 2px #000);
 }
 
 .con-rpgui .mapa__camino--bloqueado {
-  stroke: #7a67b8;
-  stroke-dasharray: 3 6;
-  opacity: 0.45;
-  filter: none;
+  stroke: #b9a6ff;
+  stroke-dasharray: 4 7;
+  opacity: 0.7;
+  filter: drop-shadow(0 0 2px #000);
 }
 
 /* Nodos */
@@ -118,12 +111,12 @@
 
 .con-rpgui .mapa__icono--desbloqueada {
   fill: #10201a;
-  stroke: #5fbf8f;
+  stroke: #6fe0a6;
 }
 
 .con-rpgui .mapa__icono--bloqueada {
   fill: #161229;
-  stroke: #6b5aa8;
+  stroke: #8a76d6;
   stroke-dasharray: none;
 }
 
@@ -157,7 +150,7 @@
   font-size: 12px;
   font-weight: 700;
   stroke: #0b0a1c;
-  stroke-width: 3;
+  stroke-width: 4;
   paint-order: stroke;
   stroke-linejoin: round;
 }

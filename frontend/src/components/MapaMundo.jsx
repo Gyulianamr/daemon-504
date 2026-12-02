@@ -31,7 +31,7 @@ export default function MapaMundo({ zonas, caminos }) {
       {zonas.map((zona) => {
         const { x, y } = posiciones[zona.id];
         return (
-          <g key={zona.id} className={`mapa__zona mapa__zona--${zona.estado}`} transform={`translate(${x} ${y})`}>
+          <g key={zona.id} className={`mapa__zona mapa__zona--${zona.estado}`} transform={`translate(${x} ${y}) scale(1.3)`}>
             <title>{zona.bloqueada ? `${zona.nombre} · Bloqueada: necesitas el ${zona.requisito}` : zona.nombre}</title>
             <IconoZona tipo={zona.tipo} estado={zona.estado} />
             <text className="mapa__nombre" textAnchor="middle">
