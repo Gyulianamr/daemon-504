@@ -13,6 +13,7 @@ import Boton from '../components/Boton.jsx';
 import Mensaje from '../components/Mensaje.jsx';
 import Cargando from '../components/Cargando.jsx';
 import CatalogoObjetos from '../components/CatalogoObjetos.jsx';
+import ImagenObjeto from '../components/ImagenObjeto.jsx';
 
 import '../css/inventario.css';
 
@@ -102,7 +103,9 @@ export default function Inventario() {
           {datos.objetos.map((objeto) => (
             <Tarjeta key={objeto.id}>
               <div className="inventario__fila">
-                <div>
+                <div className="objeto-fila">
+                  <ImagenObjeto id={objeto.id} />
+                  <div>
                   <h3 className="inventario__nombre">
                     {objeto.nombre}
                   </h3>
@@ -110,6 +113,7 @@ export default function Inventario() {
                   <p className="texto-suave">
                     {objeto.descripcion}
                   </p>
+                  </div>
                 </div>
 
                 <span className="inventario__cantidad">

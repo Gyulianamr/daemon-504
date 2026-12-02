@@ -1,0 +1,282 @@
+/* Destinos ilustrados, misión activa y ruta del mundo (pantalla Explorar).
+   Colores y marcos iguales a los del mapa del mundo y de la escena. */
+
+/* ── Destinos ── */
+.destinos-visual {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-2);
+}
+
+.destinos-visual__lista {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--espacio-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.destino-tesela {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  overflow: hidden;
+  background: #0a0a1f;
+  border: 3px solid #2a2440;
+  color: #fff;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.destino-tesela__imagen {
+  position: absolute;
+  inset: 0;
+  background-image:
+    var(--zona-img, linear-gradient(transparent, transparent)),
+    linear-gradient(180deg, #1e2a52 0%, #2f3f78 55%, #3d7a4f 55%, #2c5a3a 100%);
+  background-size: cover;
+  background-position: center;
+  image-rendering: pixelated;
+}
+
+.destino-tesela__texto {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: flex;
+  flex-direction: column;
+  padding: 14px 8px 5px;
+  background: linear-gradient(180deg, rgba(10, 8, 28, 0) 0%, rgba(10, 8, 28, 0.92) 70%);
+}
+
+.destino-tesela__texto strong {
+  color: var(--color-principal);
+  font-size: var(--texto-sm);
+  text-shadow: 1px 1px 0 #000;
+}
+
+.destino-tesela__texto small {
+  color: var(--color-texto);
+  font-size: var(--texto-xs);
+}
+
+.destino-tesela__marca {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  display: flex;
+  padding: 3px;
+  background: rgba(14, 11, 28, 0.85);
+  border: 2px solid #51477a;
+}
+
+.destino-tesela--bloqueada .destino-tesela__imagen {
+  filter: grayscale(0.7) brightness(0.5);
+}
+
+.destino-tesela:hover,
+.destino-tesela:focus-visible {
+  border-color: #f0d98a;
+  outline: none;
+}
+
+.destino-tesela--elegida {
+  border-color: #f0c75e;
+  box-shadow: 0 0 0 2px #f0c75e, 0 0 10px rgba(240, 199, 94, 0.55);
+}
+
+.destino-tesela:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+/* Panel de confirmación */
+.destinos-visual__confirmar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-1);
+  min-height: 96px;
+}
+
+.destinos-visual__confirmar p {
+  margin: 0;
+}
+
+.destinos-visual__titulo {
+  margin: 0;
+  color: var(--color-principal);
+  font-size: var(--texto-lg);
+}
+
+.destinos-visual__datos {
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+}
+
+.destinos-visual__aviso {
+  color: var(--color-aviso);
+}
+
+/* ── Misión activa ── */
+.mision {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-1);
+  background: rgba(36, 29, 62, 0.95);
+}
+
+.mision__titulo {
+  margin: 0;
+  color: var(--color-secundario);
+  font-size: var(--texto-sm);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.mision__zona {
+  margin: 0;
+  color: var(--color-principal);
+  font-size: var(--texto-lg);
+  font-weight: 700;
+  text-shadow: 2px 2px 0 #000;
+}
+
+.mision__texto {
+  margin: 0;
+}
+
+.mision__sello {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-1);
+  padding: var(--espacio-1);
+  background: rgba(10, 8, 28, 0.6);
+  border-left: 6px solid var(--color-principal);
+}
+
+.mision__sello > div {
+  display: flex;
+  flex-direction: column;
+}
+
+.mision__etiqueta {
+  color: var(--color-texto-suave);
+  font-size: var(--texto-xs);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.mision__nombre-sello {
+  color: var(--color-texto);
+}
+
+.mision--cumplida {
+  border-color: #2d6a4a;
+}
+
+/* ── Ruta del mundo ── */
+.ruta {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-1);
+}
+
+.ruta__svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-inline: auto;
+}
+
+.ruta__svg--alto {
+  display: block;
+  max-width: 360px;
+}
+
+.ruta__svg--ancho {
+  display: none;
+}
+
+@media (min-width: 640px) {
+  .ruta__svg--ancho { display: block; }
+  .ruta__svg--alto { display: none; }
+}
+
+.ruta__camino {
+  stroke-linecap: round;
+}
+
+.ruta__camino--completado { stroke: #6fe0a6; stroke-width: 4; }
+.ruta__camino--disponible { stroke: #f0d98a; stroke-width: 4; }
+.ruta__camino--bloqueado { stroke: #b9a6ff; stroke-width: 3; stroke-dasharray: 6 8; opacity: 0.8; }
+
+.ruta__base { stroke-width: 4; }
+
+.ruta__nodo--actual .ruta__base { fill: #f0c75e; stroke: #fff1b8; }
+.ruta__nodo--completada .ruta__base { fill: #10201a; stroke: #6fe0a6; }
+.ruta__nodo--desbloqueada .ruta__base { fill: #2b2347; stroke: #f0d98a; }
+.ruta__nodo--bloqueada .ruta__base { fill: #161229; stroke: #8a76d6; }
+
+.ruta__estrella { font-size: 18px; fill: #2a1d05; }
+.ruta__check { fill: none; stroke: #6fe0a6; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+.ruta__punto { fill: #f0d98a; }
+.ruta__candado path { fill: none; stroke: #b9a6ff; stroke-width: 2.5; }
+.ruta__candado rect { fill: #b9a6ff; }
+
+.ruta__nombre {
+  fill: #f6ecd0;
+  font-size: 13px;
+  font-weight: 700;
+  stroke: #0b0a1c;
+  stroke-width: 4;
+  paint-order: stroke;
+  stroke-linejoin: round;
+}
+
+.ruta__nodo--bloqueada .ruta__nombre { fill: #cfc4ee; }
+
+.ruta__leyenda {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--espacio-1) var(--espacio-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+}
+
+.ruta__leyenda-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.ruta__marca {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 3px solid;
+}
+
+.ruta__marca--actual { background: #f0c75e; border-color: #fff1b8; }
+.ruta__marca--completada { background: #10201a; border-color: #6fe0a6; }
+.ruta__marca--desbloqueada { background: #2b2347; border-color: #f0d98a; }
+.ruta__marca--bloqueada { background: #161229; border-color: #8a76d6; }
+
+/* Texto solo para lectores de pantalla */
+.ruta__lectores {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  list-style: none;
+}

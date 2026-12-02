@@ -130,3 +130,194 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
+
+/* ── Escena de combate estilo RPG (solo con RPGUI) ── */
+.combate__escena {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--espacio-2);
+}
+
+.con-rpgui .combate__escena {
+  padding: var(--espacio-2);
+  border: 4px solid #51477a;
+  /* capa oscura + imagen de la zona (--zona-img, opcional) + degradado de respaldo */
+  background-image:
+    linear-gradient(rgba(16, 13, 25, 0.45), rgba(16, 13, 25, 0.45)),
+    var(--zona-img, linear-gradient(transparent, transparent)),
+    linear-gradient(180deg, #1e2a52 0%, #2f3f78 55%, #3d7a4f 55%, #2c5a3a 100%);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+
+.con-rpgui .combate__lado .combate__etiqueta {
+  display: inline-block;
+  align-self: flex-start;
+  padding: 2px 8px;
+  background: #100d19;
+  border: 2px solid var(--color-principal);
+  font-size: var(--texto-sm);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.con-rpgui .combate__lado .tarjeta-criatura {
+  background: rgba(16, 13, 25, 0.88);
+  border: 3px solid var(--color-borde);
+}
+
+.con-rpgui .combate__lado--jugador .tarjeta-criatura {
+  border-color: var(--color-principal);
+}
+
+.con-rpgui .combate__recursos.rpgui-container,
+.con-rpgui .combate__acciones.rpgui-container,
+.con-rpgui .combate__registro.rpgui-container,
+.con-rpgui .combate__resultado.rpgui-container {
+  position: relative;
+  border-width: 7px;
+  background: var(--color-tarjeta);
+  box-shadow: none;
+  border-radius: 0;
+  image-rendering: pixelated;
+}
+
+.con-rpgui .combate__acciones.rpgui-container {
+  padding: var(--espacio-2);
+}
+
+.con-rpgui .combate__registro .combate__lista {
+  list-style: none;
+  padding-left: 0;
+}
+
+.con-rpgui .combate__mensaje::before {
+  content: '▶ ';
+  color: var(--color-principal);
+}
+
+.con-rpgui .combate__mensaje:last-child {
+  color: var(--color-principal);
+}
+
+@media (min-width: 768px) {
+  .combate__escena {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .con-rpgui .combate__lado--rival {
+    grid-column: 2;
+    grid-row: 1;
+  }
+
+  .con-rpgui .combate__lado--jugador {
+    grid-column: 1;
+    grid-row: 1;
+    margin-top: var(--espacio-4, 32px);
+  }
+}
+
+/* ── Escena más alta y tarjetas compactas: el paisaje se aprecia entre las criaturas ── */
+.con-rpgui .combate__escena {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 520px;
+}
+
+.con-rpgui .combate__lado {
+  width: min(100%, 420px);
+}
+
+.con-rpgui .combate__lado--rival {
+  align-self: flex-end;
+}
+
+.con-rpgui .combate__lado--jugador {
+  align-self: flex-start;
+  margin-top: 0;
+}
+
+.con-rpgui .combate__lado .tarjeta-criatura {
+  display: grid;
+  grid-template-columns: 72px minmax(0, 1fr);
+  column-gap: var(--espacio-1);
+  align-items: center;
+  padding: var(--espacio-1);
+  background: rgba(16, 13, 25, 0.74);
+}
+
+.con-rpgui .combate__lado .tarjeta-criatura > * {
+  grid-column: 2;
+  min-width: 0;
+}
+
+.con-rpgui .combate__lado .tarjeta-criatura > .imagen-criatura {
+  grid-column: 1;
+  grid-row: 1 / span 3;
+  width: 72px;
+  height: 72px;
+}
+
+@media (min-width: 768px) {
+  .con-rpgui .combate__escena {
+    min-height: 440px;
+  }
+
+  .con-rpgui .combate__lado--rival,
+  .con-rpgui .combate__lado--jugador {
+    grid-column: auto;
+    grid-row: auto;
+  }
+}
+
+/* ── Ajuste final: criaturas más grandes, placas compactas y acciones a la vista ── */
+.con-rpgui .combate__escena {
+  min-height: 340px;
+  padding: var(--espacio-1);
+}
+
+.con-rpgui .combate__lado {
+  width: min(100%, 480px);
+  gap: 2px;
+}
+
+.con-rpgui .combate__lado .combate__etiqueta {
+  padding: 1px 6px;
+  font-size: 11px;
+}
+
+.con-rpgui .combate__lado .tarjeta-criatura {
+  grid-template-columns: 112px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-content: center;
+  padding: 8px;
+  background: rgba(16, 13, 25, 0.82);
+}
+
+.con-rpgui .combate__lado .tarjeta-criatura > .imagen-criatura {
+  grid-row: 1 / span 2;
+  width: 112px;
+  height: 112px;
+}
+
+/* En el combate solo se muestran nombre, nivel y vida (las estadísticas siguen en Equipo) */
+.con-rpgui .combate__lado .tarjeta-criatura > .tarjeta-criatura__detalle {
+  display: none;
+}
+
+.con-rpgui .combate__recursos.rpgui-container {
+  padding: var(--espacio-1) var(--espacio-2);
+}
+
+.con-rpgui .combate__acciones.rpgui-container {
+  padding: var(--espacio-1);
+}
+
+@media (min-width: 768px) {
+  .con-rpgui .combate__escena {
+    min-height: 300px;
+  }
+}

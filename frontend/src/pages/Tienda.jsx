@@ -6,6 +6,7 @@ import Tarjeta from '../components/Tarjeta.jsx';
 import Boton from '../components/Boton.jsx';
 import Mensaje from '../components/Mensaje.jsx';
 import Cargando from '../components/Cargando.jsx';
+import ImagenObjeto from '../components/ImagenObjeto.jsx';
 import '../css/tienda.css';
 
 const CANTIDADES = [1, 2, 3, 5, 10];
@@ -68,11 +69,14 @@ export default function Tienda() {
               const alcanza = datos.bytes >= p.precio * cantidad;
               return (
                 <li key={p.id} className="tienda__objeto">
-                  <div>
+                  <div className="objeto-fila">
+                    <ImagenObjeto id={p.id} />
+                    <div>
                     <strong>{p.nombre}</strong>
                     <p className="texto-suave">
                       {p.descripcion} · Tienes {p.tienes}
                     </p>
+                    </div>
                   </div>
                   <span className="tienda__precio">{p.precio} bytes</span>
                   <select

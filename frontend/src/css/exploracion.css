@@ -1,25 +1,23 @@
+/* Debajo de la escena: destinos y misión a dos columnas; zonas a lo ancho */
 .exploracion {
   display: grid;
   grid-template-columns: 1fr;
   gap: var(--espacio-2);
+  align-items: start;
 }
 
-.exploracion__principal,
-.exploracion__lateral {
-  display: flex;
-  flex-direction: column;
-  gap: var(--espacio-2);
+.exploracion__zonas {
   min-width: 0;
-}
-
-.exploracion__vencido {
-  font-weight: 700;
-  color: var(--color-exito);
 }
 
 @media (min-width: 900px) {
   .exploracion {
     grid-template-columns: 2fr 1fr;
-    align-items: start;
+  }
+
+  .exploracion__zonas {
+    grid-column: 1 / -1;
   }
 }
+
+/* Lista compacta de zonas */

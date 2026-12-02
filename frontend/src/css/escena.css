@@ -1,0 +1,176 @@
+/* Escena de Exploración: la ilustración de la región es el escenario y la interfaz va encima.
+   Celular (< 900 px): la ilustración arriba y las ventanas debajo, sin tapar el paisaje. */
+
+.escena {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  background: #0a0a1f;
+  border: 6px solid #2a2440;
+  box-shadow: 0 0 0 2px #f0c75e, inset 0 0 0 2px #51477a;
+}
+
+.escena__fondo {
+  flex: none;
+  height: 220px;
+  background-image:
+    var(--zona-img, linear-gradient(transparent, transparent)),
+    linear-gradient(180deg, #1e2a52 0%, #2f3f78 55%, #3d7a4f 55%, #2c5a3a 100%);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  image-rendering: pixelated;
+}
+
+.escena__interfaz {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-1);
+  padding: var(--espacio-1);
+}
+
+/* Placa con el nombre y los niveles de la región */
+.escena__placa {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-width: calc(100% - 20px);
+  padding: 4px var(--espacio-1);
+  background: rgba(14, 11, 28, 0.88);
+  border: 3px solid #2a2440;
+  box-shadow: 0 0 0 2px #f0c75e;
+}
+
+.escena__etiqueta {
+  display: none;
+  color: var(--color-secundario);
+  font-size: var(--texto-xs);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+.escena__nombre {
+  margin: 0;
+  color: var(--color-principal);
+  font-size: var(--texto-lg);
+  text-shadow: 2px 2px 0 #000;
+}
+
+.escena__nivel {
+  color: var(--color-texto);
+  font-size: var(--texto-sm);
+}
+
+/* Evento: combate pendiente */
+.escena__evento {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-1);
+  padding: var(--espacio-1) var(--espacio-2);
+  background: #3a1420;
+  border: 3px solid #d65a5a;
+  box-shadow: 0 0 0 2px #f0c75e;
+  color: #fff;
+}
+
+.escena__evento-texto {
+  display: flex;
+  flex-direction: column;
+}
+
+.escena__evento-texto strong {
+  color: #ffd6d6;
+  font-size: var(--texto-md);
+}
+
+.escena__evento-texto span {
+  font-size: var(--texto-sm);
+}
+
+.escena__evento .icono-pixel {
+  animation: evento-pulso 1.6s ease-in-out infinite;
+}
+
+/* El icono de exclamación de RPGUI es verde: aquí se tiñe de rojo para el aviso de combate */
+.escena__evento .icono-pixel,
+.comando--urgente .icono-pixel {
+  filter: hue-rotate(-120deg) saturate(2);
+}
+
+@keyframes evento-pulso {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.15); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .escena__evento .icono-pixel { animation: none; }
+}
+
+/* Escritorio: la interfaz se superpone al paisaje */
+@media (min-width: 900px) {
+  .escena {
+    display: block;
+    height: 460px;
+  }
+
+  .escena__fondo {
+    position: absolute;
+    inset: 0;
+    height: auto;
+  }
+
+  .escena__fondo::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(10, 8, 28, 0.35) 0%, transparent 30%, transparent 50%, rgba(10, 8, 28, 0.6) 100%);
+  }
+
+  .escena__interfaz {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 320px;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'placa evento'
+      '. .'
+      'dialogo comandos';
+    gap: var(--espacio-2);
+    padding: 14px;
+  }
+
+  .escena__etiqueta {
+    display: block;
+  }
+
+  .escena__placa {
+    padding: 6px var(--espacio-2);
+  }
+
+  .escena__placa {
+    position: static;
+    grid-area: placa;
+    align-self: start;
+    justify-self: start;
+  }
+
+  .escena__evento {
+    grid-area: evento;
+    align-self: start;
+  }
+
+  .escena__interfaz > .ventana--dialogo {
+    grid-area: dialogo;
+    align-self: end;
+  }
+
+  .escena__interfaz > .ventana--comandos {
+    grid-area: comandos;
+    align-self: end;
+  }
+}

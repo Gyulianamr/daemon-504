@@ -1,5 +1,6 @@
 import Boton from './Boton.jsx';
 import Mensaje from './Mensaje.jsx';
+import ImagenObjeto from './ImagenObjeto.jsx';
 
 export default function AccionesCaptura({
   esferas = [],
@@ -25,7 +26,10 @@ export default function AccionesCaptura({
           disabled={deshabilitado || esfera.cantidad <= 0}
           onClick={() => alCapturar(esfera.id)}
         >
-          Capturar con {esfera.nombre} ({esfera.cantidad})
+          <span className="acciones-captura__contenido">
+            <ImagenObjeto id={esfera.id} tamano="md" />
+            <span>Capturar con {esfera.nombre} ({esfera.cantidad})</span>
+          </span>
         </Boton>
       ))}
     </div>

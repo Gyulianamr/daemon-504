@@ -9,6 +9,7 @@ import TarjetaCriatura from '../components/TarjetaCriatura.jsx';
 import { useSesion } from '../js/sesion/SesionContext.jsx';
 import { atacar, obtenerEncuentro, huir, usarCuraball } from '../js/servicios/combate.js';
 import { capturar } from '../js/servicios/captura.js';
+import { estiloFondoZona } from '../js/utils/zonas.js';
 import '../css/combate.css';
 
 const TEXTOS_FINAL = {
@@ -19,7 +20,7 @@ const TEXTOS_FINAL = {
 };
 
 export default function Combate() {
-  const { refrescar } = useSesion();
+  const { refrescar, personaje } = useSesion();
   const [encuentro, setEncuentro] = useState(null);
   const [mensajes, setMensajes] = useState([]);
   const [final, setFinal] = useState(null);
@@ -195,12 +196,15 @@ export default function Combate() {
 
       {encuentro && (
         <>
-          <div className="combate__rivales">
-            <section className="combate__lado">
+          <div
+            className="combate__escena"
+            style={estiloFondoZona(encuentro.zonaId || personaje?.zonaId)}
+          >
+            <section className="combate__lado combate__lado--rival">
               <h2 className="combate__etiqueta">Rival</h2>
               <TarjetaCriatura criatura={encuentro.rival} />
             </section>
-            <section className="combate__lado">
+            <section className="combate__lado combate__lado--jugador">
               <h2 className="combate__etiqueta">Criatura activa</h2>
               <TarjetaCriatura criatura={encuentro.activa} activa />
             </section>
@@ -208,12 +212,12 @@ export default function Combate() {
 
           {!final && (
             <>
-              <div className="combate__recursos">
+              <div className="combate__recursos rpgui-container framed-grey">
                 <span>Curaballs disponibles</span>
                 <strong>{encuentro.curaballs}</strong>
               </div>
 
-              <div className="combate__acciones">
+              <div className="combate__acciones rpgui-container framed-golden">
                 <Boton
                   className="combate__accion"
                   disabled={enviando}
@@ -261,7 +265,7 @@ export default function Combate() {
       )}
 
       {mensajesVisibles.length > 0 && (
-        <section className="combate__registro">
+        <section className="combate__registro rpgui-container framed-grey">
           <h2 className="combate__etiqueta">Registro del combate</h2>
           <ol className="combate__lista">
             {mensajesVisibles.map((mensaje, indice) => (
@@ -277,7 +281,7 @@ export default function Combate() {
       )}
 
       {final && (
-        <section className={`combate__resultado combate__resultado--${final}`}>
+        <section className={`combate__resultado rpgui-container framed-golden combate__resultado--${final}`}>
           <h2>{TEXTOS_FINAL[final] || 'Combate finalizado'}</h2>
           <Link className="boton boton--principal" to="/exploracion">
             Volver a explorar

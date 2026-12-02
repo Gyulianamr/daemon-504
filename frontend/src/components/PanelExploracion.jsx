@@ -1,26 +1,46 @@
-// Panel con el boton Explorar, el resultado y los ultimos resultados.
+// Ventana de diálogo (descripción, resultado actual y resultados anteriores) y menú de comandos
+// (Explorar, Desafiar guardián, Tienda y Continuar combate). Va dentro de EscenaZona.
+// El sorteo de la exploración lo hace el servidor; aquí solo se presenta.
 
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { explorar } from '../js/servicios/exploracion.js';
-import Boton from './Boton.jsx';
-import Tarjeta from './Tarjeta.jsx';
+import IconoPixel from './IconoPixel.jsx';
 import '../css/panel-exploracion.css';
 
 const MAXIMO_HISTORIAL = 10;
 
-export default function PanelExploracion({ deshabilitado, alExplorar, alError }) {
+export default function PanelExploracion({
+  zona,
+  deshabilitado,
+  combatePendiente = false,
+  alExplorar,
+  alError,
+  alDesafiar,
+}) {
   const navegar = useNavigate();
   const [resultado, setResultado] = useState(null);
   const [historial, setHistorial] = useState([]);
   const [cargando, setCargando] = useState(false);
+  const guardian = zona.guardian;
+  const botonContinuar = useRef(null);
+  const estabaPendiente = useRef(combatePendiente);
+
+  // Si la exploración termina en un combate, el foco pasa a «Continuar combate»: con teclado
+  // el botón Explorar queda deshabilitado y el foco se perdería.
+  useEffect(() => {
+    if (combatePendiente && !estabaPendiente.current) botonContinuar.current?.focus();
+    estabaPendiente.current = combatePendiente;
+  }, [combatePendiente]);
 
   async function alPulsarExplorar() {
+    if (cargando) return;
     setCargando(true);
     try {
       const nuevo = await explorar();
+      // El resultado anterior pasa a "Últimos resultados"; el actual se muestra en el diálogo.
+      if (resultado) setHistorial([resultado.texto, ...historial].slice(0, MAXIMO_HISTORIAL));
       setResultado(nuevo);
-      setHistorial([nuevo.texto, ...historial].slice(0, MAXIMO_HISTORIAL));
       alExplorar(nuevo);
     } catch (err) {
       alError(err);
@@ -30,39 +50,93 @@ export default function PanelExploracion({ deshabilitado, alExplorar, alError })
   }
 
   return (
-    <Tarjeta titulo="Explorar">
-      <div className="pila">
-        <Boton
-          variante="principal"
-          ancho
-          cargando={cargando}
-          disabled={deshabilitado}
-          onClick={alPulsarExplorar}
-        >
-          Explorar
-        </Boton>
+    <>
+      <section className="ventana ventana--dialogo" aria-label="Diálogo" aria-live="polite">
+        <p className="dialogo__texto">{zona.descripcion}</p>
 
         {resultado && (
-          <div className={`panel-exploracion__resultado panel-exploracion__resultado--${resultado.tipo}`}>
-            <p className="panel-exploracion__texto">{resultado.texto}</p>
+          <div className={`dialogo__resultado dialogo__resultado--${resultado.tipo}`}>
+            <p className="dialogo__mensaje">{resultado.texto}</p>
             {resultado.tipo === 'criatura' && (
-              <Boton variante="secundario" pequeno onClick={() => navegar('/combate')}>
+              <button type="button" className="dialogo__accion" onClick={() => navegar('/combate')}>
                 Ir al combate
-              </Boton>
+              </button>
             )}
           </div>
         )}
 
-        <h3 className="panel-exploracion__titulo">Últimos resultados</h3>
-        <ul className="panel-exploracion__historial">
-          {historial.length === 0 && (
-            <li className="panel-exploracion__item texto-suave">Todavía no has explorado.</li>
+        {historial.length > 0 && (
+          <>
+            <h3 className="dialogo__titulo">Últimos resultados</h3>
+            <ul className="dialogo__historial">
+              {historial.map((texto, indice) => (
+                <li key={indice} className="dialogo__item">{texto}</li>
+              ))}
+            </ul>
+          </>
+        )}
+      </section>
+
+      <nav className="ventana ventana--comandos" aria-label="Comandos">
+        <h3 className="ventana__titulo">Comandos</h3>
+        <ul className="comandos">
+          {combatePendiente && (
+            <li>
+              <button
+                ref={botonContinuar}
+                type="button"
+                className="comando comando--urgente"
+                onClick={() => navegar('/combate')}
+              >
+                <IconoPixel nombre="alerta" />
+                <span className="comando__texto">Continuar combate</span>
+              </button>
+            </li>
           )}
-          {historial.map((texto, indice) => (
-            <li key={indice} className="panel-exploracion__item">{texto}</li>
-          ))}
+
+          <li>
+            <button
+              type="button"
+              className="comando comando--principal"
+              disabled={deshabilitado}
+              aria-disabled={cargando || undefined}
+              aria-busy={cargando}
+              onClick={alPulsarExplorar}
+            >
+              <IconoPixel nombre="explorar" />
+              <span className="comando__texto">{cargando ? 'Procesando…' : 'Explorar'}</span>
+            </button>
+          </li>
+
+          {guardian && (
+            <li>
+              <button
+                type="button"
+                className="comando"
+                disabled={deshabilitado || guardian.derrotado}
+                onClick={alDesafiar}
+              >
+                <IconoPixel nombre="espada" />
+                <span className="comando__texto">
+                  {guardian.derrotado ? 'Guardián vencido' : 'Desafiar guardián'}
+                  <small className="comando__detalle">
+                    {guardian.nombre} · nivel {guardian.nivel} · Sello: {guardian.sello}
+                  </small>
+                </span>
+              </button>
+            </li>
+          )}
+
+          {zona.tieneTienda && (
+            <li>
+              <button type="button" className="comando" onClick={() => navegar('/tienda')}>
+                <IconoPixel nombre="tienda" />
+                <span className="comando__texto">Ir a la tienda</span>
+              </button>
+            </li>
+          )}
         </ul>
-      </div>
-    </Tarjeta>
+      </nav>
+    </>
   );
 }

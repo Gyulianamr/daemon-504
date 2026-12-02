@@ -1,5 +1,7 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { cargarDatos } from '../js/datos.js';
+import { construirCaminos, construirTerritorios } from '../js/mapaMundoLayout.js';
 import { obtenerZonaActual, moverA } from '../js/servicios/mundo.js';
 import { obtenerProgreso } from '../js/servicios/progreso.js';
 import { desafiarGuardian } from '../js/servicios/combate.js';
@@ -7,12 +9,12 @@ import { useCargar } from '../js/utils/useCargar.js';
 import { useSesion } from '../js/sesion/SesionContext.jsx';
 import Boton from '../components/Boton.jsx';
 import Cargando from '../components/Cargando.jsx';
-import Destinos from '../components/Destinos.jsx';
+import DestinosVisual from '../components/DestinosVisual.jsx';
+import EscenaZona from '../components/EscenaZona.jsx';
 import Mensaje from '../components/Mensaje.jsx';
-import PanelCamino from '../components/PanelCamino.jsx';
 import PanelExploracion from '../components/PanelExploracion.jsx';
-import SiguienteObjetivo from '../components/SiguienteObjetivo.jsx';
-import Tarjeta from '../components/Tarjeta.jsx';
+import MisionActiva from '../components/MisionActiva.jsx';
+import RutaMundo from '../components/RutaMundo.jsx';
 import '../css/exploracion.css';
 
 export default function Exploracion() {
@@ -20,17 +22,28 @@ export default function Exploracion() {
   const { refrescar } = useSesion();
   const { datos, cargando, error, recargar } = useCargar(obtenerZonaActual);
   const { datos: progreso, error: errorProgreso, recargar: recargarProgreso } = useCargar(obtenerProgreso);
+  const { datos: catalogo, error: errorCatalogo } = useCargar(cargarDatos);
   const [ocupado, setOcupado] = useState(false);
   const [aviso, setAviso] = useState('');
 
-  
+  // Estados, conexiones y requisitos: los mismos que usa el mapa del mundo (catálogo + progreso reales).
+  const territorios = useMemo(
+    () => (catalogo && progreso ? construirTerritorios(catalogo, progreso) : []),
+    [catalogo, progreso],
+  );
+  const caminos = useMemo(
+    () => (catalogo ? construirCaminos(catalogo, territorios) : []),
+    [catalogo, territorios],
+  );
+
+
   if (cargando && !datos) return <Cargando />;
   if (error && !datos) return <Mensaje tipo="error">{error.message}</Mensaje>;
 
   const { zona, destinos, combatePendiente } = datos;
   const bloqueado = ocupado || combatePendiente;
 
-  
+
   async function actualizar() {
     await Promise.all([recargar(), recargarProgreso()]);
     await refrescar();
@@ -66,78 +79,47 @@ export default function Exploracion() {
     actualizar().catch((err) => setAviso(err.message));
   };
 
-  const guardian = zona.guardian;
-
   return (
     <div className="pila">
       <div className="encabezado-pagina">
         <h1>Exploración</h1>
-        <span className="texto-suave">{zona.nombre}</span>
+        <Boton variante="secundario" onClick={() => navegar('/mapa')}>
+          Ver mapa del mundo
+        </Boton>
       </div>
 
-      <Mensaje tipo="error">{aviso || (error && error.message) || (errorProgreso && errorProgreso.message)}</Mensaje>
+      <Mensaje tipo="error">{aviso || (error && error.message) || (errorProgreso && errorProgreso.message) || (errorCatalogo && errorCatalogo.message)}</Mensaje>
 
-      {combatePendiente && (
-        <Mensaje tipo="aviso">
-          <div className="fila">
-            <span>Tienes un combate pendiente. Termínalo antes de explorar o viajar.</span>
-            <Boton variante="principal" pequeno onClick={() => navegar('/combate')}>
-              Ir al combate
-            </Boton>
-          </div>
-        </Mensaje>
-      )}
+      <EscenaZona zona={zona} combatePendiente={combatePendiente}>
+        <PanelExploracion
+          zona={zona}
+          deshabilitado={bloqueado}
+          combatePendiente={combatePendiente}
+          alExplorar={alExplorar}
+          alError={(err) => setAviso(err.message)}
+          alDesafiar={desafiar}
+        />
+      </EscenaZona>
 
       <div className="exploracion">
-        <div className="exploracion__principal">
-          {progreso && <SiguienteObjetivo siguiente={progreso.siguiente} />}
-
-          <Tarjeta titulo={zona.nombre} subtitulo={`Niveles ${zona.nivelMin}–${zona.nivelMax}`}>
-            <div className="pila">
-              <p>{zona.descripcion}</p>
-              {zona.tieneTienda && (
-                <div className="fila">
-                  <Boton variante="secundario" onClick={() => navegar('/tienda')}>
-                    Ir a la tienda
-                  </Boton>
-                </div>
-              )}
-            </div>
-          </Tarjeta>
-
-          <PanelExploracion
-            deshabilitado={bloqueado}
-            alExplorar={alExplorar}
-            alError={(err) => setAviso(err.message)}
+        {territorios.length > 0 && (
+          <DestinosVisual
+            key={zona.id}
+            destinos={destinos}
+            territorios={territorios}
+            combatePendiente={combatePendiente}
+            ocupado={ocupado}
+            alViajar={viajar}
           />
-        </div>
+        )}
 
-        <div className="exploracion__lateral">
-          {guardian && (
-            <Tarjeta
-              titulo="Guardián"
-              subtitulo={`${guardian.nombre} · nivel ${guardian.nivel}`}
-              destacada={!guardian.derrotado}
-            >
-              <div className="pila">
-                <p className="texto-suave">Sello: {guardian.sello}</p>
-                {guardian.derrotado ? (
-                  <p className="exploracion__vencido">Vencido</p>
-                ) : (
-                  <Boton variante="principal" ancho disabled={bloqueado} onClick={desafiar}>
-                    Desafiar
-                  </Boton>
-                )}
-              </div>
-            </Tarjeta>
-          )}
+        {progreso && <MisionActiva siguiente={progreso.siguiente} />}
 
-          <Tarjeta titulo="Destinos">
-            <Destinos destinos={destinos} zonas={progreso?.zonas} alMover={viajar} ocupado={bloqueado} />
-          </Tarjeta>
-
-          {progreso && <PanelCamino progreso={progreso} />}
-        </div>
+        {territorios.length > 0 && (
+          <div className="exploracion__zonas">
+            <RutaMundo territorios={territorios} caminos={caminos} sellos={progreso.sellos} />
+          </div>
+        )}
       </div>
     </div>
   );
