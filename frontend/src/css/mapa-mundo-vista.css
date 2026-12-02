@@ -341,6 +341,15 @@
   }
 }
 
+@media (max-width: 360px) {
+  .marcador__area {
+    transform-box: fill-box;
+    transform-origin: center;
+    /* El viewBox reduce el objetivo por debajo de 44 px en los celulares mas estrechos. */
+    transform: scale(1.17);
+  }
+}
+
 /* Escritorio: mapa grande a la izquierda y panel a la derecha */
 @media (min-width: 1024px) {
   .mapa-vista {
