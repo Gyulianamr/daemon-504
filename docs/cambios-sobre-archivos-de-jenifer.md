@@ -76,4 +76,8 @@ Estado: sin push ni merge a `develop`; pendiente avisar a Jenifer.
 | `backend/src/services/combate.js` | Dinora965, Felipe, Gyulianamr | Helper `emitir` y eventos (`ataque`, `curacion`, `huida`, `criatura_derrotada`, `entrada`, `experiencia`, `nivel`, `bytes`, `derrota_equipo`) en los puntos donde ya se produce cada resultado; `respuesta` agrega `eventos`. `mensajes`, `final` y `encuentro` no cambian. |
 
 Prueba: `node pruebas/eventos-combate.mjs` (no escribe archivos).
+| `frontend/src/pages/Combate.jsx` | Felipe (2), Genesis Medina (1), Gyulianamr (5) | Usa `useAnimacionCombate`: refs en las dos criaturas, `CapaEfectos`, `RegistroCombate` y `BotonSonido`. La acción espera a que termine la animación (los botones siguen deshabilitados) y las barras terminan en el valor del servidor. Lógica de acciones y manejo de errores sin cambios. |
+| `frontend/src/css/efectos-combate.css` | nuevo | Capa de efectos, texto flotante, impacto, esfera, aura y transición de la barra RPGUI. |
+
+Archivos nuevos: `js/combate/eventosCombate.js`, `animacionCombate.js`, `sonidoCombate.js`, `hooks/useAnimacionCombate.js`, `components/CapaEfectos.jsx`, `RegistroCombate.jsx`, `BotonSonido.jsx`. Sin dependencias nuevas; `BarraVida.jsx` (Dinora) y `TarjetaCriatura.jsx` (Jatniel) no se tocaron.
 
