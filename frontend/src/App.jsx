@@ -1,4 +1,5 @@
 import { Routes, Route } from 'react-router-dom';
+import ControlAudio from './components/ControlAudio.jsx';
 import Layout from './components/Layout.jsx';
 import RutaProtegida from './components/RutaProtegida.jsx';
 import Acceso from './pages/Acceso.jsx';
@@ -12,11 +13,14 @@ import Historial from './pages/Historial.jsx';
 import NoEncontrada from './pages/NoEncontrada.jsx';
 import Progreso from './pages/Progreso.jsx';
 import MapaDelMundo from './pages/MapaDelMundo.jsx';
+import useMusicaAmbiental from './hooks/useMusicaAmbiental.js';
 
 // Mapa de pantallas del juego. Las pantallas internas exigen sesión y personaje (RutaProtegida)
 // y comparten la barra superior y el menú (Layout).
 export default function App() {
+  useMusicaAmbiental(); // música según la pantalla; empieza tras la primera interacción
   return (
+    <>
     <Routes>
       <Route path="/" element={<Acceso />} />
       <Route path="/crear-personaje" element={<RutaProtegida requierePersonaje={false}><CrearPersonaje /></RutaProtegida>} />
@@ -33,5 +37,7 @@ export default function App() {
       </Route>
       <Route path="*" element={<NoEncontrada />} />
     </Routes>
+    <ControlAudio />
+    </>
   );
 }
