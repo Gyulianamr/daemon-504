@@ -4,7 +4,8 @@ import { ETIQUETA_ESTADO } from '../js/mapaMundoLayout.js';
 
 // Información del territorio elegido y el botón de viaje.
 // Las reglas de viaje las valida el servidor; aquí solo se explica por qué no se puede.
-export default function PanelTerritorio({ territorio, combatePendiente, ocupado, alViajar }) {
+// Con soloLectura (pantalla Progreso) solo informa: no muestra el viaje ni sus avisos.
+export default function PanelTerritorio({ territorio, combatePendiente, ocupado, alViajar, soloLectura = false }) {
   const t = territorio;
   const puedeViajar = !t.bloqueada && !t.esActual && t.vecina;
 
@@ -46,20 +47,20 @@ export default function PanelTerritorio({ territorio, combatePendiente, ocupado,
           </p>
         )}
 
-        {!t.bloqueada && !t.esActual && !t.vecina && (
+        {!soloLectura && !t.bloqueada && !t.esActual && !t.vecina && (
           <p className="panel-territorio__requisito">Aún no está conectada con tu ubicación.</p>
         )}
 
-        {puedeViajar && combatePendiente && (
+        {!soloLectura && puedeViajar && combatePendiente && (
           <p className="panel-territorio__requisito">Termina el combate antes de moverte.</p>
         )}
 
-        {t.esActual && (
+        {!soloLectura && t.esActual && (
           <Boton variante="secundario" ancho disabled>
             Estás aquí
           </Boton>
         )}
-        {puedeViajar && (
+        {!soloLectura && puedeViajar && (
           <Boton variante="principal" ancho disabled={ocupado || combatePendiente} onClick={() => alViajar(t.id)}>
             Viajar a esta región
           </Boton>
