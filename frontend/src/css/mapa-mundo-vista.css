@@ -14,8 +14,6 @@
 
 /* Marco decorativo discreto: borde pixel doble en violeta y dorado */
 .mapa-vista__marco {
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
   border: 6px solid #2a2440;
   background: #0a0a1f;
   box-shadow: 0 0 0 2px #f0c75e, inset 0 0 0 2px #51477a;
@@ -24,7 +22,7 @@
 .mapa-vista__svg {
   display: block;
   width: 100%;
-  min-width: 720px;
+  --escala: 1;
   aspect-ratio: 16 / 9;
   height: auto;
   user-select: none;
@@ -76,12 +74,40 @@
 .marcador__cuerpo {
   transform-box: fill-box;
   transform-origin: center;
+  transform: scale(var(--escala));
   transition: transform 0.2s ease;
 }
 
 .marcador:hover .marcador__cuerpo,
 .marcador:focus-visible .marcador__cuerpo {
-  transform: scale(1.15);
+  transform: scale(calc(var(--escala) * 1.15));
+}
+
+/* Resplandor suave en el territorio elegido */
+.marcador__resplandor {
+  fill: url(#mapa-resplandor);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+
+.marcador--seleccionado .marcador__resplandor {
+  opacity: 1;
+}
+
+/* Insignia dorada: sello conseguido */
+.marcador__sello circle {
+  fill: #f0c75e;
+  stroke: #3a2a08;
+  stroke-width: 2.5;
+}
+
+.marcador__sello path {
+  fill: #3a2a08;
+}
+
+.marcador__etiqueta {
+  transform-origin: 0 0;
 }
 
 .marcador__base {
@@ -259,14 +285,58 @@
   color: var(--color-aviso);
 }
 
-/* Escritorio: mapa grande a la izquierda y panel a la derecha */
-@media (min-width: 1024px) {
-  .mapa-vista {
-    grid-template-columns: minmax(0, 1fr) 320px;
-    align-items: start;
+/* Panel debajo del mapa, sin cubrirlo */
+.mapa-vista__panel {
+  width: 100%;
+  max-width: 720px;
+  margin-inline: auto;
+}
+
+.leyenda-mapa__sello {
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: #f0c75e;
+  border: 2px solid #3a2a08;
+}
+
+/* Celular: el mapa completo cabe sin scroll horizontal; marcadores más grandes y
+   nombre solo del territorio elegido. Los 44 px de toque los da el área invisible. */
+@media (max-width: 640px) {
+  .mapa-vista__marco {
+    border-width: 4px;
   }
 
   .mapa-vista__svg {
-    min-width: 0;
+    --escala: 1.6;
+    --escala-nombre: 1.8;
+  }
+
+  .marcador__nombre {
+    display: none;
+  }
+
+  .marcador--seleccionado .marcador__nombre {
+    display: block;
+  }
+
+  .marcador__etiqueta {
+    transform: scale(var(--escala-nombre));
+  }
+
+  .marcador--etiqueta-izq .marcador__etiqueta {
+    transform: translateX(-150px) scale(var(--escala-nombre));
+  }
+
+  .marcador--etiqueta-arriba .marcador__etiqueta {
+    transform: translateY(calc(var(--escala-nombre) * -65px - 66px)) scale(var(--escala-nombre));
+  }
+}
+
+@media (max-width: 480px) {
+  .mapa-vista__svg {
+    --escala: 2.2;
+    --escala-nombre: 2.6;
   }
 }

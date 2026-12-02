@@ -14,6 +14,10 @@ export default function LeyendaMapa() {
           {texto}
         </li>
       ))}
+      <li className="leyenda-mapa__item">
+        <span className="leyenda-mapa__sello" aria-hidden="true" />
+        Sello obtenido
+      </li>
     </ul>
   );
 }

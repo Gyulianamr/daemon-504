@@ -11,6 +11,13 @@ export default function MapaInteractivo({ territorios, caminos, seleccionadoId, 
       role="group"
       aria-label="Mapa del mundo con sus ocho territorios"
     >
+      <defs>
+        <radialGradient id="mapa-resplandor">
+          <stop offset="0%" stopColor="#ffe9a8" stopOpacity="0.55" />
+          <stop offset="60%" stopColor="#ffe9a8" stopOpacity="0.18" />
+          <stop offset="100%" stopColor="#ffe9a8" stopOpacity="0" />
+        </radialGradient>
+      </defs>
       <image
         className="mapa-vista__imagen"
         href={IMAGEN_MUNDO}
