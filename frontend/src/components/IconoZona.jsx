@@ -3,7 +3,7 @@
  * Tarea A6-02 · Rama: feature/a6-progreso · Fecha límite: lunes 30 de noviembre
  * Commit: "feat(progreso): mapa de zonas adaptado de A"
  * ═══════════════════════════════════════════════════════════════════ */
-const SIMBOLO = { actual: '★', desbloqueada: '✓' };
+const SIMBOLO = { actual: '★', desbloqueada: '●', completada: '✓' };
 
 export default function IconoZona({ tipo, estado }) {
   const clase = `mapa__icono mapa__icono--${estado}`;

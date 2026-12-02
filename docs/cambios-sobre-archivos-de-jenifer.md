@@ -34,3 +34,21 @@ Nota: `Menu.jsx` usa `Link` en vez de `NavLink` para poder decidir la pestaña a
 
 ¿Se mantienen los cambios de estilo sobre los archivos del mapa de Progreso o se revierten a `develop`?
 Sugerencia: mantenerlos y avisar a Jenifer antes del merge.
+
+## Unificación de estados de los mapas (rama `style/a6-estados-mapas`)
+
+**Pendiente de avisar a Jenifer antes de integrar.** El cambio vive en una rama aparte (sale de `integracion/a6-estilo`) y no está en la rama de integración.
+
+Significado único en `/mapa` y en el mapa de Progreso: ★ región actual · ● desbloqueada · ✓ completada · 🔒 bloqueada.
+Antes, el mapa de Progreso ponía ✓ a toda zona desbloqueada y `/mapa` reservaba ✓ para las completadas.
+
+Una zona está «completada» solo si tiene guardián y la zona que ese guardián abre ya no está bloqueada (sello obtenido). Las zonas sin guardián (Valle del Encanto, Lago Sombrío, Ciudad Umbral) nunca aparecen completadas. No se cambió el backend ni sus estados; la regla se calcula en el cliente con los datos que ya entrega `GET /api/progreso`.
+
+Archivos de Jenifer tocados (cambios mínimos):
+- `components/IconoZona.jsx`: símbolos `desbloqueada: '●'` y `completada: '✓'`.
+- `css/mapa-mundo.css`: estilos del estado `completada` (mismo verde que antes tenía «desbloqueada», con trazo más grueso) y símbolo verde compartido.
+- `pages/Progreso.jsx`: solo el mapa recibe las zonas con el estado visual; el resto de la pantalla (lista de camino, objetivos, especies) no cambia.
+
+Archivo mío: `js/mapaMundoLayout.js` (nueva función `estadosVisuales`, usada por ambos mapas; `/mapa` se comporta igual que antes).
+
+Si se revierte: el mapa de Progreso vuelve a mostrar ✓ en toda zona desbloqueada y los dos mapas dejan de coincidir.

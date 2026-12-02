@@ -26,14 +26,31 @@ export const ETIQUETA_ESTADO = {
   bloqueada: 'Bloqueada',
 };
 
-// Une el catálogo (datos fijos) con el progreso real del jugador (GET /api/progreso).
-// No recalcula reglas: usa el estado que ya entrega el servidor.
+// Estado visual de cada zona, compartido por /mapa y por el mapa de Progreso.
+// ★ actual · ● desbloqueada · ✓ completada · 🔒 bloqueada.
 // "Completada" = la zona tiene guardián y la zona que ese guardián abre ya no está bloqueada
 // (es decir, el sello se obtuvo). Las zonas sin guardián no pasan de "desbloqueada".
+export function estadosVisuales(zonasCatalogo, zonasProgreso) {
+  const porId = Object.fromEntries(zonasProgreso.map((z) => [z.id, z]));
+  const estados = {};
+  zonasCatalogo.forEach((zona) => {
+    const vista = porId[zona.id];
+    if (!vista) return;
+    const guardian = zona.guardian;
+    const zonaQueAbre = guardian ? porId[guardian.abre] : null;
+    const selloObtenido = Boolean(guardian && zonaQueAbre && !zonaQueAbre.bloqueada);
+    estados[zona.id] = vista.estado === 'desbloqueada' && selloObtenido ? 'completada' : vista.estado;
+  });
+  return estados;
+}
+
+// Une el catálogo (datos fijos) con el progreso real del jugador (GET /api/progreso).
+// No recalcula reglas: usa el estado que ya entrega el servidor.
 export function construirTerritorios(catalogo, progreso) {
   const porId = Object.fromEntries(progreso.zonas.map((z) => [z.id, z]));
   const zonaActual = catalogo.zonas.find((z) => z.id === progreso.zonaActual.id);
   const vecinas = new Set(zonaActual ? zonaActual.conexiones : []);
+  const estados = estadosVisuales(catalogo.zonas, progreso.zonas);
 
   return catalogo.zonas
     .filter((z) => POSICIONES[z.id] && porId[z.id])
@@ -42,8 +59,7 @@ export function construirTerritorios(catalogo, progreso) {
       const guardian = zona.guardian;
       const zonaQueAbre = guardian ? porId[guardian.abre] : null;
       const selloObtenido = Boolean(guardian && zonaQueAbre && !zonaQueAbre.bloqueada);
-      let estado = vista.estado;
-      if (estado === 'desbloqueada' && selloObtenido) estado = 'completada';
+      const estado = estados[zona.id];
 
       const criaturaGuardian = guardian
         ? catalogo.criaturas.find((c) => c.id === guardian.criaturaId)

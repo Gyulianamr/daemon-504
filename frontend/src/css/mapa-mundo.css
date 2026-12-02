@@ -28,6 +28,12 @@
   stroke: var(--color-exito);
 }
 
+.mapa__icono--completada {
+  fill: var(--color-tarjeta);
+  stroke: var(--color-exito);
+  stroke-width: 4;
+}
+
 .mapa__icono--bloqueada {
   fill: var(--color-suave);
   stroke: var(--color-aviso);
@@ -45,7 +51,8 @@
   fill: var(--color-tarjeta);
 }
 
-.mapa__zona--desbloqueada .mapa__simbolo {
+.mapa__zona--desbloqueada .mapa__simbolo,
+.mapa__zona--completada .mapa__simbolo {
   fill: var(--color-exito);
 }
 
@@ -114,6 +121,13 @@
   stroke: #6fe0a6;
 }
 
+.con-rpgui .mapa__icono--completada {
+  fill: #10201a;
+  stroke: #6fe0a6;
+  stroke-width: 4;
+  filter: drop-shadow(0 0 3px rgba(111, 224, 166, 0.55));
+}
+
 .con-rpgui .mapa__icono--bloqueada {
   fill: #161229;
   stroke: #8a76d6;
@@ -130,7 +144,8 @@
   font-size: 16px;
 }
 
-.con-rpgui .mapa__zona--desbloqueada .mapa__simbolo {
+.con-rpgui .mapa__zona--desbloqueada .mapa__simbolo,
+.con-rpgui .mapa__zona--completada .mapa__simbolo {
   fill: #5fbf8f;
 }
 
