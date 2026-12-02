@@ -81,3 +81,16 @@ Prueba: `node pruebas/eventos-combate.mjs` (no escribe archivos).
 
 Archivos nuevos: `js/combate/eventosCombate.js`, `animacionCombate.js`, `sonidoCombate.js`, `hooks/useAnimacionCombate.js`, `components/CapaEfectos.jsx`, `RegistroCombate.jsx`, `BotonSonido.jsx`. Sin dependencias nuevas; `BarraVida.jsx` (Dinora) y `TarjetaCriatura.jsx` (Jatniel) no se tocaron.
 
+## Música ambiental y control de audio (`feature/animacion-combate`)
+
+Estado: sin push ni merge a `develop`; pendiente avisar a Jenifer, Genesis y Gyulianamr del cambio en `App.jsx`.
+
+| Archivo | Autoría previa | Cambio |
+|---|---|---|
+| `frontend/src/App.jsx` | Genesis Medina (1), Gyulianamr (2), jenifermichelpl9-hue (1) | +6 líneas: `useMusicaAmbiental()` (elige la pista según la ruta) y `<ControlAudio />` dentro de un fragmento. Rutas y pantallas sin cambios. |
+| `frontend/src/js/combate/sonidoCombate.js` | esta rama (A7) | Usa el contexto y el bus de efectos compartidos (`contextoAudio.js`). `reproducirSonido`, `silenciar` y `estaSilenciado` mantienen su API. |
+| `frontend/src/components/BotonSonido.jsx` | esta rama (A7) | Comparte estado con `ControlAudio`; ahora dice «Efectos». |
+
+Archivos nuevos: `js/audio/contextoAudio.js` (AudioContext, buses y preferencias), `musicaPistas.js` (tres pistas originales: menú, exploración y combate), `musicaAmbiental.js` (motor en bucle con transiciones), `hooks/useMusicaAmbiental.js`, `components/ControlAudio.jsx`, `css/control-audio.css`.
+Sin dependencias nuevas ni archivos de audio: la música se sintetiza con Web Audio. Preferencias en `localStorage`: `daemon504.musica`, `daemon504.volumen-musica`, `daemon504.volumen-efectos` y la existente `daemon504.sonido-combate`.
+
