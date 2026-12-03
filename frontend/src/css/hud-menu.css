@@ -142,7 +142,7 @@
   left: 0;
   right: 0;
   bottom: 0;
-  z-index: 10;
+  z-index: 20;
   min-height: var(--alto-menu);
   padding-bottom: env(safe-area-inset-bottom, 0px);
   background: #100d19;
