@@ -5,24 +5,86 @@
 import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { explorar } from '../js/servicios/exploracion.js';
+import { listarEquipo } from '../js/servicios/equipo.js';
 import IconoPixel from './IconoPixel.jsx';
+import ImagenCriatura from './ImagenCriatura.jsx';
 import '../css/panel-exploracion.css';
 
 const MAXIMO_HISTORIAL = 10;
 
+const RECOMENDACIONES_GUARDIAN = {
+  g1: {
+    nivel: '5–6',
+    texto: 'Revisa las ventajas y precauciones indicadas antes de elegir a tus participantes.',
+  },
+  g2: {
+    nivel: '7–8',
+    texto: 'Entrena tus contras de tipo y selecciona hasta tres participantes si dispones de ellos.',
+  },
+  g3: {
+    nivel: '9–10',
+    texto: 'Procura llevar criaturas resistentes y selecciona hasta tres participantes si puedes.',
+  },
+  g4: {
+    nivel: '12 o superior',
+    texto: 'Evita depender de criaturas Eléctricas y lleva un equipo resistente de hasta tres participantes.',
+  },
+  final: {
+    nivel: '12–14 para criaturas con ventaja',
+    texto: 'Lleva criaturas con ventaja y considera una tercera resistente. No podrás huir ni capturar al guardián.',
+  },
+};
+
+function obtenerFichaGuardian(catalogo, guardian) {
+  if (!catalogo?.criaturas || !catalogo?.tipos?.fuerteContra) return null;
+
+  const criatura = guardian && catalogo.criaturas.find((elemento) => elemento.id === guardian.criaturaId);
+  if (!guardian || !criatura) return null;
+
+  const efectividades = catalogo.tipos.fuerteContra;
+  const ventajas = Object.entries(efectividades)
+    .filter(([, defensores]) => defensores.includes(criatura.tipo))
+    .map(([tipo]) => tipo);
+  const iniciales = catalogo.criaturas.filter((elemento) => elemento.rol === 'inicial');
+  const precauciones = efectividades[criatura.tipo] || [];
+
+  return {
+    guardian,
+    criatura,
+    ventajas,
+    precauciones,
+    inicialesFavorables: iniciales.filter((elemento) => ventajas.includes(elemento.tipo)),
+    inicialesEnPrecaucion: iniciales.filter((elemento) => precauciones.includes(elemento.tipo)),
+    inicialesNeutrales: iniciales.filter(
+      (elemento) => !ventajas.includes(elemento.tipo) && !precauciones.includes(elemento.tipo),
+    ),
+    recomendacion: RECOMENDACIONES_GUARDIAN[guardian.id] || null,
+  };
+}
+
 export default function PanelExploracion({
   zona,
+  catalogo,
+  errorCatalogo,
   deshabilitado,
   combatePendiente = false,
   alExplorar,
   alError,
   alDesafiar,
+  guardianFinal = null,
+  alDesafiarFinal,
 }) {
   const navegar = useNavigate();
   const [resultado, setResultado] = useState(null);
   const [historial, setHistorial] = useState([]);
   const [cargando, setCargando] = useState(false);
+  const [tipoDesafio, setTipoDesafio] = useState(null);
+  const [equipoGuardian, setEquipoGuardian] = useState([]);
+  const [idsSeleccionados, setIdsSeleccionados] = useState([]);
   const guardian = zona.guardian;
+  const guardianEnCatalogo = catalogo?.zonas.find((elemento) => elemento.id === zona.id)?.guardian;
+  const rivalPreparacion = tipoDesafio === 'final' ? guardianFinal : guardianEnCatalogo;
+  const fichaGuardian = tipoDesafio && obtenerFichaGuardian(catalogo, rivalPreparacion);
   const botonContinuar = useRef(null);
   const estabaPendiente = useRef(combatePendiente);
 
@@ -44,6 +106,52 @@ export default function PanelExploracion({
       alExplorar(nuevo);
     } catch (err) {
       alError(err);
+    } finally {
+      setCargando(false);
+    }
+  }
+
+  async function prepararDesafio(tipo) {
+    if (cargando || deshabilitado) return;
+    setCargando(true);
+    try {
+      const { activo } = await listarEquipo();
+      setEquipoGuardian(activo);
+      setIdsSeleccionados(activo.filter((criatura) => criatura.vida > 0).slice(0, 3).map(({ id }) => id));
+      setTipoDesafio(tipo);
+    } catch (err) {
+      alError(err);
+    } finally {
+      setCargando(false);
+    }
+  }
+
+  function cambiarSeleccion(id, seleccionado) {
+    setIdsSeleccionados((actuales) => {
+      const siguiente = seleccionado
+        ? [...actuales, id]
+        : actuales.filter((seleccionadoId) => seleccionadoId !== id);
+      return equipoGuardian
+        .filter((criatura) => siguiente.includes(criatura.id))
+        .map(({ id: criaturaId }) => criaturaId);
+    });
+  }
+
+  async function iniciarDesafio() {
+    const criaturasIds = equipoGuardian
+      .filter((criatura) => idsSeleccionados.includes(criatura.id))
+      .map(({ id }) => id);
+    if (
+      criaturasIds.length < 1
+      || criaturasIds.length > 3
+      || cargando
+      || !fichaGuardian
+    ) return;
+
+    setCargando(true);
+    try {
+      if (tipoDesafio === 'final') await alDesafiarFinal(criaturasIds);
+      else await alDesafiar(criaturasIds);
     } finally {
       setCargando(false);
     }
@@ -76,6 +184,123 @@ export default function PanelExploracion({
           </>
         )}
       </section>
+
+      {tipoDesafio && (
+        <section className="ventana seleccion-equipo" aria-labelledby="seleccion-equipo-titulo">
+          <h3 id="seleccion-equipo-titulo" className="ventana__titulo">
+            {tipoDesafio === 'final' ? 'Preparar el desafío final' : 'Preparar combate contra el guardián'}
+          </h3>
+          <p>Elige de una a tres criaturas. La rotación seguirá el orden actual de tu equipo.</p>
+          {(
+            fichaGuardian ? (
+              <aside className="preparacion-guardian" aria-label="Información para preparar el combate">
+                <div className="preparacion-guardian__encabezado">
+                  {tipoDesafio === 'final' && (
+                    <ImagenCriatura id={fichaGuardian.criatura.id} nombre={fichaGuardian.criatura.nombre} />
+                  )}
+                  <h4 className="preparacion-guardian__titulo">{fichaGuardian.criatura.nombre}</h4>
+                </div>
+                <dl className="preparacion-guardian__datos">
+                  <div>
+                    <dt>Tipo</dt>
+                    <dd>{fichaGuardian.criatura.tipo}</dd>
+                  </div>
+                  <div>
+                    <dt>Nivel</dt>
+                    <dd>{fichaGuardian.guardian.nivel}</dd>
+                  </div>
+                  <div>
+                    <dt>Encuentros salvajes en {zona.nombre}</dt>
+                    <dd>{zona.nivelMin}–{zona.nivelMax}</dd>
+                  </div>
+                  {fichaGuardian.recomendacion && (
+                    <div>
+                      <dt>Nivel recomendado</dt>
+                      <dd>{fichaGuardian.recomendacion.nivel}</dd>
+                    </div>
+                  )}
+                </dl>
+                <p className="preparacion-guardian__peligro">{fichaGuardian.criatura.descripcion}</p>
+                <p>
+                  <strong>Ventaja contra este guardián:</strong>{' '}
+                  {fichaGuardian.ventajas.length > 0
+                    ? fichaGuardian.ventajas.join(', ')
+                    : 'No hay una ventaja de tipo registrada.'}
+                </p>
+                <p>
+                  <strong>Tipos que deben tener precaución:</strong>{' '}
+                  {fichaGuardian.precauciones.length > 0
+                    ? fichaGuardian.precauciones.join(', ')
+                    : 'Ninguno registrado.'}
+                </p>
+                {fichaGuardian.guardian.id === 'g1' && (
+                  <p className="preparacion-guardian__iniciales">
+                    <strong>Iniciales:</strong>{' '}
+                    {fichaGuardian.inicialesFavorables.length > 0
+                      && `favorables: ${fichaGuardian.inicialesFavorables.map(({ nombre }) => nombre).join(', ')}. `}
+                    {fichaGuardian.inicialesEnPrecaucion.length > 0
+                      && `Precaución: ${fichaGuardian.inicialesEnPrecaucion.map(({ nombre }) => nombre).join(', ')}. `}
+                    {fichaGuardian.inicialesNeutrales.length > 0
+                      && `Sin ventaja ni desventaja registrada: ${fichaGuardian.inicialesNeutrales.map(({ nombre }) => nombre).join(', ')}.`}
+                  </p>
+                )}
+                {fichaGuardian.recomendacion && (
+                  <p className="preparacion-guardian__consejo">{fichaGuardian.recomendacion.texto}</p>
+                )}
+              </aside>
+            ) : (
+              <p role="status">
+                {errorCatalogo
+                  ? 'No se pudo cargar la información del guardián.'
+                  : catalogo
+                    ? 'No se encontró la ficha del guardián en el catálogo.'
+                    : 'Cargando la información del guardián…'}
+              </p>
+            )
+          )}
+          <fieldset className="seleccion-equipo__lista" disabled={cargando}>
+            <legend>Equipo activo · {idsSeleccionados.length}/3 seleccionadas</legend>
+            {equipoGuardian.map((criatura) => {
+              const seleccionada = idsSeleccionados.includes(criatura.id);
+              return (
+                <label key={criatura.id} className="seleccion-equipo__criatura">
+                  <input
+                    type="checkbox"
+                    checked={seleccionada}
+                    disabled={criatura.vida <= 0 || (!seleccionada && idsSeleccionados.length >= 3)}
+                    onChange={(evento) => cambiarSeleccion(criatura.id, evento.target.checked)}
+                  />
+                  <span>
+                    {criatura.nombre} · Nv {criatura.nivel} · HP {criatura.vida}/{criatura.vidaMax}
+                    {criatura.vida <= 0 ? ' · Fuera de combate' : ''}
+                  </span>
+                </label>
+              );
+            })}
+          </fieldset>
+          {equipoGuardian.every((criatura) => criatura.vida <= 0) && (
+            <p role="status">No tienes criaturas activas disponibles para combatir.</p>
+          )}
+          <div className="seleccion-equipo__acciones">
+            <button type="button" className="dialogo__accion" disabled={cargando} onClick={() => setTipoDesafio(null)}>
+              Cancelar
+            </button>
+            <button
+              type="button"
+              className="dialogo__accion"
+              disabled={
+                cargando
+                || idsSeleccionados.length < 1
+                || idsSeleccionados.length > 3
+                || !fichaGuardian
+              }
+              onClick={iniciarDesafio}
+            >
+              {cargando ? 'Iniciando…' : 'Iniciar combate'}
+            </button>
+          </div>
+        </section>
+      )}
 
       <nav className="ventana ventana--comandos rpgui-container framed-grey" aria-label="Comandos">
         <h3 className="ventana__titulo">Comandos</h3>
@@ -113,8 +338,8 @@ export default function PanelExploracion({
               <button
                 type="button"
                 className="comando rpgui-button"
-                disabled={deshabilitado || guardian.derrotado}
-                onClick={alDesafiar}
+                disabled={deshabilitado || cargando || guardian.derrotado}
+                onClick={() => prepararDesafio('guardian')}
               >
                 <IconoPixel nombre="espada" />
                 <span className="comando__texto">
@@ -122,6 +347,23 @@ export default function PanelExploracion({
                   <small className="comando__detalle">
                     {guardian.nombre} · nivel {guardian.nivel} · Sello: {guardian.sello}
                   </small>
+                </span>
+              </button>
+            </li>
+          )}
+
+          {guardianFinal && (
+            <li>
+              <button
+                type="button"
+                className="comando rpgui-button"
+                disabled={deshabilitado || cargando}
+                onClick={() => prepararDesafio('final')}
+              >
+                <IconoPixel nombre="espada" />
+                <span className="comando__texto">
+                  Desafío final
+                  <small className="comando__detalle">Enfrenta al guardián y completa la aventura</small>
                 </span>
               </button>
             </li>

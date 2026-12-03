@@ -16,15 +16,17 @@ export default function MisionActiva({ siguiente }) {
     );
   }
 
+  const esDesafioFinal = siguiente.tipo === 'final';
+
   return (
     <section className="ventana mision" aria-label="Misión activa">
       <h2 className="mision__titulo">Misión activa</h2>
       <p className="mision__zona">{siguiente.zona.nombre}</p>
       <p className="mision__texto">{siguiente.accion}</p>
       <div className="mision__sello">
-        <IconoPixel nombre="sello-vacio" tamano={32} />
+        <IconoPixel nombre={esDesafioFinal ? 'espada' : 'sello-vacio'} tamano={32} />
         <div>
-          <span className="mision__etiqueta">Sello que falta</span>
+          <span className="mision__etiqueta">{esDesafioFinal ? 'Objetivo final' : 'Sello que falta'}</span>
           <strong className="mision__nombre-sello">{siguiente.selloFaltante}</strong>
         </div>
       </div>

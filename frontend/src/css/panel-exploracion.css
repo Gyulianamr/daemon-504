@@ -102,6 +102,117 @@
 
 .dialogo__item:last-child { border-bottom: none; }
 
+/* ── Selección previa de equipo contra guardianes ── */
+.seleccion-equipo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-1);
+}
+
+.seleccion-equipo > p {
+  margin: 0;
+  font-size: var(--texto-sm);
+}
+
+.preparacion-guardian {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--espacio-1);
+  padding: var(--espacio-1);
+  border: 1px solid var(--color-borde);
+  background: rgba(58, 50, 88, 0.55);
+  font-size: var(--texto-sm);
+}
+
+.preparacion-guardian__titulo,
+.preparacion-guardian__peligro,
+.preparacion-guardian__consejo,
+.preparacion-guardian__iniciales {
+  grid-column: 1 / -1;
+}
+
+.preparacion-guardian__titulo {
+  margin: 0;
+  color: var(--color-secundario);
+  font-size: var(--texto-md);
+}
+
+.preparacion-guardian__encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.preparacion-guardian__encabezado .imagen-criatura {
+  margin: 0;
+}
+
+.preparacion-guardian__datos {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: var(--espacio-1);
+  margin: 0;
+}
+
+.preparacion-guardian__datos div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.preparacion-guardian__datos dt {
+  color: var(--color-texto-suave);
+  font-size: var(--texto-xs);
+}
+
+.preparacion-guardian__datos dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.preparacion-guardian p {
+  margin: 0;
+}
+
+.preparacion-guardian__consejo {
+  color: var(--color-principal);
+}
+
+.seleccion-equipo__lista {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: var(--espacio-1);
+  border: 1px solid var(--color-borde);
+}
+
+.seleccion-equipo__lista legend {
+  padding: 0 4px;
+  color: var(--color-secundario);
+  font-size: var(--texto-sm);
+}
+
+.seleccion-equipo__criatura {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  font-size: var(--texto-sm);
+}
+
+.seleccion-equipo__acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--espacio-1);
+}
+
+.seleccion-equipo__acciones button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 /* ── Menú de comandos ── */
 .comandos {
   display: flex;

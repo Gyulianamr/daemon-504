@@ -4,7 +4,7 @@ import { cargarDatos } from '../js/datos.js';
 import { construirCaminos, construirTerritorios } from '../js/mapaMundoLayout.js';
 import { obtenerZonaActual, moverA } from '../js/servicios/mundo.js';
 import { obtenerProgreso } from '../js/servicios/progreso.js';
-import { desafiarGuardian } from '../js/servicios/combate.js';
+import { desafiarFinal, desafiarGuardian } from '../js/servicios/combate.js';
 import { useCargar } from '../js/utils/useCargar.js';
 import { useSesion } from '../js/sesion/SesionContext.jsx';
 import Boton from '../components/Boton.jsx';
@@ -67,9 +67,16 @@ export default function Exploracion() {
       await actualizar();
     });
 
-  const desafiar = () =>
+  const desafiar = (criaturasIds) =>
     ejecutar(async () => {
-      await desafiarGuardian();
+      await desafiarGuardian(criaturasIds);
+      await refrescar();
+      navegar('/combate');
+    });
+
+  const desafiarFinalActual = (criaturasIds) =>
+    ejecutar(async () => {
+      await desafiarFinal(criaturasIds);
       await refrescar();
       navegar('/combate');
     });
@@ -93,11 +100,17 @@ export default function Exploracion() {
       <EscenaZona zona={zona} combatePendiente={combatePendiente}>
         <PanelExploracion
           zona={zona}
+          catalogo={catalogo}
+          errorCatalogo={errorCatalogo}
           deshabilitado={bloqueado}
           combatePendiente={combatePendiente}
+          guardianFinal={progreso?.siguiente?.tipo === 'final' && progreso.siguiente.estasEnLaZonaDelGuardian
+            ? progreso.siguiente.guardian
+            : null}
           alExplorar={alExplorar}
           alError={(err) => setAviso(err.message)}
           alDesafiar={desafiar}
+          alDesafiarFinal={desafiarFinalActual}
         />
       </EscenaZona>
 

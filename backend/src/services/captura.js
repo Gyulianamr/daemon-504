@@ -12,7 +12,7 @@ import * as inventario from '../models/inventario.js';
 import { fallar } from '../middleware/ErrorApi.js';
 import { registrar } from './historial.js';
 import { agregarCriatura } from './equipo.js';
-import { cargarCombate, turnoDelRival, terminar, respuesta, emitir } from './combate.js';
+import { cargarCombate, esCombateDeGuardian, turnoDelRival, terminar, respuesta, emitir } from './combate.js';
 
 const PROBABILIDAD_MINIMA = 0;
 const PROBABILIDAD_MAXIMA = 0.95;
@@ -36,7 +36,7 @@ export const capturar = (personajeId, encuentroId, turno, objetoId) =>
     // 2. validar 
     const esfera = buscarObjeto(ctx.catalogo, objetoId);
     if (!esfera || esfera.tipo !== 'captura') fallar(400, 'Ese objeto no es una esfera de captura.');
-    if (ctx.encuentro.guardianId) fallar(409, 'No puedes capturar a un guardián.');
+    if (esCombateDeGuardian(ctx.encuentro)) fallar(409, 'No puedes capturar a un guardián.');
     // La comprobación y la resta son una sola sentencia: la esfera se gasta aunque la captura falle.
     if (!(await inventario.gastar(db, personajeId, objetoId, ESFERAS_GASTADAS))) {
       fallar(409, `No tienes ${esfera.nombre}.`);

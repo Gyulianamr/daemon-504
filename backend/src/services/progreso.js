@@ -11,6 +11,7 @@ import * as personajes from '../models/personajes.js';
 import * as especies from '../models/especies.js';
 import { buscarPorPersonaje as buscarEncuentro } from '../models/encuentros.js';
 import { estaBloqueada } from './mundo.js';
+import { DESAFIO_FINAL } from './desafio-final.js';
 
 // Guardián que entrega un sello y la zona donde está.
 function datosGuardian(catalogo, guardianId) {
@@ -51,9 +52,37 @@ function vistaZona(catalogo, zona, personaje, sellos) {
 }
 
 // La primera zona bloqueada (por orden) define el siguiente objetivo.
-function calcularSiguiente(catalogo, personaje, sellos, combatePendiente) {
+export function calcularSiguiente(catalogo, personaje, sellos, combatePendiente, aventuraCompletada = false) {
+  if (aventuraCompletada) return null;
   const zona = catalogo.zonas.find((z) => estaBloqueada(z, sellos));
-  if (!zona) return null;
+  if (!zona) {
+    const cueva = buscarZona(catalogo, DESAFIO_FINAL.zonaId);
+    const criaturaFinal = buscarCriatura(catalogo, DESAFIO_FINAL.criaturaId);
+    if (!cueva || !criaturaFinal) throw new Error('No se pudo preparar el desafío final.');
+
+    const nombreFinal = criaturaFinal.nombre;
+    const enLaCueva = personaje.zonaActual === cueva.id;
+    let accion = `Ve a ${cueva.nombre} y enfrenta el desafío final contra ${nombreFinal}.`;
+    if (enLaCueva) accion = `Desafía a ${nombreFinal} para completar la aventura.`;
+    if (combatePendiente) accion = 'Termina tu combate.';
+
+    return {
+      tipo: 'final',
+      zona: { id: cueva.id, nombre: cueva.nombre },
+      selloFaltante: 'Derrotar al guardián final',
+      guardian: {
+        id: 'final',
+        criaturaId: criaturaFinal.id,
+        tipo: criaturaFinal.tipo,
+        nivel: DESAFIO_FINAL.nivel,
+        zonaId: cueva.id,
+        zonaNombre: cueva.nombre,
+        nombre: nombreFinal,
+      },
+      estasEnLaZonaDelGuardian: enLaCueva,
+      accion,
+    };
+  }
 
   const { guardian, zona: zonaGuardian } = datosGuardian(catalogo, zona.requiere);
   const estasEnLaZonaDelGuardian = personaje.zonaActual === zonaGuardian.id;
@@ -83,13 +112,15 @@ export async function obtenerProgreso(personajeId) {
   const personaje = await personajes.buscarPorId(pool, personajeId);
   const sellos = await personajes.listarSellos(pool, personajeId);
   const combatePendiente = (await buscarEncuentro(pool, personajeId)) !== null;
+  const aventuraCompletada = Boolean(personaje.aventuraCompletadaEn);
   const zonaActual = buscarZona(catalogo, personaje.zonaActual);
 
   return {
     sellos: { obtenidos: sellos.length, total: catalogo.zonas.filter((z) => z.guardian).length },
     zonaActual: { id: zonaActual.id, nombre: zonaActual.nombre },
     zonas: catalogo.zonas.map((z) => vistaZona(catalogo, z, personaje, sellos)),
-    siguiente: calcularSiguiente(catalogo, personaje, sellos, combatePendiente),
+    siguiente: calcularSiguiente(catalogo, personaje, sellos, combatePendiente, aventuraCompletada),
+    aventuraCompletada,
     combatePendiente,
   };
 }
@@ -118,6 +149,7 @@ export async function listarObjetivos(personajeId) {
   const sellos = (await personajes.listarSellos(pool, personajeId)).length;
   const { vistas, capturadas } = await listarEspecies(personajeId);
   const totalSellos = guardianes(catalogo).length;
+  const aventuraCompletada = Boolean(personaje.aventuraCompletadaEn);
 
   const objetivo = (id, texto, progreso, meta) => ({ id, texto, progreso: Math.min(progreso, meta), meta, cumplido: progreso >= meta });
   return [
@@ -126,5 +158,6 @@ export async function listarObjetivos(personajeId) {
     objetivo('especies', 'Encuentra 10 especies distintas', vistas, 10),
     objetivo('sello', 'Consigue tu primer sello', sellos, 1),
     objetivo('umbral', 'Consigue todos los sellos', sellos, totalSellos),
+    objetivo('final', 'Completa la Cueva de Terror', Number(aventuraCompletada), 1),
   ];
 }

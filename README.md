@@ -1,108 +1,101 @@
-# DAEMON 504 · Guardianes del Umbral
+# DAEMON 504: Guardianes del Umbral
 
-Aventura web de exploración, captura y combate por turnos.
-Proyecto Integrador · ISC-305 Programación Web · III PAC 2026 · UNAH Campus Comayagua · Ing. Claudio Paz.
+RPG web de fantasía oscura, exploración, captura de criaturas y combate por turnos. Proyecto integrador de ISC-305 Programación Web, III PAC 2026, UNAH Campus Comayagua.
 
-## Equipo
+## La aventura
 
-| Integrante | Cuenta | Módulos |
+Los sellos del Umbral se debilitan. Desde el Valle del Encanto, el jugador elige una criatura inicial y recorre las regiones para recuperar los cuatro sellos. Cada sello abre una nueva zona de la ruta principal. Umbráculo protege el paso de Ciudad Oscura a la Cueva de Terror. En lo profundo de la Cueva, el Custodio de la Grieta guarda el último desafío. Vencerlo completa la aventura y queda registrado en la partida.
+
+- Registra una cuenta, inicia sesión y crea un personaje con **Flamix** (Fuego), **Aquabit** (Agua) o **Terrox** (Planta).
+- Explora regiones conectadas, encuentra criaturas salvajes, combate por turnos, captura criaturas y gana experiencia y bytes.
+- Organiza hasta seis criaturas en el equipo activo y guarda las demás en la reserva. Contra guardianes y contra el Custodio, selecciona **de una a tres participantes**. Solo las elegidas pueden rotar durante el combate. Las fichas de preparación muestran el rival, su nivel y las ventajas de tipo.
+- Compra y utiliza esferas y objetos, recupera al equipo en el santuario y consulta el mapa, las especies, los objetivos, el progreso y el historial.
+- El servidor guarda la partida. Puedes reanudar un encuentro pendiente después de recargar.
+
+### Regiones y guardianes
+
+| Región | Encuentro principal |
+|---|---|
+| Valle del Encanto | Zona inicial, tienda y santuario |
+| La Pradera Misteriosa | Roblevigía, nivel 6 · Sello de la Pradera |
+| Lago Sombrío | Tienda y santuario |
+| Ciudad Umbral | Tienda y santuario |
+| Bosque del Guerrero | Centinela de Roble, nivel 9 · Sello del Bosque |
+| Montaña de la Tormenta | Tempestrón, nivel 12 · Sello de la Tormenta |
+| Ciudad Oscura | Umbráculo, nivel 14 · Sello Oscuro |
+| Cueva de Terror | Custodio de la Grieta, tipo Roca, nivel 15 · jefe final |
+
+El Custodio exige los cuatro sellos, no puede capturarse y el combate impide huir. Su derrota completa la aventura sin conceder otro sello.
+
+### Catálogo de 21 especies
+
+| Grupo | Especies |
+|---|---|
+| Iniciales | Flamix, Aquabit, Terrox |
+| Otras especies salvajes | Voltix, Sombrix, Rocaz, Brizna, Charquito, Ascuín, Zumbix, Cortezón, Musguito, Glitchón, Cuervonoche, Murciebyte y Magmacor |
+| Guardianes con sello | Roblevigía, Centinela de Roble, Tempestrón y Umbráculo |
+| Jefe final | Custodio de la Grieta |
+
+## Arquitectura y tecnologías
+
+```text
+Navegador (React + Vite + RPGUI) → Kong Gateway → API REST (Node.js + Express) → PostgreSQL
+```
+
+- `frontend/` contiene las pantallas React, React Router, componentes, servicios HTTP y recursos gráficos y de audio. Vite sirve la aplicación durante el desarrollo y genera el build estático. RPGUI se sirve desde `public/vendor/rpgui` y se combina con estilos propios responsivos para marcos, botones y barras de vida.
+- `backend/` contiene la API REST. Las rutas, middleware y controladores reciben las solicitudes. Los servicios aplican las reglas del juego y los modelos consultan PostgreSQL. Sequelize administra los modelos de usuarios y sesiones, y `pg` ejecuta las consultas y transacciones del juego. La autenticación de la aplicación usa sesiones con token Bearer.
+- `backend/src/db/` incluye el esquema SQL, la semilla y las migraciones. La semilla carga el catálogo desde `frontend/public/data/`. El navegador obtiene el catálogo y el progreso mediante la API.
+- `kong/` contiene el gateway declarativo y Docker Compose. Kong aplica CORS, clave de cliente y límites por consumidor antes de enviar las solicitudes a Express. La clave del cliente y el token de sesión cumplen funciones distintas. Para desarrollo también se puede conectar Vite directamente a Express.
+- PostgreSQL puede ejecutarse localmente en una instancia aislada. Para la configuración mediante Supabase, se usa una conexión PostgreSQL con TLS y las credenciales se mantienen solo en el servidor. PokéAPI es la fuente externa de las fichas que tienen una especie de referencia.
+
+## Instalación y ejecución local
+
+Se requiere **Node.js 20 o posterior**, npm y una base PostgreSQL dedicada (las pruebas locales se hicieron con PostgreSQL 16). Para ejecutar Kong se requiere Docker Compose y PowerShell. Ejecuta la instalación en cada carpeta, desde la raíz del proyecto:
+
+```text
+npm --prefix backend ci
+npm --prefix frontend ci
+```
+
+1. Copia `backend/.env.example` a `backend/.env` y configura `DATABASE_URL` para tu base **local, vacía y aislada**. Configura `DB_SSL=false` si esa instancia local no usa TLS.
+2. Para una instalación nueva, verifica el destino de `DATABASE_URL` y ejecuta `npm --prefix backend run db:preparar`. **Este comando borra y recrea tablas. Úsalo solo en una base local aislada y vacía.** Para una base existente, aplica después de respaldo únicamente las migraciones pendientes, en orden: `001_seleccion_criaturas_guardian.sql` y `002_custodio_grieta.sql`.
+3. En una terminal, ejecuta `npm --prefix backend run dev`. Comprueba la API en `http://localhost:3000/api/salud`. El arranque sin recarga automática se realiza con `npm --prefix backend start`.
+4. Copia `frontend/.env.example` a `frontend/.env`. Para desarrollo directo, configura `VITE_API_URL=http://localhost:3000/api` y deja vacías `VITE_API_URL_DIRECTA` y `VITE_API_CLAVE`. Para usar Kong, sigue el apartado siguiente.
+5. En otra terminal, ejecuta `npm --prefix frontend run dev` y abre `http://localhost:5173`. Registra una cuenta y elige tu criatura inicial.
+
+### Ejecutar con Kong
+
+Desde `kong/`, copia `.env.example` a `.env` y define dos claves locales distintas. Configura `VITE_API_URL=http://localhost:8000/api` en el frontend, copia el valor de `KONG_API_KEY_FRONTEND` a `VITE_API_CLAVE` y deja vacío `VITE_API_URL_DIRECTA` para probar el paso obligatorio por el gateway.
+
+Con Express corriendo en el puerto 3000, ejecuta `./generar-config.ps1` y luego `docker compose up -d` desde `kong/`. El proxy atiende en el puerto 8000 y reenvía `/api` al backend. Comprueba `/api/salud` a través de Kong con el encabezado `apikey`. [Guía de Kong](kong/README.txt).
+
+### Variables de entorno
+
+| Archivo | Variable | Uso |
 |---|---|---|
-| Genesis Yuliana Medina Ramos | 20231900117 | Base del proyecto, personaje, historial, integración |
-| Dinora Roxana Padilla Ortiz | 20181900411 | Exploración |
-| Jenifer Michel Padilla Lara | 20241900042 | Mundo y movimiento |
-| Jatniel Isai Oliva Padilla | 20221900248 | Componentes, equipo, captura, inventario |
-| Luis Felipe Ortiz López | 20231900242 | Acceso, sesión y combate |
-| Heysser Javier Machado Mejía | 20191031271 | Tienda y santuario |
+| `backend/.env` | `DATABASE_URL` | Conexión PostgreSQL del backend. |
+| `backend/.env` | `DB_SSL`, `PORT`, `CORS_ORIGEN` | TLS de base de datos, puerto de la API y origen del frontend. En local, puerto `3000` y origen `http://localhost:5173`. |
+| `backend/.env` | `SESION_DIAS`, `LIMITE_ACCESO`, `POKEAPI_URL`, `LOG_ARCHIVO` | Ajustes opcionales de sesiones, acceso, fichas de referencia y registro. Los ejemplos documentan sus valores. |
+| `frontend/.env` | `VITE_API_URL`, `VITE_API_URL_DIRECTA` | URL principal de la API y conexión directa opcional de desarrollo. |
+| `frontend/.env` | `VITE_API_CLAVE` | Clave de cliente para Kong. El navegador la recibe con el build. |
+| `kong/.env` | `KONG_API_KEY_FRONTEND`, `KONG_API_KEY_TEST` | Claves locales de los consumidores del gateway. |
 
-## Cómo ejecutarlo
+Mantén los archivos `.env` reales fuera de Git. Los archivos `.env.example` contienen únicamente plantillas.
 
-Requiere Node.js 20.
+### Validación y build
 
-```bash
-cd frontend
-npm install
-npm run dev        # abre http://localhost:5173
+```text
+npm --prefix backend run lint
+npm --prefix frontend run lint
+npm --prefix frontend run build
 ```
 
-Cuenta de prueba: **demo@daemon504.hn / demo1234** (personaje en el Bosque del Guerrero con 5 criaturas).
-También se puede registrar una cuenta nueva y crear un personaje desde cero.
+El build genera `frontend/dist/`. Las pruebas unitarias se ejecutan desde la raíz con `node --test backend/pruebas/aventura-final.test.mjs backend/pruebas/seleccion-guardianes.test.mjs`. La suite adicional `backend/pruebas/custodio-integracion.test.mjs` requiere su PostgreSQL aislado de pruebas. Hay ejemplos de peticiones en `backend/pruebas/*.http`.
 
-Otros comandos: `npm run lint` (revisión de código) y `npm run build` (versión para publicar).
+## Integrantes
 
-## Estructura
-
-```
-daemon-504/
-├── frontend/                React + Vite
-│   ├── public/data/         Datos fijos del juego (JSON)
-│   └── src/
-│       ├── pages/           Una pantalla por archivo
-│       ├── components/      Piezas reutilizables (botón, tarjeta, barra de vida…)
-│       ├── css/             Todos los estilos
-│       └── js/
-│           ├── servicios/   Reglas del juego; en el Avance 4 llamarán a la API
-│           ├── sesion/      Quién inició sesión
-│           └── utils/       Funciones de apoyo
-├── backend/                 API REST en Node.js + Express + PostgreSQL (Avance 3)
-│   ├── pruebas/             Una prueba .http por módulo + flujo-completo.http
-│   └── src/
-│       ├── config/          Lectura del .env
-│       ├── db/              pool.js (conexión y transacciones), esquema.sql, semilla.js
-│       ├── middleware/      Registro, identificación del jugador, validaciones y errores
-│       ├── routes/          Método + URL → controlador (un archivo por módulo)
-│       ├── controllers/     Leen la solicitud, validan el formato y responden
-│       ├── services/        Reglas del juego (el servidor decide el resultado)
-│       └── models/          Consultas SQL parametrizadas
-├── docs/                    Informes y evidencias por avance
-│   └── avance3/             API.md (endpoints y reglas) y pruebas.md (registro de pruebas)
-└── QUIEN-SUBE-QUE.md        Responsable de cada archivo
-```
-
-Cada archivo empieza con el encabezado **ESTA PARTE LA TIENE QUE INTEGRAR**, que indica responsable, tarea, rama y commit.
-
-## Back-End (Avance 3)
-
-API REST propia con persistencia real en PostgreSQL (Supabase). Las reglas del juego (exploración, combate, captura, equipo, inventario, tienda, santuario, movimiento e historial) se calculan en el servidor: el navegador solo envía la acción y el servidor decide el resultado. El Front-End no cambia en este avance; en el Avance 4 sus servicios pasarán a llamar a esta API con `fetch()`.
-
-Requiere Node.js 20 y el archivo `backend/.env` (se crea copiando `backend/.env.example`; la cadena de conexión de la base se recibe por mensaje privado y **nunca** se sube a GitHub).
-
-```bash
-cd backend
-npm install
-cp .env.example .env        # en Windows: copy .env.example .env  (luego pegar DATABASE_URL)
-npm run db:preparar         # crea las 17 tablas y carga el catálogo y los usuarios de prueba
-npm run dev                 # http://localhost:3000/api/salud
-```
-
-Otros comandos: `npm run lint` (revisión de código) y `npm start` (sin recarga automática).
-
-Cada solicitud recorre siempre el mismo camino: `Ruta → Middleware → Controlador → Servicio → Modelo → PostgreSQL`.
-
-- Endpoints, códigos de respuesta, reglas y modelo de datos: [`docs/avance3/API.md`](docs/avance3/API.md).
-- Registro de pruebas y evidencia: [`docs/avance3/pruebas.md`](docs/avance3/pruebas.md).
-- Pruebas manuales con la extensión REST Client de VS Code: archivos `backend/pruebas/*.http` (el recorrido completo está en `flujo-completo.http`).
-- Usuarios de prueba (se identifican con el encabezado `X-Usuario-Id`): `demo@daemon504.hn` (`00000000-0000-4000-8000-000000000001`, con partida) y `nuevo@daemon504.hn` (`00000000-0000-4000-8000-000000000002`, sin personaje).
-
-### Módulos del Back-End por integrante
-
-| Turno | Integrante | Módulos |
-|---|---|---|
-| 1 | Genesis Yuliana Medina Ramos | Servidor Express, base de datos en Supabase y catálogo, identificación del jugador e historial |
-| 2 | Jatniel Isai Oliva Padilla | Equipo, personaje e inventario |
-| 3 | Dinora Roxana Padilla Ortiz | Mundo y movimiento, exploración |
-| 4 | Luis Felipe Ortiz López | Motor de combate y endpoints de combate |
-| 5 | Jenifer Michel Padilla Lara | Captura y documentación de la API |
-| 6 | Heysser Javier Machado Mejía | Tienda y santuario, prueba completa de la API y cierre del Avance 3 |
-
-## Ramas
-
-- `main`: versión entregada (una etiqueta por avance: `v0.1-avance1`, `v0.2-avance2`…).
-- `develop`: integración del equipo.
-- `feature/…`, `fix/…`, `docs/…`, `test/…`, `chore/…`: una rama por tarea; al terminar se une a `develop` con `git merge --no-ff`.
-
-Commits en español con el formato `tipo(módulo): descripción`, por ejemplo `feat(combate): motor de combate por turnos`.
-
-## Mejoras previstas al final del período
-
-- **API Manager (+2):** publicar la API detrás de Kong (plan gratuito) con límite de peticiones y clave por cliente.
-- **Estilo RPG (+3):** aplicar NES.css. Como todos los colores salen de `src/css/global.css`, el cambio se concentra ahí y en las clases de botones y tarjetas.
+- Genesis Yuliana Medina Ramos
+- Dinora Roxana Padilla Ortiz
+- Jenifer Michel Padilla Lara
+- Jatniel Isai Oliva Padilla
+- Luis Felipe Ortiz López

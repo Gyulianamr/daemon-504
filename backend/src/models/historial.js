@@ -1,5 +1,16 @@
 // Consultas del historial de cada personaje. tipo = null significa «todos los tipos».
 
+export async function existeEvento(db, personajeId, tipo, texto) {
+  const { rows } = await db.query(
+    `SELECT EXISTS (
+       SELECT 1 FROM historial
+       WHERE personaje_id = $1 AND tipo = $2 AND texto = $3
+     ) AS existe`,
+    [personajeId, tipo, texto],
+  );
+  return rows[0].existe;
+}
+
 export async function insertar(db, personajeId, tipo, texto) {
   await db.query('INSERT INTO historial (personaje_id, tipo, texto) VALUES ($1, $2, $3)', [personajeId, tipo, texto]);
 }

@@ -278,5 +278,18 @@
     "facilidadCaptura": 0,
     "descripcion": "Guardián Oscuro. Apagó todas las luces de la ciudad.",
     "referencia": "darkrai"
+  },
+  {
+    "id": 21,
+    "nombre": "Custodio de la Grieta",
+    "tipo": "Roca",
+    "rol": "guardián",
+    "base": {
+      "hp": 90,
+      "ataque": 13,
+      "defensa": 19
+    },
+    "facilidadCaptura": 0,
+    "descripcion": "Custodia la grieta en lo profundo de la Cueva de Terror."
   }
 ]

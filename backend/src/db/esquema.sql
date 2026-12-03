@@ -22,7 +22,7 @@ CREATE TABLE efectividades (
   PRIMARY KEY (atacante, defensor)
 );
 
--- Las 20 especies con sus estadísticas base (nivel 0). Las del jugador viven en criaturas_jugador.
+-- Especies con sus estadísticas base (nivel 0). Las del jugador viven en criaturas_jugador.
 CREATE TABLE criaturas (
   id                INTEGER PRIMARY KEY,
   nombre            TEXT NOT NULL UNIQUE,
@@ -142,6 +142,7 @@ CREATE TABLE personajes (
   victorias        INTEGER NOT NULL DEFAULT 0 CHECK (victorias >= 0), -- combates ganados (para los objetivos)
   zona_actual      TEXT NOT NULL REFERENCES zonas (id),
   ultima_localidad TEXT NOT NULL REFERENCES zonas (id),
+  aventura_completada_en TIMESTAMPTZ,
   creado_en        TIMESTAMPTZ NOT NULL DEFAULT now()
 );
 
@@ -194,8 +195,13 @@ CREATE TABLE encuentros (
   rival_criatura_id INTEGER NOT NULL REFERENCES criaturas (id),
   rival_nivel       INTEGER NOT NULL CHECK (rival_nivel >= 1),
   rival_vida        INTEGER NOT NULL CHECK (rival_vida >= 0),
-  -- NULL = criatura salvaje; si tiene valor, es un combate contra ese guardián.
+  -- En combates contra guardianes limita la rotación; NULL conserva el equipo completo (salvajes).
+  criaturas_participantes INTEGER[] CHECK (
+    criaturas_participantes IS NULL OR cardinality(criaturas_participantes) BETWEEN 1 AND 3
+  ),
+  -- Los guardianes que dan sello guardan su ID. El desafío final usa es_final.
   guardian_id       TEXT REFERENCES guardianes (id),
+  es_final          BOOLEAN NOT NULL DEFAULT FALSE,
   activa_id         INTEGER NOT NULL,
   turno             INTEGER NOT NULL DEFAULT 1 CHECK (turno >= 1),
   creado_en         TIMESTAMPTZ NOT NULL DEFAULT now(),

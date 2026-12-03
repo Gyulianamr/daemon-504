@@ -18,7 +18,11 @@ export async function obtenerActual(req, res) {
 }
 
 export async function desafiarGuardian(req, res) {
-  res.status(201).json(await servicio.desafiarGuardian(req.personajeId));
+  res.status(201).json(await servicio.desafiarGuardian(req.personajeId, req.body?.criaturasIds));
+}
+
+export async function desafiarFinal(req, res) {
+  res.status(201).json(await servicio.desafiarFinal(req.personajeId, req.body?.criaturasIds));
 }
 
 export async function atacar(req, res) {
