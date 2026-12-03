@@ -199,6 +199,11 @@
   pointer-events: none;
 }
 
+.con-rpgui .marcador__nombre {
+  font-family: 'Press Start 2P', var(--fuente);
+  letter-spacing: 0;
+}
+
 .marcador--bloqueada .marcador__nombre {
   fill: #cfc4ee;
 }

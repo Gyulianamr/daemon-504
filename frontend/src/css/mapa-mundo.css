@@ -163,7 +163,9 @@
 .con-rpgui .mapa__nombre {
   fill: #f6ecd0;
   font-size: 12px;
+  font-family: 'Press Start 2P', var(--fuente);
   font-weight: 700;
+  letter-spacing: 0;
   stroke: #0b0a1c;
   stroke-width: 4;
   paint-order: stroke;

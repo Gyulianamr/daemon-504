@@ -72,7 +72,7 @@ export default function Tienda() {
                   <div className="objeto-fila">
                     <ImagenObjeto id={p.id} />
                     <div>
-                    <strong>{p.nombre}</strong>
+                    <strong className="tienda__nombre">{p.nombre}</strong>
                     <p className="texto-suave">
                       {p.descripcion} · Tienes {p.tienes}
                     </p>

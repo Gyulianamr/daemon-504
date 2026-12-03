@@ -189,7 +189,7 @@ export default function Combate() {
       <div className="combate__sin-combate">
         <Tarjeta titulo="Sin combate">
           <p>No tienes un combate activo.</p>
-          <Link className="boton boton--principal" to="/exploracion">
+          <Link className="boton boton--principal rpgui-button golden" to="/exploracion">
             Volver a explorar
           </Link>
         </Tarjeta>
@@ -292,7 +292,7 @@ export default function Combate() {
       {final && (
         <section className={`combate__resultado rpgui-container framed-golden combate__resultado--${final}`}>
           <h2>{TEXTOS_FINAL[final] || 'Combate finalizado'}</h2>
-          <Link className="boton boton--principal" to="/exploracion">
+          <Link className="boton boton--principal rpgui-button golden" to="/exploracion">
             Volver a explorar
           </Link>
         </section>

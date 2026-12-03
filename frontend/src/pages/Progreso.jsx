@@ -3,6 +3,7 @@
  * Tarea A6-02 · Rama: feature/a6-progreso · Fecha límite: lunes 30 de noviembre
  * Commit: "feat(progreso): pantalla Progreso con perfil, siguiente objetivo, camino y especies"
  * ═══════════════════════════════════════════════════════════════════ */
+import { useRef } from 'react';
 import { obtenerProgreso, listarEspecies, listarObjetivos } from '../js/servicios/progreso.js';
 import { obtenerPersonaje } from '../js/servicios/personaje.js';
 import { cargarDatos } from '../js/datos.js';
@@ -18,6 +19,7 @@ import PanelCamino from '../components/PanelCamino.jsx';
 import MapaMundo from '../components/MapaMundo.jsx';
 import MapaProgresoMovil from '../components/MapaProgresoMovil.jsx';
 import ImagenCriatura from '../components/ImagenCriatura.jsx';
+import useRpguiProgress from '../hooks/useRpguiProgress.js';
 
 import '../css/progreso.css';
 
@@ -34,6 +36,28 @@ const cargarTodo = async () => {
 };
 
 const ESTADO_ESPECIE = { capturada: 'Capturada', vista: 'Vista', desconocida: 'Sin descubrir' };
+
+function BarraObjetivo({ progreso, meta, cumplido, etiqueta }) {
+  const barra = useRef(null);
+  const maximo = Number.isFinite(meta) && meta > 0 ? meta : 1;
+  const valor = Math.min(maximo, Math.max(0, progreso));
+  const porcentaje = valor / maximo;
+  useRpguiProgress(barra, porcentaje, cumplido ? 'green' : null);
+
+  return (
+    <div
+      className={`objetivos__barra${cumplido ? ' objetivos__barra--cumplido' : ''}`}
+      role="progressbar"
+      aria-label={etiqueta}
+      aria-valuenow={valor}
+      aria-valuemin={0}
+      aria-valuemax={maximo}
+    >
+      <span className="objetivos__relleno" style={{ width: `${porcentaje * 100}%` }} />
+      <div ref={barra} className="rpgui-progress objetivos__barra-rpgui" />
+    </div>
+  );
+}
 
 
 export default function Progreso() {
@@ -96,9 +120,12 @@ export default function Progreso() {
                   {objetivo.progreso}/{objetivo.meta}
                 </span>
               </div>
-              <div className="objetivos__barra">
-                <span style={{ width: `${Math.min(100, (objetivo.progreso / objetivo.meta) * 100)}%` }} />
-              </div>
+              <BarraObjetivo
+                progreso={objetivo.progreso}
+                meta={objetivo.meta}
+                cumplido={objetivo.cumplido}
+                etiqueta={objetivo.texto}
+              />
             </li>
           ))}
         </ul>

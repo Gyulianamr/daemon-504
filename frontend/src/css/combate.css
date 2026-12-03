@@ -165,11 +165,7 @@
 
 .con-rpgui .combate__lado .tarjeta-criatura {
   background: rgba(16, 13, 25, 0.88);
-  border: 3px solid var(--color-borde);
-}
-
-.con-rpgui .combate__lado--jugador .tarjeta-criatura {
-  border-color: var(--color-principal);
+  border-width: 7px;
 }
 
 .con-rpgui .combate__recursos.rpgui-container,

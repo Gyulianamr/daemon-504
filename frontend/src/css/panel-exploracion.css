@@ -9,6 +9,26 @@
   color: var(--color-texto);
 }
 
+.con-rpgui .ventana.rpgui-container.framed-grey {
+  background: rgba(14, 11, 28, 0.9);
+  box-shadow: none;
+}
+
+.con-rpgui .comando.rpgui-button,
+.con-rpgui .dialogo__accion.rpgui-button {
+  background-image: url('/vendor/rpgui/img/button.png');
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+
+.con-rpgui .comando.rpgui-button:hover:not(:disabled),
+.con-rpgui .comando.rpgui-button:focus-visible,
+.con-rpgui .dialogo__accion.rpgui-button:hover,
+.con-rpgui .dialogo__accion.rpgui-button:focus-visible {
+  background-image: url('/vendor/rpgui/img/button-hover.png');
+}
+
 .ventana__titulo,
 .dialogo__titulo {
   margin: 0 0 var(--espacio-1);

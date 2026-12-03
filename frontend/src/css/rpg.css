@@ -24,6 +24,56 @@
 .con-rpgui body { background: var(--color-fondo); color: var(--color-texto); }
 .con-rpgui img { image-rendering: pixelated; }
 
+/* RPGUI provides Press Start 2P; reserve it for short UI text to keep reading comfortable. */
+.con-rpgui h1,
+.con-rpgui h2,
+.con-rpgui h3,
+.con-rpgui .tarjeta__titulo,
+.con-rpgui .ventana__titulo,
+.con-rpgui .dialogo__titulo,
+.con-rpgui .boton.rpgui-button,
+.con-rpgui .comando__texto,
+.con-rpgui .menu__enlace,
+.con-rpgui .hud__titulo,
+.con-rpgui .hud__etiqueta,
+.con-rpgui .tienda__nombre,
+.con-rpgui .dialogo__accion.rpgui-button,
+.con-rpgui .tarjeta-criatura__nivel,
+.con-rpgui .historial__tipo {
+  font-family: 'Press Start 2P', var(--fuente);
+  letter-spacing: 0;
+  line-height: 1.7;
+}
+
+.con-rpgui h1 {
+  font-size: clamp(0.8rem, 3.2vw, 1rem);
+}
+
+.con-rpgui h2,
+.con-rpgui h3,
+.con-rpgui .tarjeta__titulo,
+.con-rpgui .tienda__nombre,
+.con-rpgui .ventana__titulo,
+.con-rpgui .dialogo__titulo {
+  font-size: clamp(0.62rem, 2.4vw, 0.78rem);
+}
+
+.con-rpgui .boton.rpgui-button,
+.con-rpgui .comando__texto,
+.con-rpgui .dialogo__accion.rpgui-button {
+  font-size: 0.58rem;
+}
+
+.con-rpgui .comando__detalle {
+  font-family: var(--fuente);
+  line-height: 1.5;
+}
+
+.con-rpgui .tarjeta-criatura__nivel,
+.con-rpgui .historial__tipo {
+  font-size: 0.5rem;
+}
+
 /* Barra superior: oscura con línea dorada (el fondo ya no puede ser var(--color-principal), que ahora es dorado). */
 .con-rpgui .barra-superior { background: #100d19; color: #f1ecff; border-bottom: 3px solid var(--color-principal); }
 
@@ -91,6 +141,15 @@
   .con-rpgui .tarjeta.rpgui-container { border-width: 7px; padding: var(--espacio-1); }
 }
 .con-rpgui .tarjeta--destacada { border: none; }
+
+.con-rpgui .tarjeta-criatura.rpgui-container {
+  position: relative;
+  z-index: auto;
+  border-width: 7px;
+  border-image-width: 7px;
+  border-radius: 0;
+  padding: var(--espacio-1);
+}
 
 /* ── Barra de vida (A6-04) ── */
 .barra-vida__rpgui { display: none; }

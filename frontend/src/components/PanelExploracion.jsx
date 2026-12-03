@@ -51,14 +51,14 @@ export default function PanelExploracion({
 
   return (
     <>
-      <section className="ventana ventana--dialogo" aria-label="Diálogo" aria-live="polite">
+      <section className="ventana ventana--dialogo rpgui-container framed-grey" aria-label="Diálogo" aria-live="polite">
         <p className="dialogo__texto">{zona.descripcion}</p>
 
         {resultado && (
           <div className={`dialogo__resultado dialogo__resultado--${resultado.tipo}`}>
             <p className="dialogo__mensaje">{resultado.texto}</p>
             {resultado.tipo === 'criatura' && (
-              <button type="button" className="dialogo__accion" onClick={() => navegar('/combate')}>
+              <button type="button" className="dialogo__accion rpgui-button" onClick={() => navegar('/combate')}>
                 Ir al combate
               </button>
             )}
@@ -77,7 +77,7 @@ export default function PanelExploracion({
         )}
       </section>
 
-      <nav className="ventana ventana--comandos" aria-label="Comandos">
+      <nav className="ventana ventana--comandos rpgui-container framed-grey" aria-label="Comandos">
         <h3 className="ventana__titulo">Comandos</h3>
         <ul className="comandos">
           {combatePendiente && (
@@ -85,7 +85,7 @@ export default function PanelExploracion({
               <button
                 ref={botonContinuar}
                 type="button"
-                className="comando comando--urgente"
+                className="comando comando--urgente rpgui-button"
                 onClick={() => navegar('/combate')}
               >
                 <IconoPixel nombre="alerta" />
@@ -97,7 +97,7 @@ export default function PanelExploracion({
           <li>
             <button
               type="button"
-              className="comando comando--principal"
+              className="comando comando--principal rpgui-button"
               disabled={deshabilitado}
               aria-disabled={cargando || undefined}
               aria-busy={cargando}
@@ -112,7 +112,7 @@ export default function PanelExploracion({
             <li>
               <button
                 type="button"
-                className="comando"
+                className="comando rpgui-button"
                 disabled={deshabilitado || guardian.derrotado}
                 onClick={alDesafiar}
               >
@@ -129,7 +129,7 @@ export default function PanelExploracion({
 
           {zona.tieneTienda && (
             <li>
-              <button type="button" className="comando" onClick={() => navegar('/tienda')}>
+              <button type="button" className="comando rpgui-button" onClick={() => navegar('/tienda')}>
                 <IconoPixel nombre="tienda" />
                 <span className="comando__texto">Ir a la tienda</span>
               </button>
