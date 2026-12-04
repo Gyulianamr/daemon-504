@@ -12,37 +12,8 @@ export default function Acceso() {
   const [correo, setCorreo] = useState('');
   const [contrasena, setContrasena] = useState('');
   const [error, setError] = useState('');
-  const [errorCuenta, setErrorCuenta] = useState('');
-  const [cuentaPrueba, setCuentaPrueba] = useState(null);
   const [enviando, setEnviando] = useState(false);
   const [verContrasena, setVerContrasena] = useState(false);
-
-  useEffect(() => {
-    let activa = true;
-
-    async function cargarCuentaPrueba() {
-      try {
-        const respuesta = await fetch('/data/partida-demo.json');
-        if (!respuesta.ok) {
-          throw new Error('No se pudo cargar la cuenta de prueba.');
-        }
-
-        const datos = await respuesta.json();
-        if (activa) {
-          setCuentaPrueba(datos.usuario);
-        }
-      } catch (errorCarga) {
-        if (activa) {
-          setErrorCuenta(errorCarga.message);
-        }
-      }
-    }
-
-    cargarCuentaPrueba();
-    return () => {
-      activa = false;
-    };
-  }, []);
 
   useEffect(() => {
     if (!cargando && usuario) {
@@ -159,20 +130,6 @@ export default function Acceso() {
             {entrando ? 'Crear cuenta' : 'Iniciar sesión'}
           </button>
         </p>
-
-        <aside className="acceso__cuenta">
-          <h2>Cuenta de prueba</h2>
-          {errorCuenta && <Mensaje tipo="error">{errorCuenta}</Mensaje>}
-          {cuentaPrueba ? (
-            <p>
-              Correo: <strong>{cuentaPrueba.correo}</strong>
-              <br />
-              Contraseña: <strong>{cuentaPrueba.contrasena}</strong>
-            </p>
-          ) : !errorCuenta ? (
-            <p className="texto-suave">Cargando cuenta de prueba…</p>
-          ) : null}
-        </aside>
       </section>
     </main>
   );

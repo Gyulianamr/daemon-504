@@ -74,7 +74,8 @@ function validar(accion, antes, r, tipos, despues) {
   }
 }
 
-const login = await llamar('POST', '/acceso/iniciar-sesion', { correo: 'demo@daemon504.hn', contrasena: 'demo1234' });
+if (!process.env.DEMO_PASSWORD) throw new Error('Define DEMO_PASSWORD para la cuenta local.');
+const login = await llamar('POST', '/acceso/iniciar-sesion', { correo: 'demo@daemon504.hn', contrasena: process.env.DEMO_PASSWORD });
 token = login.datos.token;
 const tipos = (await llamar('GET', '/catalogo')).datos.tipos;
 

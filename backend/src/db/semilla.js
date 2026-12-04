@@ -98,10 +98,10 @@ async function cargarCatalogo(db, { criaturas, zonas, objetos, tipos, eventos })
 }
 
 // demo@daemon504.hn con la partida de partida-demo.json; nuevo@daemon504.hn sin personaje.
-async function cargarUsuarios(db, demo) {
+async function cargarUsuarios(db, demo, claveDemo, claveNuevo) {
   await db.query('INSERT INTO usuarios (id, correo, contrasena_hash) VALUES ($1, $2, $3), ($4, $5, $6)', [
-    USUARIO_DEMO, demo.usuario.correo, await hashContrasena('demo1234'),
-    USUARIO_NUEVO, 'nuevo@daemon504.hn', await hashContrasena('nuevo1234'),
+    USUARIO_DEMO, 'demo@daemon504.hn', await hashContrasena(claveDemo),
+    USUARIO_NUEVO, 'nuevo@daemon504.hn', await hashContrasena(claveNuevo),
   ]);
 
   const p = demo.partida;
@@ -148,9 +148,25 @@ async function cargarUsuarios(db, demo) {
 
 async function preparar() {
   const esquema = await readFile(new URL('./esquema.sql', import.meta.url), 'utf8');
-  const [criaturas, zonas, objetos, tipos, eventos, demo] = await Promise.all(
-    ['criaturas', 'zonas', 'objetos', 'tipos', 'eventos', 'partida-demo'].map(leerJson),
+  const [criaturas, zonas, objetos, tipos, eventos] = await Promise.all(
+    ['criaturas', 'zonas', 'objetos', 'tipos', 'eventos'].map(leerJson),
   );
+
+  const conDemo = process.argv.includes('--con-demo');
+  const claveDemo = process.env.DEMO_PASSWORD;
+  const claveNuevo = process.env.NUEVO_PASSWORD;
+  let demo;
+  if (conDemo) {
+    const destino = new URL(process.env.DATABASE_URL ?? '');
+    if (process.env.NODE_ENV === 'production' || !['localhost', '127.0.0.1', '[::1]'].includes(destino.hostname)) {
+      throw new Error('Las cuentas de prueba requieren una base PostgreSQL local y aislada.');
+    }
+    if ([claveDemo, claveNuevo].some((clave) => !clave || Buffer.byteLength(clave) < 12 || Buffer.byteLength(clave) > 72)
+        || claveDemo === claveNuevo) {
+      throw new Error('Define DEMO_PASSWORD y NUEVO_PASSWORD con claves locales distintas de 12 a 72 bytes.');
+    }
+    demo = JSON.parse(await readFile(new URL('../../pruebas/fixtures/partida-demo.json', import.meta.url), 'utf8'));
+  }
 
   await transaccion(async (db) => {
     await db.query(esquema);
@@ -166,11 +182,7 @@ async function preparar() {
         `${objetos.length} objetos, ${Object.keys(tipos.fuerteContra).length} tipos, ${eventos.length} eventos`,
     );
 
-    await cargarUsuarios(db, demo);
-    console.info(
-      `✔ Usuarios de prueba: ${demo.usuario.correo} (${USUARIO_DEMO}) con partida, ` +
-        `nuevo@daemon504.hn (${USUARIO_NUEVO}) sin personaje`,
-    );
+    if (demo) await cargarUsuarios(db, demo, claveDemo, claveNuevo);
   });
   console.info('✔ Base de datos lista');
 }

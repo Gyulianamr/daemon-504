@@ -1,11 +1,11 @@
-// Registro, inicio y cierre de sesión. La contraseña se guarda cifrada con bcrypt y el token es
-// aleatorio, con vencimiento configurable (SESION_DIAS). Usa los modelos Sequelize.
+// BCrypt protege la contraseña. Cada JWT identifica una sesión revocable en PostgreSQL.
 import { randomUUID, randomBytes } from 'node:crypto';
 import { UniqueConstraintError } from 'sequelize';
 import { sequelize } from '../db/sequelize.js';
 import { config } from '../config/config.js';
 import { fallar } from '../middleware/ErrorApi.js';
 import { hashContrasena, verificarContrasena } from './contrasenas.js';
+import { firmarSesion, verificarSesion } from './jwt.js';
 import * as usuarios from '../models/usuarios.js';
 import * as sesiones from '../models/sesiones.js';
 import { registro } from '../utils/registro.js';
@@ -29,9 +29,10 @@ function validar(correo, contrasena) {
 }
 
 async function crearToken(usuarioId, transaction) {
-  const token = randomBytes(32).toString('hex');
+  const idSesion = randomBytes(32).toString('hex');
   const expiraEn = new Date(Date.now() + config.sesionDias * DIA_MS);
-  await sesiones.crear({ token, usuarioId, expiraEn }, transaction);
+  const token = firmarSesion(usuarioId, idSesion, expiraEn);
+  await sesiones.crear({ token: idSesion, usuarioId, expiraEn }, transaction);
   return token;
 }
 
@@ -65,6 +66,9 @@ export async function iniciarSesion(correo, contrasena) {
   return { usuario: { id: usuario.id, correo: usuario.correo }, token };
 }
 
-export const cerrarSesion = (token) => sesiones.eliminar(token);
+export async function cerrarSesion(token) {
+  const sesion = verificarSesion(token);
+  if (sesion) await sesiones.eliminar(sesion.idSesion, sesion.usuarioId);
+}
 
 export const consultarUsuario = (usuarioId) => usuarios.buscarPorId(usuarioId);

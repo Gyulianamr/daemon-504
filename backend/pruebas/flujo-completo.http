@@ -24,7 +24,7 @@
 POST {{api}}/acceso/iniciar-sesion
 Content-Type: application/json
 
-{ "correo": "demo@daemon504.hn", "contrasena": "demo1234" }
+{ "correo": "demo@daemon504.hn", "contrasena": "{{$processEnv DEMO_PASSWORD}}" }
 
 @tokenDemo = {{loginDemo.response.body.token}}
 
@@ -33,7 +33,7 @@ Content-Type: application/json
 POST {{api}}/acceso/iniciar-sesion
 Content-Type: application/json
 
-{ "correo": "nuevo@daemon504.hn", "contrasena": "nuevo1234" }
+{ "correo": "nuevo@daemon504.hn", "contrasena": "{{$processEnv NUEVO_PASSWORD}}" }
 
 @tokenNuevo = {{loginNuevo.response.body.token}}
 

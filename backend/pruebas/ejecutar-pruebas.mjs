@@ -3,7 +3,7 @@
 //
 // Uso (con la API encendida y la base recién preparada):
 //   cd backend
-//   npm run db:preparar        (reinicia la base: avisar al grupo, es la compartida)
+//   npm run db:preparar -- --con-demo (solo base nueva, aislada y desechable)
 //   npm run dev                (otra terminal)
 //   node pruebas/ejecutar-pruebas.mjs
 //
@@ -91,6 +91,9 @@ function buscar(dir, regex) {
 }
 
 async function main() {
+  if (!process.env.DEMO_PASSWORD || !process.env.NUEVO_PASSWORD) {
+    throw new Error('Define DEMO_PASSWORD y NUEVO_PASSWORD para las cuentas de la base aislada.');
+  }
   console.info(`API: ${API}\n`);
   const salud = await llamar('GET', '/salud');
   if (salud.estado !== 200) {
@@ -99,8 +102,8 @@ async function main() {
   }
 
   // ═════════ Sesiones de partida ═════════
-  const demo = await llamar('POST', '/acceso/iniciar-sesion', { cuerpo: { correo: 'demo@daemon504.hn', contrasena: 'demo1234' } });
-  const nuevo = await llamar('POST', '/acceso/iniciar-sesion', { cuerpo: { correo: 'nuevo@daemon504.hn', contrasena: 'nuevo1234' } });
+  const demo = await llamar('POST', '/acceso/iniciar-sesion', { cuerpo: { correo: 'demo@daemon504.hn', contrasena: process.env.DEMO_PASSWORD } });
+  const nuevo = await llamar('POST', '/acceso/iniciar-sesion', { cuerpo: { correo: 'nuevo@daemon504.hn', contrasena: process.env.NUEVO_PASSWORD } });
   estado.demo = demo.datos?.token;
   estado.nuevo = nuevo.datos?.token;
   if (!estado.demo || !estado.nuevo) {
@@ -281,11 +284,11 @@ async function main() {
       md += `| ${r.id} | ${r.prueba} | ${r.esperado} | ${String(obt).replace(/\|/g, '\\|')} | ${r.resultado === 'MANUAL' ? '—' : r.resultado} |\n`;
     }
   }
-  const dir = join(raiz, 'docs', 'avance5');
+  const dir = join(raiz, 'backend', 'pruebas', 'resultados');
   mkdirSync(dir, { recursive: true });
   writeFileSync(join(dir, 'resultados-pruebas.md'), md);
   writeFileSync(join(dir, 'resultados-pruebas.json'), JSON.stringify({ fecha, api: API, resumen: { ok, mal, manual: man }, resultados }, null, 2));
-  console.info(`\n${ok} ✔ · ${mal} ✘ · ${man} manuales. Guardado en docs/avance5/resultados-pruebas.md y .json`);
+  console.info(`\n${ok} ✔ · ${mal} ✘ · ${man} manuales. Guardado en backend/pruebas/resultados/resultados-pruebas.md y .json`);
   process.exit(mal ? 2 : 0);
 }
 

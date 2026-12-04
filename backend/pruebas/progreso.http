@@ -12,14 +12,14 @@
 POST {{api}}/acceso/iniciar-sesion
 Content-Type: application/json
 
-{ "correo": "demo@daemon504.hn", "contrasena": "demo1234" }
+{ "correo": "demo@daemon504.hn", "contrasena": "{{$processEnv DEMO_PASSWORD}}" }
 
 ### Iniciar sesión con la cuenta sin personaje
 # @name loginNuevo
 POST {{api}}/acceso/iniciar-sesion
 Content-Type: application/json
 
-{ "correo": "nuevo@daemon504.hn", "contrasena": "nuevo1234" }
+{ "correo": "nuevo@daemon504.hn", "contrasena": "{{$processEnv NUEVO_PASSWORD}}" }
 
 ### Progreso del demo → 200 (siguiente: Montaña de la Tormenta, Sello del Bosque, guardián nivel 9)
 GET {{api}}/progreso

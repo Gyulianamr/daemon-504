@@ -1,18 +1,19 @@
-// Identifica al jugador por su token (encabezado Authorization: Bearer <token>) y deja su id en
-// req.usuarioId. Un token ausente, inexistente o vencido responde 401 (el vencido se borra).
+// Verifica la firma JWT y la sesión persistida antes de identificar al jugador.
 import { buscarUsuarioId } from '../models/sesiones.js';
+import { verificarSesion } from '../services/jwt.js';
 import { fallar } from './ErrorApi.js';
 
 export function leerToken(req) {
-  const [tipo, token] = (req.get('Authorization') || '').split(' ');
-  return tipo === 'Bearer' && token ? token : null;
+  return /^Bearer +([^\s]+)$/i.exec(req.get('Authorization') || '')?.[1] ?? null;
 }
 
 export async function requiereSesion(req, res, next) {
   const token = leerToken(req);
   if (!token) fallar(401, 'Inicia sesión para continuar.');
-  const usuarioId = await buscarUsuarioId(token);
-  if (!usuarioId) fallar(401, 'Tu sesión venció o no es válida. Inicia sesión de nuevo.');
-  req.usuarioId = usuarioId;
+  const sesion = verificarSesion(token);
+  if (!sesion || await buscarUsuarioId(sesion.idSesion) !== sesion.usuarioId) {
+    fallar(401, 'Tu sesión venció o no es válida. Inicia sesión de nuevo.');
+  }
+  req.usuarioId = sesion.usuarioId;
   next();
 }

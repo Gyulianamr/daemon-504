@@ -2,6 +2,7 @@
 // Ningún otro archivo usa process.env directamente: así las claves nunca quedan escritas en el código.
 import 'dotenv/config';
 import { readFileSync } from 'node:fs';
+import { randomBytes } from 'node:crypto';
 
 const PUERTO_POR_DEFECTO = 3000;
 const ORIGEN_POR_DEFECTO = 'http://localhost:5173';
@@ -19,6 +20,12 @@ function entero(valor, porDefecto) {
 const databaseUrl = process.env.DATABASE_URL ?? '';
 const ssl = process.env.DB_SSL === 'true';
 const produccion = process.env.NODE_ENV === 'production';
+const secretoJwt = process.env.JWT_SECRET;
+
+if ((produccion || secretoJwt !== undefined)
+    && (!/^[a-f0-9]{64}$/i.test(secretoJwt ?? '') || new Set(secretoJwt.toLowerCase()).size < 8)) {
+  throw new Error('JWT_SECRET debe contener 32 bytes aleatorios en hexadecimal (64 caracteres).');
+}
 
 if (produccion) {
   if (!ssl) throw new Error('En producción, configura DB_SSL=true.');
@@ -50,6 +57,7 @@ export const config = {
     ssl: sslOpciones,
   },
   corsOrigen: process.env.CORS_ORIGEN || ORIGEN_POR_DEFECTO,
+  jwtSecret: secretoJwt ? Buffer.from(secretoJwt, 'hex') : randomBytes(32),
   sesionDias: entero(process.env.SESION_DIAS, SESION_DIAS_POR_DEFECTO),
   limiteAcceso: entero(process.env.LIMITE_ACCESO, LIMITE_ACCESO_POR_DEFECTO),
   apiExterna: {
