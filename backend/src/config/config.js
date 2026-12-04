@@ -1,6 +1,7 @@
 // Lee la configuración desde backend/.env (o desde las variables del sistema) y la expone en un solo objeto.
 // Ningún otro archivo usa process.env directamente: así las claves nunca quedan escritas en el código.
 import 'dotenv/config';
+import { readFileSync } from 'node:fs';
 
 const PUERTO_POR_DEFECTO = 3000;
 const ORIGEN_POR_DEFECTO = 'http://localhost:5173';
@@ -15,11 +16,38 @@ function entero(valor, porDefecto) {
   return Number.isInteger(numero) && numero > 0 ? numero : porDefecto;
 }
 
+const databaseUrl = process.env.DATABASE_URL ?? '';
+const ssl = process.env.DB_SSL === 'true';
+const produccion = process.env.NODE_ENV === 'production';
+
+if (produccion) {
+  if (!ssl) throw new Error('En producción, configura DB_SSL=true.');
+  let url;
+  try {
+    url = new URL(databaseUrl);
+  } catch {
+    throw new Error('DATABASE_URL debe contener una URL válida de PostgreSQL.');
+  }
+  if (!['postgres:', 'postgresql:'].includes(url.protocol)) {
+    throw new Error('DATABASE_URL debe contener una URL válida de PostgreSQL.');
+  }
+  const reemplazaTLS = [...url.searchParams.keys()].some(
+    (parametro) => /^ssl|^uselibpqcompat$/i.test(parametro),
+  );
+  if (reemplazaTLS) throw new Error('Configura TLS con DB_SSL y DB_SSL_CA_FILE, sin parámetros SSL en DATABASE_URL.');
+}
+
+const caFile = process.env.DB_SSL_CA_FILE;
+const sslOpciones = ssl ? {
+  rejectUnauthorized: produccion || Boolean(caFile),
+  ...(caFile && { ca: readFileSync(caFile, 'utf8') }),
+} : false;
+
 export const config = {
   puerto: Number(process.env.PORT) || PUERTO_POR_DEFECTO,
   baseDatos: {
-    url: process.env.DATABASE_URL ?? '',
-    ssl: process.env.DB_SSL === 'true',
+    url: databaseUrl,
+    ssl: sslOpciones,
   },
   corsOrigen: process.env.CORS_ORIGEN || ORIGEN_POR_DEFECTO,
   sesionDias: entero(process.env.SESION_DIAS, SESION_DIAS_POR_DEFECTO),

@@ -11,6 +11,6 @@ if (!config.baseDatos.url) {
 export const sequelize = new Sequelize(config.baseDatos.url, {
   dialect: 'postgres',
   logging: false,
-  dialectOptions: config.baseDatos.ssl ? { ssl: { require: true, rejectUnauthorized: false } } : {},
+  dialectOptions: config.baseDatos.ssl ? { ssl: { require: true, ...config.baseDatos.ssl } } : {},
   pool: { max: 2, min: 0, idle: 10000 },
 });

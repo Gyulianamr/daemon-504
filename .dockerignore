@@ -1,0 +1,14 @@
+**
+!Dockerfile
+!backend/
+!backend/package.json
+!backend/package-lock.json
+!backend/src/
+!backend/src/**
+!kong/
+!kong/render-entrypoint.sh
+!kong/render.yml.plantilla
+**/.env
+**/.env.*
+**/*.pem
+**/*.key
