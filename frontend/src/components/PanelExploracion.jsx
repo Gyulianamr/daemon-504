@@ -10,7 +10,7 @@ import IconoPixel from './IconoPixel.jsx';
 import ImagenCriatura from './ImagenCriatura.jsx';
 import '../css/panel-exploracion.css';
 
-const MAXIMO_HISTORIAL = 10;
+const MAXIMO_HISTORIAL = 3;
 
 const RECOMENDACIONES_GUARDIAN = {
   g1: {
@@ -68,6 +68,7 @@ export default function PanelExploracion({
   errorCatalogo,
   deshabilitado,
   combatePendiente = false,
+  encuentroNuevo = false,
   alExplorar,
   alError,
   alDesafiar,
@@ -87,13 +88,18 @@ export default function PanelExploracion({
   const fichaGuardian = tipoDesafio && obtenerFichaGuardian(catalogo, rivalPreparacion);
   const botonContinuar = useRef(null);
   const estabaPendiente = useRef(combatePendiente);
+  const dialogoGuardian = useRef(null);
 
-  // Si la exploración termina en un combate, el foco pasa a «Continuar combate»: con teclado
+  // Si la exploración termina en un combate, el foco pasa a su comando: con teclado
   // el botón Explorar queda deshabilitado y el foco se perdería.
   useEffect(() => {
     if (combatePendiente && !estabaPendiente.current) botonContinuar.current?.focus();
     estabaPendiente.current = combatePendiente;
   }, [combatePendiente]);
+
+  useEffect(() => {
+    if (tipoDesafio) dialogoGuardian.current?.showModal();
+  }, [tipoDesafio]);
 
   async function alPulsarExplorar() {
     if (cargando) return;
@@ -160,33 +166,31 @@ export default function PanelExploracion({
   return (
     <>
       <section className="ventana ventana--dialogo rpgui-container framed-grey" aria-label="Diálogo" aria-live="polite">
-        <p className="dialogo__texto">{zona.descripcion}</p>
-
-        {resultado && (
-          <div className={`dialogo__resultado dialogo__resultado--${resultado.tipo}`}>
-            <p className="dialogo__mensaje">{resultado.texto}</p>
-            {resultado.tipo === 'criatura' && (
-              <button type="button" className="dialogo__accion rpgui-button" onClick={() => navegar('/combate')}>
-                Ir al combate
-              </button>
-            )}
-          </div>
-        )}
+        <div className="dialogo__lectura">
+          <p className="dialogo__texto">{zona.descripcion}</p>
+          {resultado && (
+            <div className={`dialogo__resultado dialogo__resultado--${resultado.tipo}`}>
+              <p className="dialogo__mensaje">{resultado.texto}</p>
+            </div>
+          )}
+        </div>
 
         {historial.length > 0 && (
-          <>
-            <h3 className="dialogo__titulo">Últimos resultados</h3>
-            <ul className="dialogo__historial">
+          <details className="dialogo__memoria">
+            <summary>Últimos resultados</summary>
+            <ul className="dialogo__historial" tabIndex={0} aria-label="Últimos tres resultados">
               {historial.map((texto, indice) => (
                 <li key={indice} className="dialogo__item">{texto}</li>
               ))}
             </ul>
-          </>
+          </details>
         )}
       </section>
 
       {tipoDesafio && (
-        <section className="ventana seleccion-equipo" aria-labelledby="seleccion-equipo-titulo">
+        <dialog className="seleccion-equipo" ref={dialogoGuardian} aria-labelledby="seleccion-equipo-titulo"
+          onClose={() => setTipoDesafio(null)} onCancel={(evento) => { if (cargando) evento.preventDefault(); }}>
+          <section className="seleccion-equipo__panel rpgui-container framed-golden">
           <h3 id="seleccion-equipo-titulo" className="ventana__titulo">
             {tipoDesafio === 'final' ? 'Preparar el desafío final' : 'Preparar combate contra el guardián'}
           </h3>
@@ -195,9 +199,7 @@ export default function PanelExploracion({
             fichaGuardian ? (
               <aside className="preparacion-guardian" aria-label="Información para preparar el combate">
                 <div className="preparacion-guardian__encabezado">
-                  {tipoDesafio === 'final' && (
-                    <ImagenCriatura id={fichaGuardian.criatura.id} nombre={fichaGuardian.criatura.nombre} />
-                  )}
+                  <ImagenCriatura id={fichaGuardian.criatura.id} nombre={fichaGuardian.criatura.nombre} />
                   <h4 className="preparacion-guardian__titulo">{fichaGuardian.criatura.nombre}</h4>
                 </div>
                 <dl className="preparacion-guardian__datos">
@@ -270,9 +272,9 @@ export default function PanelExploracion({
                     disabled={criatura.vida <= 0 || (!seleccionada && idsSeleccionados.length >= 3)}
                     onChange={(evento) => cambiarSeleccion(criatura.id, evento.target.checked)}
                   />
-                  <span>
-                    {criatura.nombre} · Nv {criatura.nivel} · HP {criatura.vida}/{criatura.vidaMax}
-                    {criatura.vida <= 0 ? ' · Fuera de combate' : ''}
+                  <ImagenCriatura id={criatura.criaturaId} nombre={criatura.especie ?? criatura.nombre} />
+                  <span><strong>{criatura.nombre}</strong><span>Nv {criatura.nivel} · HP {criatura.vida}/{criatura.vidaMax}</span>
+                    {criatura.vida <= 0 && <span>Fuera de combate</span>}
                   </span>
                 </label>
               );
@@ -282,7 +284,7 @@ export default function PanelExploracion({
             <p role="status">No tienes criaturas activas disponibles para combatir.</p>
           )}
           <div className="seleccion-equipo__acciones">
-            <button type="button" className="dialogo__accion" disabled={cargando} onClick={() => setTipoDesafio(null)}>
+            <button type="button" className="dialogo__accion" disabled={cargando} onClick={() => dialogoGuardian.current.close()}>
               Cancelar
             </button>
             <button
@@ -299,7 +301,8 @@ export default function PanelExploracion({
               {cargando ? 'Iniciando…' : 'Iniciar combate'}
             </button>
           </div>
-        </section>
+          </section>
+        </dialog>
       )}
 
       <nav className="ventana ventana--comandos rpgui-container framed-grey" aria-label="Comandos">
@@ -313,8 +316,8 @@ export default function PanelExploracion({
                 className="comando comando--urgente rpgui-button"
                 onClick={() => navegar('/combate')}
               >
-                <IconoPixel nombre="alerta" />
-                <span className="comando__texto">Continuar combate</span>
+                <IconoPixel nombre={encuentroNuevo ? 'espada' : 'alerta'} />
+                <span className="comando__texto">{encuentroNuevo ? 'Iniciar combate' : 'Continuar combate'}</span>
               </button>
             </li>
           )}
@@ -371,7 +374,7 @@ export default function PanelExploracion({
 
           {zona.tieneTienda && (
             <li>
-              <button type="button" className="comando rpgui-button" onClick={() => navegar('/tienda')}>
+              <button type="button" className="comando comando--tienda rpgui-button" onClick={() => navegar('/tienda')}>
                 <IconoPixel nombre="tienda" />
                 <span className="comando__texto">Ir a la tienda</span>
               </button>

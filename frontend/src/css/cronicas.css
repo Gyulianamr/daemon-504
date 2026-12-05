@@ -1,0 +1,110 @@
+.cronicas, .prologo, .epilogo {
+  --cronicas-oro: #edca87;
+  --cronicas-marco: #705682;
+  --cronicas-tinta: #faecd7;
+  color: var(--cronicas-tinta);
+}
+.cronicas {
+  min-height: 100vh;
+  padding: clamp(12px, 4vw, 56px) clamp(10px, 5vw, 80px) 84px;
+  background: radial-gradient(ellipse at top, #352042, #100c18 64%);
+}
+.cronicas__cabecera, .cronicas__libro { max-width: 1240px; margin-inline: auto; }
+.cronicas__cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.cronicas__cabecera p, .prologo__escena, .epilogo__marca { color: #acdfd6; }
+.cronicas h1, .cronicas h2, .cronicas h3, .prologo h1, .epilogo h2 { color: var(--cronicas-oro); }
+.cronicas h1 { font-size: clamp(1.1rem, 3vw, 2rem); }
+.con-rpgui .cronicas__libro.rpgui-container, .con-rpgui .prologo__relato.rpgui-container {
+  position: relative;
+  background: #20152cf2;
+}
+.cronicas__libro { padding: clamp(8px, 2vw, 24px); }
+.cronicas__indice { display: flex; flex-wrap: wrap; gap: 6px; }
+.cronicas button, .cronicas__cabecera a {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--cronicas-marco);
+  background: #130e1e;
+  color: var(--cronicas-tinta);
+  font: inherit;
+  cursor: pointer;
+}
+.cronicas__cabecera a { display: inline-flex; align-items: center; }
+.cronicas button[aria-pressed=true] { border-color: var(--cronicas-oro); color: var(--cronicas-oro); background: #382641; }
+.cronicas :is(button, a, summary):focus-visible, .prologo h1:focus-visible { outline: 2px solid #a6ecd9; outline-offset: 2px; }
+.cronicas__pagina { margin-top: 14px; min-height: 300px; border-top: 1px solid var(--cronicas-marco); padding-top: 16px; }
+.cronicas__historia { display: grid; grid-template-columns: minmax(180px, .44fr) minmax(0, 1fr); gap: clamp(12px, 4vw, 52px); }
+.cronicas__capitulos, .cronicas__rejilla { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.cronicas__capitulos { align-content: start; }
+.cronicas__capitulos button { width: 100%; text-align: left; }
+.cronicas__historia article { max-width: 66ch; }
+.cronicas__historia article p, .prologo__relato p, .epilogo p { margin-block: 0 8px; line-height: 1.55; }
+.cronicas__rejilla { grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr)); align-items: start; }
+.cronicas__rejilla li { min-width: 0; background: #15101f; border: 1px solid var(--cronicas-marco); padding: 10px; }
+.cronicas__rejilla li p { margin-block: 6px 0; }
+.cronicas__rejilla li span, .cronicas__estadisticas { color: #b0e4d8; }
+.cronicas__bestiario summary {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  text-align: center;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.cronicas__bestiario summary::after { content: '+'; color: var(--cronicas-oro); }
+.cronicas__bestiario details[open] summary::after { content: '−'; }
+.cronicas__guardianes li { text-align: center; }
+.cronicas__bestiario .imagen-criatura, .cronicas__guardianes .imagen-criatura { width: min(100%, 130px); margin-inline: auto; }
+.cronicas__regiones { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+.cronicas__regiones img { display: block; width: 100%; height: auto; margin-bottom: 10px; }
+.cronicas__sello { display: block; margin: 0 auto 6px; }
+.cronicas__guardianes .cronicas__guardian-final { border-color: var(--cronicas-oro); }
+.prologo { position: relative; isolation: isolate; min-height: 100svh; display: grid; align-content: end; padding: clamp(16px, 5vw, 64px) clamp(10px, 5vw, 64px) 80px; }
+.prologo__fondo { position: absolute; z-index: -1; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.prologo__relato { width: min(100%, 740px); margin-inline: auto; padding: clamp(12px, 3vw, 30px); }
+.prologo__mandos { display: flex; flex-wrap: wrap; gap: 6px; }
+.prologo__mandos .boton { min-height: 44px; }
+.epilogo { padding: clamp(9px, 2vw, 20px); border: 1px solid var(--cronicas-oro); background: radial-gradient(ellipse at top, #32203e, #16101d); }
+.batalla .epilogo { max-width: 70ch; }
+@media (max-width: 650px) {
+  .cronicas__historia { grid-template-columns: minmax(0, 1fr); }
+  .cronicas__capitulos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cronicas__capitulos button { height: 100%; }
+  .cronicas__indice { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cronicas__bestiario { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.cronicas__historia { gap: 0; }
+.cronicas__historia article, .cronicas__capitulos {
+  padding: clamp(12px, 2vw, 34px);
+  border: 1px solid #937044;
+  box-shadow: inset 0 0 26px #211221;
+}
+.cronicas__historia article {
+  max-width: none;
+  background: radial-gradient(ellipse at 70% 40%, #42304c, #2b1d35 75%);
+}
+.cronicas__historia article p { max-width: 65ch; }
+.cronicas__capitulos {
+  background: linear-gradient(90deg,#342540,#463047 84%,#211625);
+}
+.cronicas__historia article h2 { margin-bottom: 12px; }
+@media (min-width: 769px) {
+  .cronicas__historia { position: relative; grid-template-columns: minmax(200px, .42fr) minmax(0, 1fr); }
+  .cronicas__capitulos { border-radius: 22px 2px 5px 16px; }
+  .cronicas__historia article { border-radius: 2px 22px 16px 5px; border-inline-start: 4px double #b78a56; }
+}
+@media (max-width: 768px) {
+  .cronicas__historia { grid-template-columns: minmax(0, 1fr); background: #342540; border: 1px solid #937044; }
+  .cronicas__historia article, .cronicas__capitulos { border: 0; border-radius: 0; box-shadow: none; background: none; }
+  .cronicas__historia article { border-top: 1px solid #937044; }
+}
+
+.cronicas__indice button { font: 400 .62rem/1.65 var(--fuente-rpg, var(--fuente)); }

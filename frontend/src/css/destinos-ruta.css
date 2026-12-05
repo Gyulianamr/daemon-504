@@ -136,14 +136,6 @@
   text-transform: uppercase;
 }
 
-.mision__zona {
-  margin: 0;
-  color: var(--color-principal);
-  font-size: var(--texto-lg);
-  font-weight: 700;
-  text-shadow: 2px 2px 0 #000;
-}
-
 .mision__texto {
   margin: 0;
 }

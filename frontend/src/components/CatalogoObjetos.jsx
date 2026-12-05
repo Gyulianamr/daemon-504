@@ -23,7 +23,7 @@ export default function CatalogoObjetos({ inventario }) {
   if (error) return <Mensaje tipo="error">{error.message}</Mensaje>;
 
   return (
-    <div className="rejilla rejilla--2">
+    <div className="rejilla rejilla--3 bolsa__catalogo">
       {datos.map((objeto) => {
         const tiene = inventario.find((o) => o.id === objeto.id)?.cantidad ?? 0;
         return (
@@ -36,7 +36,7 @@ export default function CatalogoObjetos({ inventario }) {
               {objeto.vendidoEn.length > 0 && <li>Se vende en: {objeto.vendidoEn.map((z) => z.zonaNombre).join(', ')}.</li>}
             </ul>
             <p className={tiene > 0 ? 'catalogo__tienes' : 'catalogo__no-tienes'}>
-              {tiene > 0 ? `Tienes ${tiene}` : 'Aún no lo tienes'}
+              {tiene > 0 ? `Tienes ${tiene}` : 'Sin existencias'}
             </p>
           </Tarjeta>
         );

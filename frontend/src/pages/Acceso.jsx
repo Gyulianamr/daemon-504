@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import IconoPixel from '../components/IconoPixel.jsx';
 import Mensaje from '../components/Mensaje.jsx';
 import { useSesion } from '../js/sesion/SesionContext.jsx';
@@ -131,6 +131,10 @@ export default function Acceso() {
           </button>
         </p>
       </section>
+      <Link className="acceso__cronicas" to="/cronicas" state={{ origen: { pathname: '/' } }}>
+        <span className="acceso__libro" aria-hidden="true"><IconoPixel nombre="pergamino" tamano={24} /></span>
+        <span>Crónicas del Umbral</span>
+      </Link>
     </main>
   );
 }

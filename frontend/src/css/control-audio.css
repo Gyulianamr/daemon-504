@@ -83,3 +83,17 @@
   font-size: 12px;
   color: #b9afd6;
 }
+
+@media (max-width: 767px) {
+  body:has(.layout .hud) .control-audio {
+    position: absolute;
+    inset: 7px 8px auto auto;
+  }
+
+  body:has(.layout .hud) .control-audio__panel {
+    inset: 52px 0 auto auto;
+    max-height: calc(100dvh - 70px);
+    overflow-y: auto;
+    overscroll-behavior: none;
+  }
+}

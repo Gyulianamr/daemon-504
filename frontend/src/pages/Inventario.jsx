@@ -8,7 +8,6 @@ import {
 import { listarEquipo } from '../js/servicios/equipo.js';
 import { useCargar } from '../js/utils/useCargar.js';
 
-import Tarjeta from '../components/Tarjeta.jsx';
 import Boton from '../components/Boton.jsx';
 import Mensaje from '../components/Mensaje.jsx';
 import Cargando from '../components/Cargando.jsx';
@@ -27,6 +26,7 @@ const cargarTodo = async () => ({
 export default function Inventario() {
   const { datos, cargando, error, recargar } = useCargar(cargarTodo);
 
+  const [objetoId, setObjetoId] = useState(null);
   const [criaturaId, setCriaturaId] = useState('');
   const [aviso, setAviso] = useState(null);
   const [ocupado, setOcupado] = useState(false);
@@ -74,14 +74,17 @@ export default function Inventario() {
     }
   }
 
-  return (
-    <div className="pila">
-      <h1>Inventario</h1>
+  const objeto = datos.objetos.find((item) => item.id === objetoId) ?? datos.objetos[0];
 
-      <div className="pestanas">
-        <Boton pequeno variante={pestana === 'mis' ? 'principal' : 'secundario'} onClick={() => setPestana('mis')}>Mis objetos</Boton>
-        <Boton pequeno variante={pestana === 'catalogo' ? 'principal' : 'secundario'} onClick={() => setPestana('catalogo')}>Catálogo</Boton>
-      </div>
+  return (
+    <div className="pila bolsa">
+      <header className="bolsa__cabecera">
+        <h1>Inventario</h1>
+        <div className="pestanas" role="group" aria-label="Vista del inventario">
+          <Boton pequeno aria-pressed={pestana === 'mis'} variante={pestana === 'mis' ? 'principal' : 'secundario'} onClick={() => setPestana('mis')}>Mis objetos</Boton>
+          <Boton pequeno aria-pressed={pestana === 'catalogo'} variante={pestana === 'catalogo' ? 'principal' : 'secundario'} onClick={() => setPestana('catalogo')}>Catálogo</Boton>
+        </div>
+      </header>
 
       <Mensaje
         tipo={aviso?.tipo}
@@ -91,79 +94,58 @@ export default function Inventario() {
       </Mensaje>
 
       {pestana === 'mis' && (
-      <div className="inventario">
-        {/* Lista de objetos disponibles */}
-        <div className="rejilla rejilla--2">
-          {datos.objetos.length === 0 && (
-            <p className="texto-suave">
-              Tu inventario está vacío.
-            </p>
-          )}
-
-          {datos.objetos.map((objeto) => (
-            <Tarjeta key={objeto.id}>
-              <div className="inventario__fila">
-                <div className="objeto-fila">
-                  <ImagenObjeto id={objeto.id} />
-                  <div>
-                  <h3 className="inventario__nombre">
-                    {objeto.nombre}
-                  </h3>
-
-                  <p className="texto-suave">
-                    {objeto.descripcion}
-                  </p>
-                  </div>
-                </div>
-
-                <span className="inventario__cantidad">
-                  ×{objeto.cantidad}
-                </span>
-              </div>
-
-              {objeto.tipo === 'curacion' && (
-                <Boton
-                  pequeno
-                  onClick={() => usar(objeto.id)}
-                  disabled={ocupado || !criaturaId}
+        <div className="bolsa__distribucion rpgui-container framed-grey">
+          <section className="bolsa__contenido" aria-labelledby="bolsa-titulo">
+            <h2 id="bolsa-titulo">Bolsa</h2>
+            <div className="bolsa__ranuras" role="group" aria-label="Objetos disponibles">
+              {datos.objetos.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  className="bolsa__ranura"
+                  aria-pressed={objeto?.id === item.id}
+                  onClick={() => setObjetoId(item.id)}
                 >
-                  Usar
-                </Boton>
-              )}
-            </Tarjeta>
-          ))}
-        </div>
-
-        {/* Selección de la criatura que recibirá el objeto */}
-        <Tarjeta titulo="Usar en">
-          <div className="campo">
-            <label htmlFor="criatura">
-              Criatura del equipo
-            </label>
-
-            <select
-              id="criatura"
-              value={criaturaId}
-              onChange={(e) => setCriaturaId(e.target.value)}
-            >
-              <option value="">Elige…</option>
-
-              {datos.equipo.map((criatura) => (
-                <option
-                  key={criatura.id}
-                  value={criatura.id}
-                >
-                  {criatura.nombre} · {criatura.vida}/{criatura.vidaMax} HP
-                </option>
+                  <ImagenObjeto id={item.id} />
+                  <strong>{item.nombre}</strong>
+                  <span>×{item.cantidad}</span>
+                </button>
               ))}
-            </select>
-          </div>
+            </div>
+            {!objeto && <p className="texto-suave">Tu inventario está vacío.</p>}
+          </section>
 
-          <p className="texto-suave">
-            Las esferas de captura se usan durante un combate.
-          </p>
-        </Tarjeta>
-      </div>
+          {objeto && (
+            <section className="bolsa__detalle" aria-labelledby="objeto-titulo">
+              <div className="bolsa__vitrina" aria-hidden="true">
+                <ImagenObjeto id={objeto.id} tamano="lg" />
+              </div>
+              <div className="bolsa__ficha">
+                <h2 id="objeto-titulo">{objeto.nombre}</h2>
+                <p className="bolsa__existencias">{objeto.cantidad > 0 ? 'Disponible' : 'Agotado'} <strong>×{objeto.cantidad}</strong></p>
+                <p>{objeto.descripcion}</p>
+                {objeto.tipo === 'curacion' ? (
+                  <>
+                    <div className="campo">
+                      <label htmlFor="criatura">Usar en una criatura del equipo</label>
+                      <select id="criatura" value={criaturaId} onChange={(e) => setCriaturaId(e.target.value)}>
+                        <option value="">Elige…</option>
+                        {datos.equipo.map((criatura) => (
+                          <option key={criatura.id} value={criatura.id}>
+                            {criatura.nombre} · {criatura.vida}/{criatura.vidaMax} HP
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <Boton onClick={() => usar(objeto.id)} disabled={ocupado || !criaturaId || !objeto.cantidad}>
+                      Usar
+                    </Boton>
+                  </>
+                ) : <p className="texto-suave">Se usa durante un combate para intentar capturar una criatura.</p>}
+              </div>
+            </section>
+          )}
+        </div>
       )}
 
       {pestana === 'catalogo' && <CatalogoObjetos inventario={datos.objetos} />}

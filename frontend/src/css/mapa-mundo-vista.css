@@ -367,3 +367,11 @@
     margin-inline: 0;
   }
 }
+
+.atlas .mapa-vista__marco { border-color:#342641; box-shadow:0 0 0 1px #bd955b,0 10px 28px #050309aa; }
+.atlas .mapa-vista__panel .tarjeta.rpgui-container { background:#181025; }
+.atlas .leyenda-mapa { padding:8px; background:#171021; border-bottom:1px solid #4d395e; }
+
+@media (max-width: 480px) {
+  :is(.atlas, .cronica) .mapa-vista__svg { --escala-nombre: 1.45; }
+}

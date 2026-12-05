@@ -220,3 +220,50 @@
 .con-rpgui .acceso.tarjeta.rpgui-container {
   padding: var(--espacio-3) var(--espacio-3);
 }
+
+.con-rpgui .acceso-pagina {
+  background: linear-gradient(90deg,#0d091559,#0d0915d1), url('/img/zonas/cueva.webp') center / cover no-repeat;
+}
+.con-rpgui .acceso-pagina::before, .con-rpgui .acceso-pagina::after { display:none; }
+.con-rpgui .acceso-pagina > .acceso.tarjeta.rpgui-container {
+  margin:0;
+  background:#130d20ed;
+  box-shadow:0 24px 75px #060412ad;
+}
+@media (min-width: 900px) { .con-rpgui .acceso-pagina { justify-items:end; align-items:center; padding-inline-end:clamp(32px,10vw,180px); } }
+@media (max-width: 390px) { .con-rpgui .acceso.tarjeta.rpgui-container { padding:18px; } }
+
+.con-rpgui .acceso-pagina { justify-items: center; align-content: center; gap: 14px; padding: 16px; }
+.con-rpgui .acceso-pagina > .acceso.tarjeta.rpgui-container {
+  width: min(100%, 370px);
+  padding: 14px 18px;
+}
+.acceso__formulario { gap: 10px; }
+.acceso__separador { margin-block: 8px; }
+.acceso-pagina > .acceso__cronicas {
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: fit-content;
+  padding: 6px 10px;
+  color: #f3d698;
+  background: #1b1126f5;
+  border: 1px solid #ac8650;
+  text-decoration: none;
+  font-size: .85rem;
+}
+.acceso__libro {
+  display: grid;
+  place-items: center;
+  width: 33px;
+  height: 42px;
+  border: 1px solid #e0ba77;
+  border-inline-start: 4px solid #9e7148;
+  background: linear-gradient(130deg,#59366d,#281833);
+  box-shadow: 2px 3px #e1c99b;
+}
+.acceso__cronicas:hover, .acceso__cronicas:focus-visible { outline: 2px solid #edca87; outline-offset: 3px; }
+@media (min-width: 1050px) {
+  .acceso-pagina > .acceso__cronicas { position: absolute; inset: auto clamp(18px, 5vw, 84px) clamp(18px, 6vh, 52px) auto; }
+}

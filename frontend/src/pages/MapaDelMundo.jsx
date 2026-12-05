@@ -61,7 +61,7 @@ export default function MapaDelMundo() {
   }
 
   return (
-    <div className="pila">
+    <div className="pila atlas">
       <div className="encabezado-pagina">
         <div>
           <h1>Mapa del mundo</h1>

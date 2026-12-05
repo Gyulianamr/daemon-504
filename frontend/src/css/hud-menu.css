@@ -1,6 +1,6 @@
 /* HUD y menú globales (fantasía oscura, 16 bits). Se usan en todas las pantallas internas (Layout).
    Móvil: HUD de dos filas arriba y barra de comandos fija abajo (--alto-menu).
-   Escritorio: HUD de placas y menú de comandos en una franja bajo el HUD. */
+   Escritorio: HUD de placas con acceso al menú desplegable. */
 
 :root {
   --alto-menu: calc(60px + env(safe-area-inset-bottom, 0px));
@@ -151,7 +151,7 @@
 
 .menu__lista {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   margin: 0;
   padding: 0;
   list-style: none;
@@ -203,46 +203,68 @@
 
 .menu__enlace--activo .icono-pixel { opacity: 1; }
 
+
+.hud__navegacion { display: none; }
+.menu-desplegable { position: relative; z-index: 5; }
+.menu-desplegable summary { list-style: none; }
+.menu-desplegable summary::-webkit-details-marker { display: none; }
+.menu-desplegable .menu {
+  position: absolute;
+  inset: calc(100% + 6px) 0 auto auto;
+  width: min(230px, calc(100vw - 24px));
+  min-height: 0;
+  max-height: min(350px, 60dvh);
+  padding: 5px;
+  overflow-y: auto;
+  overscroll-behavior: none;
+  border: 1px solid #765d92;
+  background: #171224;
+}
+.menu-desplegable .menu__lista { grid-template-columns: 1fr; gap: 2px; }
+.menu-desplegable .menu__enlace {
+  flex-direction: row;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 6px 9px;
+  min-height: 44px;
+  font: 400 .65rem/1.65 var(--fuente-rpg, var(--fuente));
+}
+.menu-desplegable .menu__texto { color: #f7ecd7; }
+
 @media (min-width: 768px) {
-  .menu {
-    position: static;
-    padding-bottom: 0;
-    min-height: 0;
-    background: #17132a;
-    border-top: 0;
-    border-bottom: 3px solid #2f2750;
+  .layout > .menu { display: none; }
+  .hud:has(.hud__navegacion) { position: relative; z-index: 3; }
+  .hud__navegacion { display: flex; align-items: center; gap: 5px; flex: none; }
+  .hud__comando {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    min-height: 38px;
+    padding: 4px 7px;
+    border: 1px solid #765d92;
+    background: #171224;
+    color: #f7ecd7;
+    font: 400 .58rem/1.65 var(--fuente-rpg, var(--fuente));
+    text-decoration: none;
+    cursor: pointer;
   }
-
-  .menu__lista {
-    display: flex;
-    max-width: var(--ancho-max);
-    margin: 0 auto;
-    padding: 0 var(--espacio-2);
-    gap: var(--espacio-1);
-  }
-
-  .menu__enlace {
-    flex-direction: row;
-    gap: 8px;
-    min-height: 48px;
-    padding: 0 var(--espacio-2);
-    font-size: var(--texto-sm);
-  }
-
-  .menu__enlace--activo {
-    box-shadow: inset 0 0 0 2px #6a5a28, inset 0 -4px 0 var(--color-principal);
-  }
+  .hud__comando:hover { border-color: #efd087; }
+  .hud__contenido:has(.hud__navegacion) .hud__placas { min-width: 0; }
+  .hud__contenido:has(.hud__navegacion) .hud__placa { min-width: 0; }
+  .hud__contenido:has(.hud__navegacion) .hud__placa--sellos { flex-shrink: 0; }
+  .hud__contenido:has(.hud__navegacion) .hud__placa--region { flex-basis: 7rem; }
+}
+@media (min-width: 768px) and (max-width: 1000px) {
+  .hud__contenido:has(.hud__navegacion) { gap: 4px; }
+  .hud__contenido:has(.hud__navegacion) .hud__placas { gap: 4px; }
+  .con-rpgui .hud__contenido:has(.hud__navegacion) .hud__titulo { font-size: .68rem; }
+  .hud__comando { font-size: .53rem; }
+}
+@media (max-width: 359px) {
+  .menu__texto { font-size: .55rem; }
 }
 
-/* ── Anchos intermedios (768–819 px) ──
-   Con el HUD y el menú en una sola fila, a 768 px el contenido pasaba de los 768 px
-   (Salir y el último comando quedaban fuera de la pantalla). En este rango se reducen solo los
-   espacios y el ancho mínimo de las placas; no se ocultan comandos ni se cambia el tamaño de letra
-   o de icono. Desde 820 px todo queda como estaba. */
-@media (min-width: 768px) and (max-width: 819px) {
-  .hud__contenido { gap: 4px; }
-  .hud__placas { gap: 4px; }
-  .hud__placa { min-width: 96px; }
-  .menu__lista { gap: 4px; }
-  .menu__enlace { padding: 0 12px; }
+@media (max-width: 767px) {
+  .hud__contenido { padding-inline-end: 58px; }
 }

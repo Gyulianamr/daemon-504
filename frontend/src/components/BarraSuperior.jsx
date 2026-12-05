@@ -5,13 +5,17 @@ import '../css/hud-menu.css';
 
 // HUD del juego: jugador, Bytes, región actual y sellos (ranuras). Los datos son los mismos de siempre
 // (personaje de la sesión); solo cambia cómo se presentan.
-export default function BarraSuperior() {
+export default function BarraSuperior({ children }) {
   const { personaje, cerrarSesion } = useSesion();
 
   if (!personaje) return null;
 
   const total = personaje.totalSellos;
-  const ranuras = Array.from({ length: total }, (_, i) => i < personaje.sellos);
+  // Los desafíos desbloquean los sellos g1 a g4 en orden.
+  const ranuras = Array.from({ length: total }, (_, i) => ({
+    id: `g${i + 1}`,
+    obtenido: i < personaje.sellos,
+  }));
 
   return (
     <header className="barra-superior hud" aria-label="Estado del jugador">
@@ -47,8 +51,8 @@ export default function BarraSuperior() {
             <dt className="hud__etiqueta">Sellos</dt>
             <dd className="hud__valor">
               <span className="hud__ranuras" role="img" aria-label={`${personaje.sellos} de ${total} sellos`}>
-                {ranuras.map((lleno, i) => (
-                  <IconoPixel key={i} nombre={lleno ? 'sello' : 'sello-vacio'} tamano={18} />
+                {ranuras.map(({ id, obtenido }) => (
+                  <IconoPixel key={id} nombre={obtenido ? id : 'sello-vacio'} tamano={22} />
                 ))}
               </span>
               <span className="hud__texto hud__numero" aria-hidden="true">
@@ -57,6 +61,8 @@ export default function BarraSuperior() {
             </dd>
           </div>
         </dl>
+
+        {children}
 
         <Boton variante="secundario" pequeno className="hud__salir" onClick={cerrarSesion}>
           Salir
