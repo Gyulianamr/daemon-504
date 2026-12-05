@@ -37,6 +37,7 @@ plugins:
         - Content-Type
         - Authorization
         - apikey
+      exposed_headers: [Retry-After]
       credentials: false
       preflight_continue: false
 
@@ -84,8 +85,8 @@ plugins:
   - name: rate-limiting
     consumer: cliente-alpha
     config:
-      minute: 60
-      hour: 1000
+      minute: 300
+      hour: 10000
       policy: local
       limit_by: consumer
       fault_tolerant: true

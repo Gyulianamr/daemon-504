@@ -6,6 +6,7 @@ const URL_API_DIRECTA = import.meta.env.VITE_API_URL_DIRECTA;
 const CLAVE_SESION = 'daemon504-sesion';
 export const EVENTO_SESION_VENCIDA = 'daemon504:sesion-vencida';
 let sesionVencidaNotificada = false;
+const lecturasEnCurso = new Map();
 
 const CLAVE_CLIENTE = import.meta.env.VITE_API_CLAVE; // clave de esta aplicación en el API Manager(Kong)
 
@@ -56,11 +57,24 @@ function esRutaPublicaSesion(ruta) {
   );
 }
 
-async function pedir(metodo, ruta, cuerpo) {
+function errorLimite(respuesta) {
+  const mensaje = 'El Umbral está saturado. Espera unos instantes antes de continuar tu aventura';
+  const valor = respuesta.headers.get('Retry-After');
+  if (!valor) return new ErrorJuego(429, mensaje);
+
+  const segundos = /^\d+$/.test(valor)
+    ? Number(valor)
+    : Math.max(0, Math.ceil((Date.parse(valor) - Date.now()) / 1000));
+  if (!Number.isSafeInteger(segundos) || segundos === 0) return new ErrorJuego(429, mensaje);
+
+  const unidad = segundos === 1 ? 'segundo' : 'segundos';
+  return new ErrorJuego(429, mensaje + '. Tiempo de espera: ' + segundos + ' ' + unidad + '.');
+}
+
+async function pedir(metodo, ruta, cuerpo, token = leerSesion()?.token) {
   const encabezados = { 'Content-Type': 'application/json' };
   if (CLAVE_CLIENTE) encabezados.apikey = CLAVE_CLIENTE;
-  const sesion = leerSesion();
-  if (sesion?.token) encabezados.Authorization = `Bearer ${sesion.token}`;
+  if (token) encabezados.Authorization = 'Bearer ' + token;
 
   let respuesta;
   try {
@@ -70,7 +84,7 @@ async function pedir(metodo, ruta, cuerpo) {
       body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
     });
   } catch {
-    if (!URL_API_DIRECTA || URL_API_DIRECTA === URL_API) {
+    if (metodo !== 'GET' || !URL_API_DIRECTA || URL_API_DIRECTA === URL_API) {
       throw new ErrorJuego(0, 'No se pudo conectar con el servidor. Revisa que la API esté encendida.');
     }
 
@@ -97,9 +111,7 @@ async function pedir(metodo, ruta, cuerpo) {
     if (errorClaveGateway) {
       throw new ErrorJuego(401, 'La clave de API falta o no es válida. Revisa VITE_API_CLAVE.');
     }
-    if (respuesta.status === 429) {
-      throw new ErrorJuego(429, 'Se alcanzó el límite de peticiones. Espera un momento e inténtalo de nuevo.');
-    }
+    if (respuesta.status === 429) throw errorLimite(respuesta);
 
     // Los 401 de acceso son credenciales incorrectas; los demás indican que se requiere acceso.
     if (respuesta.status === 401 && !esRutaPublicaSesion(ruta) && !sesionVencidaNotificada) {
@@ -112,9 +124,32 @@ async function pedir(metodo, ruta, cuerpo) {
   return datos;
 }
 
+function leer(ruta) {
+  const token = leerSesion()?.token;
+  const clave = JSON.stringify([token, ruta]);
+  const enCurso = lecturasEnCurso.get(clave);
+  if (enCurso) return enCurso;
+
+  const peticion = pedir('GET', ruta, undefined, token).finally(() => {
+    if (lecturasEnCurso.get(clave) === peticion) lecturasEnCurso.delete(clave);
+  });
+  lecturasEnCurso.set(clave, peticion);
+  return peticion;
+}
+
+async function escribir(metodo, ruta, cuerpo) {
+  lecturasEnCurso.clear();
+  try {
+    return await pedir(metodo, ruta, cuerpo);
+  } finally {
+    // Una recarga posterior a la escritura debe obtener datos nuevos.
+    lecturasEnCurso.clear();
+  }
+}
+
 export const api = {
-  get: (ruta) => pedir('GET', ruta),
-  post: (ruta, cuerpo) => pedir('POST', ruta, cuerpo),
-  patch: (ruta, cuerpo) => pedir('PATCH', ruta, cuerpo),
-  delete: (ruta) => pedir('DELETE', ruta),
+  get: leer,
+  post: (ruta, cuerpo) => escribir('POST', ruta, cuerpo),
+  patch: (ruta, cuerpo) => escribir('PATCH', ruta, cuerpo),
+  delete: (ruta) => escribir('DELETE', ruta),
 };

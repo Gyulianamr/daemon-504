@@ -14,6 +14,7 @@ services:
           origins: [__FRONTEND_ORIGIN__]
           methods: [GET, POST, PATCH, DELETE, OPTIONS]
           headers: [Content-Type, Authorization, apikey]
+          exposed_headers: [Retry-After]
           credentials: false
           preflight_continue: false
       - name: key-auth
@@ -26,8 +27,8 @@ services:
           run_on_preflight: false
       - name: rate-limiting
         config:
-          minute: 60
-          hour: 1000
+          minute: 300
+          hour: 10000
           policy: local
           limit_by: consumer
 
