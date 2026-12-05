@@ -12,6 +12,7 @@ import * as criaturasJugador from '../models/criaturasJugador.js';
 import * as inventario from '../models/inventario.js';
 import { obtenerCatalogo, buscarObjeto } from '../models/catalogo.js';
 import { vistaCriatura } from './equipo.js';
+import { vidaConCuraball } from './reglas.js';
 import { registrar } from './historial.js';
 import { fallar } from '../middleware/ErrorApi.js';
 
@@ -42,7 +43,7 @@ export const usarObjeto = (personajeId, objetoId, criaturaId) =>
     if (criatura.vida === 0) fallar(409, `${nombre} está debilitada: llévala al santuario.`);
     if (criatura.vida >= vidaMax) fallar(409, `${nombre} ya tiene la vida completa.`);
 
-    const vida = Math.min(vidaMax, criatura.vida + objeto.valor);
+    const vida = vidaConCuraball(criatura.vida, vidaMax);
     await inventario.gastar(db, personajeId, objetoId);
     await criaturasJugador.actualizar(db, criatura.id, { vida });
     await registrar(db, personajeId, 'CURACION', `Usaste ${objeto.nombre} en ${nombre}.`);

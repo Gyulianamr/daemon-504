@@ -137,5 +137,38 @@
       "Tu aventura ha alcanzado su culminación.",
       "Desde hoy, tu historia forma parte de las Crónicas del Umbral."
     ]
-  }
+  },
+  "manual": [
+    {
+      "titulo": "Turnos y daño",
+      "parrafos": [
+        "El combate se resuelve por turnos. Atacar reduce los HP del rival. Si el rival sigue en pie, responde. El daño combina ataque, defensa, ventaja de tipo y un factor aleatorio entre 0,85 y 1, con un mínimo de 1."
+      ]
+    },
+    {
+      "titulo": "Ventajas de tipo",
+      "parrafos": [
+        "Un ataque con ventaja inflige 1,5 veces el daño antes de redondear. Fuego vence a Planta; Agua, a Fuego y Roca; Planta, a Agua y Roca; Eléctrico, a Agua; Roca, a Fuego y Eléctrico; Sombra, a Eléctrico. Las demás combinaciones son neutrales."
+      ]
+    },
+    {
+      "titulo": "Experiencia",
+      "parrafos": [
+        "En una victoria, la criatura activa gana 10 EXP por nivel del rival. Cada 100 EXP sube un nivel y conserva el sobrante. Cada nivel da 3 HP máximos, 1 de ataque y 1 de defensa, y recupera únicamente el aumento del máximo de HP."
+      ]
+    },
+    {
+      "titulo": "Captura y huida",
+      "parrafos": [
+        "Debilitar a una criatura salvaje mejora la captura. La probabilidad usa sus HP restantes y la facilidad de la especie. MegaBall duplica la probabilidad de TamaBall antes del límite del 95 %. Un intento fallido consume la esfera y el rival responde. Huir también puede fallar."
+      ]
+    },
+    {
+      "titulo": "Curación y guardianes",
+      "parrafos": [
+        "CuraBall recupera 20 HP o el 35 % del máximo redondeado, lo que sea mayor, sin superar los HP faltantes. En combate consume el turno y el rival ataca. El santuario cura gratis, incluso a las criaturas debilitadas.",
+        "Para desafiar a un guardián, elige de una a tres criaturas del equipo en su orden actual. No puedes huir ni capturarlo. Los cuatro sellos abren el acceso al Custodio de la Grieta."
+      ]
+    }
+  ]
 }

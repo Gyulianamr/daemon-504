@@ -108,3 +108,7 @@
 }
 
 .cronicas__indice button { font: 400 .62rem/1.65 var(--fuente-rpg, var(--fuente)); }
+
+.cronicas__manual { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 8px; margin-top: 12px; }
+.cronicas__manual section { padding: 12px; border: 1px solid var(--cronicas-marco); background: #15101f; }
+.cronicas__manual p { margin-top: 6px; }

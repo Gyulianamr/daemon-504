@@ -147,6 +147,7 @@ export default function Combate() {
         setResumenFinal({
           retrato: respuesta.final === 'captura' ? encuentro.rival : encuentro.activa,
           premios: (respuesta.eventos ?? []).filter(({ tipo }) => tipo === 'bytes' || tipo === 'experiencia'),
+          niveles: (respuesta.eventos ?? []).filter(({ tipo, aumentos }) => tipo === 'nivel' && aumentos),
         });
         setAventuraCompletada(encuentro.esFinal && respuesta.final === 'victoria');
         animacion.liberar();
@@ -321,6 +322,16 @@ export default function Combate() {
                   </ul>
                 )}
               </>
+            )}
+            {resumenFinal?.niveles.length > 0 && (
+              <ul className="combate__premios" aria-label="Subidas de nivel">
+                {resumenFinal.niveles.map(({ nivel, aumentos, recuperado }) => (
+                  <li key={nivel}>
+                    Nivel {nivel} · +{aumentos.vidaMax} HP máx. · +{aumentos.ataque} ATQ · +{aumentos.defensa} DEF
+                    {recuperado > 0 && ` · Recuperó ${recuperado} HP`}
+                  </li>
+                ))}
+              </ul>
             )}
             <Link ref={volverRef} className="boton boton--principal rpgui-button golden" to="/exploracion">
               Volver a explorar

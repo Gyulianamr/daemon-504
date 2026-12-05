@@ -69,7 +69,7 @@ npm --prefix frontend ci
 ```
 
 1. Copia `backend/.env.example` a `backend/.env` y configura `DATABASE_URL` para tu base **local, vacía y aislada**. Configura `DB_SSL=false` si esa instancia local no usa TLS.
-2. Para una instalación nueva, verifica el destino de `DATABASE_URL` y ejecuta `npm --prefix backend run db:preparar`. **Este comando borra y recrea tablas. Úsalo solo en una base local aislada y vacía.** Para una base existente, aplica después de respaldo únicamente las migraciones pendientes, en orden: `001_seleccion_criaturas_guardian.sql` y `002_custodio_grieta.sql`.
+2. Para una instalación nueva, verifica el destino de `DATABASE_URL` y ejecuta `npm --prefix backend run db:preparar`. **Este comando borra y recrea tablas. Úsalo solo en una base local aislada y vacía.** Para una base existente, aplica después de respaldo únicamente las migraciones pendientes, en orden: `001_seleccion_criaturas_guardian.sql`, `002_custodio_grieta.sql` y `003_equilibrio_objetos.sql`. La última migración solo actualiza el catálogo de objetos. Reinicia Express después de aplicarla para renovar su caché.
 3. En una terminal, ejecuta `npm --prefix backend run dev`. Comprueba la API en `http://localhost:3000/api/salud`. El arranque sin recarga automática se realiza con `npm --prefix backend start`.
 4. Copia `frontend/.env.example` a `frontend/.env`. Para desarrollo directo, configura `VITE_API_URL=http://localhost:3000/api` y deja vacías `VITE_API_URL_DIRECTA` y `VITE_API_CLAVE`. Para usar Kong, sigue el apartado siguiente.
 5. En otra terminal, ejecuta `npm --prefix frontend run dev` y abre `http://localhost:5173`. Registra una cuenta y elige tu criatura inicial.
@@ -102,7 +102,7 @@ npm --prefix frontend run lint
 npm --prefix frontend run build
 ```
 
-El build genera `frontend/dist/`. Las pruebas unitarias se ejecutan desde la raíz con `node --test backend/pruebas/aventura-final.test.mjs backend/pruebas/seleccion-guardianes.test.mjs`. Las suites de JWT y Custodio requieren PostgreSQL aislado. Las peticiones manuales y las cuentas opcionales de prueba se describen en el [README del backend](backend/README.md).
+El build genera `frontend/dist/`. Las pruebas unitarias se ejecutan desde la raíz con `node --test backend/pruebas/aventura-final.test.mjs backend/pruebas/seleccion-guardianes.test.mjs`. Las suites de JWT y Custodio requieren PostgreSQL aislado. Para repetir la verificación de equilibrio, usa exclusivamente PostgreSQL aislado en `127.0.0.1:55463`, base `custodio_nuevo`, usuario `daemon_test` y `DB_SSL=false`. Define `EQUILIBRIO_PRUEBAS_AISLADAS=1` y ejecuta `node backend/pruebas/equilibrio-integracion.mjs`. La prueba modifica datos de esa instancia desechable. Las peticiones manuales y las cuentas opcionales de prueba se describen en el [README del backend](backend/README.md).
 
 La validación integral de la renovación usó Chrome, Express y PostgreSQL 16 en una instancia local aislada. Cubrió registro, acceso con JWT, prólogo, exploración, combate, captura, inventario, compra, Crónicas y el epílogo persistido. Se preparó el estado previo al desafío final en los datos de prueba. Las suites de Node registraron 21 pruebas aprobadas y una omitida, correspondiente a Kong. Después, se comprobó por separado que Kong rechazaba peticiones sin clave, aplicaba CORS y cuota con una clave válida y rechazaba una ruta protegida sin JWT.
 
