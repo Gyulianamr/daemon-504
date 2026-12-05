@@ -4,7 +4,7 @@ import '../css/escena.css';
 
 // Escena de la región actual: la ilustración es el escenario y la interfaz (placa, evento,
 // ventana de diálogo y comandos) va encima en escritorio y debajo en celular.
-export default function EscenaZona({ zona, combatePendiente = false, children }) {
+export default function EscenaZona({ zona, combatePendiente = false, mision, children }) {
   return (
     <section className="escena" aria-label={`Escena de ${zona.nombre}`}>
       <div
@@ -23,15 +23,18 @@ export default function EscenaZona({ zona, combatePendiente = false, children })
           </span>
         </header>
 
-        {combatePendiente && (
-          <div className="escena__evento" role="status">
-            <IconoPixel nombre="alerta" tamano={36} />
-            <div className="escena__evento-texto">
-              <strong>¡Combate pendiente!</strong>
-              <span>Termínalo antes de explorar o viajar.</span>
+        <div className="escena__estado">
+          {mision}
+          {combatePendiente && (
+            <div className="escena__evento" role="status">
+              <IconoPixel nombre="alerta" tamano={36} />
+              <div className="escena__evento-texto">
+                <strong>¡Combate pendiente!</strong>
+                <span>Termínalo antes de explorar o viajar.</span>
+              </div>
             </div>
-          </div>
-        )}
+          )}
+        </div>
 
         {children}
       </div>

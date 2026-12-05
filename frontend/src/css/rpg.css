@@ -4,6 +4,7 @@
    hace redefiniendo las variables de global.css, así todas las pantallas cambian a la vez. */
 
 .con-rpgui {
+  --fuente-rpg: 'Press Start 2P', var(--fuente);
   --color-fondo: #1b1726;
   --color-tarjeta: #2a2440;
   --color-principal: #f0c75e;
@@ -35,7 +36,7 @@
 .con-rpgui .dialogo__accion.rpgui-button,
 .con-rpgui .tarjeta-criatura__nivel,
 .con-rpgui .historial__tipo {
-  font-family: 'Press Start 2P', var(--fuente);
+  font-family: var(--fuente-rpg);
   letter-spacing: 0;
   line-height: 1.7;
 }
@@ -166,3 +167,15 @@
 .con-rpgui .barra-vida__relleno { display: none; }
 .con-rpgui .barra-vida__rpgui { display: block; margin: 0; }
 .con-rpgui .barra-vida__texto { color: #fff; text-shadow: 1px 1px 0 #000; }
+
+@media (max-width: 767px), (pointer: coarse) {
+  .con-rpgui .boton--pequeno.rpgui-button,
+  .con-rpgui .campo select,
+  .con-rpgui .tienda__cantidad,
+  .con-rpgui .acceso__ojo,
+  .con-rpgui .acceso__enlace {
+    min-height: 44px;
+  }
+
+  .con-rpgui .acceso__clave input { min-height: 48px; }
+}

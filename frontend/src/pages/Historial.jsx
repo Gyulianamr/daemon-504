@@ -28,7 +28,7 @@ export default function Historial() {
   if (!datos) return <Cargando />;
 
   return (
-    <div className="pila">
+    <div className="pila bitacora">
       <div className="encabezado-pagina">
         <h1>Historial</h1>
         <div className="campo historial__filtro">
@@ -45,9 +45,9 @@ export default function Historial() {
         {datos.eventos.length === 0 && <p className="texto-suave">No hay eventos registrados.</p>}
         <ul className="historial__lista">
           {datos.eventos.map((e) => (
-            <li key={e.id} className="historial__evento">
+            <li key={e.id} className="historial__evento" data-tipo={e.tipo}>
               <span className="historial__tipo">{e.tipo}</span>
-              <span className="texto-suave">{fecha(e.fecha)}</span>
+              <time className="texto-suave" dateTime={e.fecha}>{fecha(e.fecha)}</time>
               <span>{e.texto}</span>
             </li>
           ))}

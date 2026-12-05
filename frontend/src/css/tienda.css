@@ -39,3 +39,80 @@
 @media (min-width: 1024px) {
   .tienda { grid-template-columns: 2fr 1fr; }
 }
+
+.puesto {
+  min-height: min(74vh, 770px);
+  padding: clamp(12px, 3vw, 44px);
+  border: 1px solid #6d577f;
+  background: linear-gradient(90deg,#100c19ee,#100c1960), center / cover no-repeat;
+  image-rendering: pixelated;
+}
+.con-rpgui .puesto .tarjeta.rpgui-container { background: #16101cdb; min-width:0; }
+.puesto .tienda__objeto { grid-template-columns: minmax(0,1fr) auto auto; padding:8px; border-radius:0; }
+.puesto .tienda__objeto > div { grid-column:1/-1; }
+.puesto .tienda__cantidad { color:#f8e9d5; background:#211630; }
+.puesto .tienda__bytes { color:#f2d18b; }
+@media (min-width: 800px) {
+  .puesto .tienda__objeto { grid-template-columns:minmax(0,1fr) auto auto auto; }
+  .puesto .tienda__objeto > div { grid-column:auto; }
+}
+@media (max-width: 480px) {
+  .puesto { padding:8px; }
+  .puesto .tienda__objeto { padding:6px; gap:5px; }
+  .puesto .tienda__objeto .boton { min-width:0; }
+}
+
+.puesto:has(.tienda) {
+  background-image: linear-gradient(180deg,#100c1980,transparent 42%,#100c1969), url('/img/escenarios/tienda-magica.webp');
+}
+
+@media (min-width: 1024px) {
+  .layout:has(> .layout__contenido > .puesto) > .layout__contenido { max-width: 1560px; }
+  .puesto .tienda { margin-top: auto; align-items: end; }
+}
+
+.santuario { min-width: 0; }
+.con-rpgui .puesto .santuario .tarjeta.rpgui-container {
+  background: linear-gradient(165deg, #241734ee, #111d28f5);
+  border-color: #8cbdae;
+}
+.santuario .tarjeta__subtitulo { color: #afe4d9; }
+.santuario__altar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+  height: 114px;
+  background: radial-gradient(ellipse, #59dbc548, transparent 67%);
+}
+.santuario__altar::before,
+.santuario__altar::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  width: 118px;
+  height: 36px;
+  bottom: 9px;
+  border: 2px solid #8cdbc4;
+  border-radius: 50%;
+  background: #30465d;
+  box-shadow: 0 4px #201629, 0 0 14px #83eadd66;
+}
+.santuario__altar::after { width: 88px; height: 25px; bottom: 15px; border-color: #ceb77b; background: transparent; box-shadow: none; }
+.santuario__cristal {
+  width: 46px;
+  height: 68px;
+  margin-bottom: 14px;
+  clip-path: polygon(50% 0, 87% 25%, 100% 72%, 50% 100%, 0 72%, 13% 25%);
+  background: linear-gradient(102deg, #247482 22%, #70f0d1 23% 49%, #c9ffea 50% 68%, #468fa4 69%);
+}
+.santuario[data-estado=exito] .santuario__altar { background: radial-gradient(ellipse, #81ffe674, transparent 72%); }
+.santuario[data-estado=exito] .mensaje--exito { border-color: #80cbb4; background: #16342f; }
+@media (prefers-reduced-motion: no-preference) {
+  .santuario[data-estado=exito] .santuario__cristal {
+    animation: santuario-curacion 650ms ease-out;
+  }
+}
+@keyframes santuario-curacion {
+  35% { transform: translateY(-7px) scale(1.14); filter: brightness(1.6); }
+}

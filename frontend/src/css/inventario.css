@@ -1,30 +1,61 @@
-.inventario {
-  display: grid;
-  gap: var(--espacio-2);
-  grid-template-columns: 1fr;
-  align-items: start;
-}
-
-@media (min-width: 1024px) {
-  .inventario {
-    grid-template-columns: 2fr 1fr;
-  }
-}
-
-.inventario__fila {
+.bolsa__cabecera {
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  align-items: flex-start;
-  gap: var(--espacio-1);
+  flex-wrap: wrap;
+  gap: 10px;
 }
 
-.inventario__nombre {
-  font-size: var(--texto-md);
-  margin-bottom: 4px;
+.bolsa__distribucion.rpgui-container {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+  padding: clamp(10px, 2vw, 24px);
+  background: linear-gradient(135deg, #251a34, #151020);
 }
 
-.inventario__cantidad {
-  font-size: var(--texto-lg);
-  font-weight: 700;
-  color: var(--color-principal);
+.bolsa__contenido { min-width: 0; }
+.bolsa__contenido h2 { margin-bottom: 10px; }
+.bolsa__ranuras { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.bolsa__ranura {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 4px;
+  min-width: 0;
+  min-height: 90px;
+  padding: 6px;
+  overflow-wrap: anywhere;
+  font: inherit;
+  font-size: .8rem;
+  color: #f6e9cf;
+  background: radial-gradient(ellipse at top, #38274d, #130f1b 75%);
+  border: 1px solid #675479;
+  cursor: pointer;
+}
+.bolsa__ranura:hover, .bolsa__ranura[aria-pressed=true] { border-color: #e4bf79; box-shadow: inset 0 0 0 1px #e4bf79; }
+.bolsa__ranura span, .bolsa__existencias { color: #a7e5d8; }
+.bolsa .bolsa__ranura .imagen-objeto { --lado: 40px; border: 0; box-shadow: none; background: none; }
+.bolsa__detalle { display: grid; grid-template-columns: minmax(70px, .65fr) minmax(0, 1fr); gap: 10px; align-items: start; }
+.bolsa__ficha { min-width: 0; display: grid; align-content: center; gap: 8px; }
+.bolsa__ficha select { width: 100%; }
+.bolsa__ficha .boton { justify-self: start; max-width: 100%; }
+.bolsa__existencias { display: flex; gap: 8px; flex-wrap: wrap; font-size: .85rem; }
+.bolsa__vitrina {
+  display: grid;
+  place-items: center;
+  align-self: stretch;
+  min-height: 114px;
+  background: radial-gradient(ellipse, #51406a, #171121 70%);
+  border: 1px solid #594367;
+}
+.bolsa .bolsa__vitrina .imagen-objeto { --lado: clamp(66px, 15vw, 165px); max-width: 100%; border: 0; box-shadow: none; background: none; }
+.bolsa__catalogo .catalogo__no-tienes { color: #d7b1bc; }
+
+@media (min-width: 800px) {
+  .bolsa__distribucion.rpgui-container { grid-template-columns: minmax(185px, .8fr) minmax(0, 2.2fr); gap: 20px; }
+  .bolsa__ranuras { grid-template-columns: minmax(0, 1fr); }
+  .bolsa__ranura { grid-template-columns: 48px minmax(0, 1fr) auto; justify-items: start; align-items: center; min-height: 66px; padding: 8px; }
+  .bolsa__detalle { border-inline-start: 1px solid #6b5078; padding-inline-start: 20px; align-self: stretch; gap: 20px; }
 }

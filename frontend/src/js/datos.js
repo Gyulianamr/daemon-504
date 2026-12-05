@@ -3,10 +3,19 @@
 import { api } from './api.js';
 
 let datosCargados = null;
+let peticionCatalogo = null;
 
-export async function cargarDatos() {
-  if (!datosCargados) datosCargados = await api.get('/catalogo');
-  return datosCargados;
+export function cargarDatos() {
+  if (datosCargados) return Promise.resolve(datosCargados);
+
+  peticionCatalogo ??= api.get('/catalogo')
+    .then((datos) => {
+      datosCargados = datos;
+      return datos;
+    })
+    .finally(() => { peticionCatalogo = null; });
+
+  return peticionCatalogo;
 }
 
 export const buscarCriatura = (datos, id) => datos.criaturas.find((c) => c.id === id);

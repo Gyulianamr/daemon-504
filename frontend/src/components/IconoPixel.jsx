@@ -103,6 +103,10 @@ const IMAGENES = {
   alerta: '/vendor/rpgui/img/icons/exclamation.png',
   escudo: '/vendor/rpgui/img/icons/shield.png',
   pocion: '/vendor/rpgui/img/icons/potion-red.png',
+  g1: '/img/sellos/g1.webp',
+  g2: '/img/sellos/g2.webp',
+  g3: '/img/sellos/g3.webp',
+  g4: '/img/sellos/g4.webp',
 };
 
 export default function IconoPixel({ nombre, tamano = 24 }) {

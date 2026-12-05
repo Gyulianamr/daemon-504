@@ -1,4 +1,6 @@
 import { Routes, Route } from 'react-router-dom';
+import { lazy, Suspense } from 'react';
+import Cargando from './components/Cargando.jsx';
 import ControlAudio from './components/ControlAudio.jsx';
 import Layout from './components/Layout.jsx';
 import RutaProtegida from './components/RutaProtegida.jsx';
@@ -15,6 +17,8 @@ import Progreso from './pages/Progreso.jsx';
 import MapaDelMundo from './pages/MapaDelMundo.jsx';
 import useMusicaAmbiental from './hooks/useMusicaAmbiental.js';
 
+const Cronicas = lazy(() => import('./pages/Cronicas.jsx'));
+
 // Mapa de pantallas del juego. Las pantallas internas exigen sesión y personaje (RutaProtegida)
 // y comparten la barra superior y el menú (Layout).
 export default function App() {
@@ -23,6 +27,7 @@ export default function App() {
     <>
     <Routes>
       <Route path="/" element={<Acceso />} />
+      <Route path="/cronicas" element={<Suspense fallback={<Cargando pantalla />}><Cronicas /></Suspense>} />
       <Route path="/crear-personaje" element={<RutaProtegida requierePersonaje={false}><CrearPersonaje /></RutaProtegida>} />
       <Route element={<RutaProtegida><Layout /></RutaProtegida>}>
         <Route path="/exploracion" element={<Exploracion />} />

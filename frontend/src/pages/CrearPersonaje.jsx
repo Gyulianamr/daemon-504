@@ -4,6 +4,8 @@ import { crearPersonaje, INICIALES } from '../js/servicios/personaje.js';
 import { cargarDatos, buscarCriatura } from '../js/datos.js';
 import { useSesion } from '../js/sesion/SesionContext.jsx';
 import Boton from '../components/Boton.jsx';
+import Prologo from '../components/Prologo.jsx';
+import Cargando from '../components/Cargando.jsx';
 import ImagenCriatura from '../components/ImagenCriatura.jsx';
 import Mensaje from '../components/Mensaje.jsx';
 import '../css/crear-personaje.css';
@@ -17,6 +19,7 @@ export default function CrearPersonaje() {
   const [elegida, setElegida] = useState(null);
   const [error, setError] = useState('');
   const [enviando, setEnviando] = useState(false);
+  const [mostrarPrologo, setMostrarPrologo] = useState(false);
 
   useEffect(() => {
     cargarDatos()
@@ -32,12 +35,14 @@ export default function CrearPersonaje() {
     try {
       await crearPersonaje(nombre, elegida);
       await refrescar();
-      navegar('/exploracion');
+      setMostrarPrologo(true);
     } catch (err) {
       setError(err.message);
       setEnviando(false);
     }
   }
+
+  if (mostrarPrologo) return <Prologo alTerminar={() => navegar('/exploracion', { replace: true })} />;
 
   return (
     <main className="crear">
@@ -49,17 +54,18 @@ export default function CrearPersonaje() {
         <label htmlFor="nombre">Nombre del jugador</label>
         <input id="nombre" maxLength={20} value={nombre} onChange={(e) => setNombre(e.target.value)} />
       </div>
-      <div className="rejilla rejilla--3">
+      {!iniciales.length && !error && <Cargando />}
+      <div className="crear__formacion">
         {iniciales.map((c) => (
           <button
             key={c.id}
             type="button"
             className={`crear__opcion${elegida === c.id ? ' elegida' : ''}`}
             onClick={() => setElegida(c.id)}
+            data-tipo={c.tipo}
             aria-pressed={elegida === c.id}
           >
             <ImagenCriatura id={c.id} nombre={c.nombre} />
-            <span className="crear__simbolo">{c.tipo.toUpperCase()}</span>
             <strong className="crear__opcion-nombre">{c.nombre}</strong>
             <span className="crear__opcion-tipo">{c.tipo} · {c.rol}</span>
             <span className="texto-suave">{c.descripcion}</span>

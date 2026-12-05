@@ -4,6 +4,8 @@ RPG web de fantasía oscura, exploración, captura de criaturas y combate por tu
 
 [Juego público](https://daemon504-web.onrender.com) · [API pública](https://daemon504-api.onrender.com)
 
+Los enlaces apuntan a producción. Las mejoras de esta rama se revisan localmente y están pendientes de integración y publicación.
+
 ## La aventura
 
 Los sellos del Umbral se debilitan. Desde el Valle del Encanto, el jugador elige una criatura inicial y recorre las regiones para recuperar los cuatro sellos. Cada sello abre una nueva zona de la ruta principal. Umbráculo protege el paso de Ciudad Oscura a la Cueva de Terror. En lo profundo de la Cueva, el Custodio de la Grieta guarda el último desafío. Vencerlo completa la aventura y queda registrado en la partida.
@@ -13,6 +15,10 @@ Los sellos del Umbral se debilitan. Desde el Valle del Encanto, el jugador elige
 - Organiza hasta seis criaturas en el equipo activo y guarda las demás en la reserva. Contra guardianes y contra el Custodio, selecciona **de una a tres participantes**. Solo las elegidas pueden rotar durante el combate. Las fichas de preparación muestran el rival, su nivel y las ventajas de tipo.
 - Compra y utiliza esferas y objetos, recupera al equipo en el santuario y consulta el mapa, las especies, los objetivos, el progreso y el historial.
 - El servidor guarda la partida. Puedes reanudar un encuentro pendiente después de recargar.
+- Abre **Crónicas del Umbral** desde Acceso o desde el menú del juego. El códice público incluye seis capítulos, un bestiario de 21 especies, las ocho regiones y los cuatro sellos con sus guardianes. El Custodio de la Grieta figura como guardián final.
+- Después de crear un personaje se presenta un prólogo ilustrado de cuatro escenas que puedes omitir. El epílogo aparece tras la victoria contra el Custodio y queda disponible en Progreso cuando la partida figura como completada.
+
+La interfaz local de la rama `mejora-visual` usa escenarios inmersivos en Exploración y Combate, una formación con panel de detalles en Equipo, una bolsa de objetos y una tienda ilustrada con santuario. Conserva RPGUI, adapta los controles a escritorio y móvil y respeta la preferencia de movimiento reducido en los efectos añadidos.
 
 ### Regiones y guardianes
 
@@ -97,6 +103,8 @@ npm --prefix frontend run build
 ```
 
 El build genera `frontend/dist/`. Las pruebas unitarias se ejecutan desde la raíz con `node --test backend/pruebas/aventura-final.test.mjs backend/pruebas/seleccion-guardianes.test.mjs`. Las suites de JWT y Custodio requieren PostgreSQL aislado. Las peticiones manuales y las cuentas opcionales de prueba se describen en el [README del backend](backend/README.md).
+
+La validación integral de la renovación usó Chrome, Express y PostgreSQL 16 en una instancia local aislada. Cubrió registro, acceso con JWT, prólogo, exploración, combate, captura, inventario, compra, Crónicas y el epílogo persistido. Se preparó el estado previo al desafío final en los datos de prueba. Las suites de Node registraron 21 pruebas aprobadas y una omitida, correspondiente a Kong. Después, se comprobó por separado que Kong rechazaba peticiones sin clave, aplicaba CORS y cuota con una clave válida y rechazaba una ruta protegida sin JWT.
 
 ## Render y Supabase
 

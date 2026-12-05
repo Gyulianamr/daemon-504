@@ -36,3 +36,10 @@
 @media (min-width: 768px) {
   .historial__evento { grid-template-columns: 120px 180px 1fr; align-items: center; }
 }
+
+.bitacora .historial__lista { gap:6px; }
+.bitacora .historial__evento { --tinta-evento:#cab5ef; border:0; border-inline-start:3px solid var(--tinta-evento); padding:10px 12px; background:linear-gradient(90deg,#251b35,#16111e); border-radius:0; }
+.bitacora .historial__evento[data-tipo="CAPTURA"], .bitacora .historial__evento[data-tipo="CURACION"] { --tinta-evento:#9ee4d4; }
+.bitacora .historial__evento[data-tipo="ENCUENTRO"], .bitacora .historial__evento[data-tipo="COMBATE"] { --tinta-evento:#f1aeb0; }
+.bitacora .historial__evento[data-tipo="DESBLOQUEO"], .bitacora .historial__evento[data-tipo="COMPRA"], .bitacora .historial__evento[data-tipo="OBJETO"] { --tinta-evento:#f4d494; }
+.bitacora .historial__tipo { color:var(--tinta-evento); background:#100c18; }

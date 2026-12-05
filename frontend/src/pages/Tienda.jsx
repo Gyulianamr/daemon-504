@@ -26,10 +26,10 @@ export default function Tienda() {
     if (curar) setCurando(true);
     setAviso(null);
     try {
-      setAviso({ tipo: 'exito', texto: await accion() });
+      setAviso({ tipo: 'exito', santuario: curar, texto: await accion() });
       await Promise.all([recargar(), refrescar()]);
     } catch (err) {
-      setAviso({ tipo: 'error', texto: err.message });
+      setAviso({ tipo: 'error', santuario: curar, texto: err.message });
     } finally {
       setOcupado(false);
       setCurando(false);
@@ -43,23 +43,25 @@ export default function Tienda() {
 
   if (!datos.esLocalidad) {
     return (
-      <Tarjeta titulo="Tienda y santuario">
+      <div className="pila puesto"><Tarjeta titulo="Tienda y santuario">
         <p>
           Estás en {datos.zona}. La tienda y el santuario solo están en las localidades (Valle del Encanto, Lago
           Sombrío y Ciudad Umbral).
         </p>
-      </Tarjeta>
+      </Tarjeta></div>
     );
   }
 
+  const avisoSantuario = aviso?.santuario ? aviso : null;
+
   return (
-    <div className="pila">
+    <div className="pila puesto">
       <div className="encabezado-pagina">
-        <h1>Tienda · {datos.zona}</h1>
+        <div><h1>Tienda</h1><p className="texto-suave">{datos.zona}</p></div>
         <strong className="tienda__bytes">{datos.bytes} bytes</strong>
       </div>
       <Mensaje tipo={aviso?.tipo} alCerrar={() => setAviso(null)}>
-        {aviso?.texto}
+        {!avisoSantuario && aviso?.texto}
       </Mensaje>
       <div className="tienda">
         <Tarjeta titulo="Productos">
@@ -99,12 +101,20 @@ export default function Tienda() {
             })}
           </ul>
         </Tarjeta>
-        <Tarjeta titulo="Santuario" subtitulo="Curación gratuita">
-          <p>Recupera toda la vida de tus criaturas, incluso las debilitadas.</p>
-          <Boton onClick={() => ejecutar(curarEquipo, true)} cargando={curando} disabled={ocupado}>
-            Curar equipo
-          </Boton>
-        </Tarjeta>
+        <div className="santuario" data-estado={curando ? 'curando' : avisoSantuario?.tipo}>
+          <Tarjeta titulo="Santuario" subtitulo="Curación gratuita">
+            <div className="santuario__altar" aria-hidden="true">
+              <span className="santuario__cristal" />
+            </div>
+            <p>Recupera toda la vida de tus criaturas, incluso las debilitadas.</p>
+            <Mensaje tipo={avisoSantuario?.tipo} alCerrar={() => setAviso(null)}>
+              {avisoSantuario?.texto}
+            </Mensaje>
+            <Boton onClick={() => ejecutar(curarEquipo, true)} cargando={curando} disabled={ocupado}>
+              Curar equipo
+            </Boton>
+          </Tarjeta>
+        </div>
       </div>
     </div>
   );

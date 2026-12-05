@@ -23,6 +23,7 @@
   max-width: 100%;
   max-height: 100%;
   object-fit: contain;
+  image-rendering: pixelated;
   filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.6));
 }
 
@@ -64,5 +65,13 @@
 /* Móvil: una esfera por fila para que el texto del botón no se parta en tres líneas */
 @media (max-width: 479px) {
   .acciones-captura .boton.rpgui-button { flex: 1 1 100%; justify-content: flex-start; }
-  .acciones-captura__contenido > span:last-child { flex: 1; }
+  .acciones-captura .boton > p,
+  .acciones-captura__contenido { min-width: 0; max-width: 100%; }
+
+  .acciones-captura__contenido > span:last-child {
+    flex: 1;
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 }
