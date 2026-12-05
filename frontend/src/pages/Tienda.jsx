@@ -13,21 +13,33 @@ const CANTIDADES = [1, 2, 3, 5, 10];
 
 // Tienda y santuario. Solo funcionan en localidades; en zonas salvajes se indica que hay que volver a una.
 export default function Tienda() {
-  const { refrescar } = useSesion();
-  const { datos, cargando, error, recargar } = useCargar(obtenerTienda);
+  const { refrescar, actualizarBytes } = useSesion();
+  const { datos, cargando, error, recargar, setDatos } = useCargar(obtenerTienda);
   const [cantidades, setCantidades] = useState({});
   const [aviso, setAviso] = useState(null);
   const [ocupado, setOcupado] = useState(false);
   const [curando, setCurando] = useState(false);
 
   // Ejecuta comprar o curar, muestra el resultado y actualiza la pantalla y la barra superior.
-  async function ejecutar(accion, curar = false) {
+  async function ejecutar(accion, objetoId) {
+    if (ocupado) return;
+    const curar = objetoId === undefined;
     setOcupado(true);
     if (curar) setCurando(true);
     setAviso(null);
     try {
-      setAviso({ tipo: 'exito', santuario: curar, texto: await accion() });
-      await Promise.all([recargar(), refrescar()]);
+      const resultado = await accion();
+      setAviso({ tipo: 'exito', santuario: curar, texto: curar ? resultado : resultado.mensaje });
+      if (!curar && Number.isInteger(resultado.existencias) && Number.isInteger(resultado.bytes)) {
+        actualizarBytes(resultado.bytes);
+        setDatos((actual) => ({
+          ...actual,
+          bytes: resultado.bytes,
+          productos: actual.productos.map((p) => p.id === objetoId ? { ...p, tienes: resultado.existencias } : p),
+        }));
+      } else {
+        await Promise.allSettled([recargar(), refrescar()]);
+      }
     } catch (err) {
       setAviso({ tipo: 'error', santuario: curar, texto: err.message });
     } finally {
@@ -93,7 +105,7 @@ export default function Tienda() {
                       </option>
                     ))}
                   </select>
-                  <Boton pequeno disabled={ocupado || !alcanza} onClick={() => ejecutar(() => comprar(p.id, cantidad))}>
+                  <Boton pequeno disabled={ocupado || !alcanza} onClick={() => ejecutar(() => comprar(p.id, cantidad), p.id)}>
                     Comprar
                   </Boton>
                 </li>
@@ -110,7 +122,7 @@ export default function Tienda() {
             <Mensaje tipo={avisoSantuario?.tipo} alCerrar={() => setAviso(null)}>
               {avisoSantuario?.texto}
             </Mensaje>
-            <Boton onClick={() => ejecutar(curarEquipo, true)} cargando={curando} disabled={ocupado}>
+            <Boton onClick={() => ejecutar(curarEquipo)} cargando={curando} disabled={ocupado}>
               Curar equipo
             </Boton>
           </Tarjeta>

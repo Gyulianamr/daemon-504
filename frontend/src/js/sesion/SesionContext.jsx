@@ -83,7 +83,12 @@ export function SesionProvider({ children }) {
     return () => window.removeEventListener(EVENTO_SESION_VENCIDA, cerrarLocal);
   }, []);
 
+  const actualizarBytes = (bytes) => {
+    setPersonaje((actual) => actual ? { ...actual, bytes } : actual);
+  };
+
   const valor = {
+    actualizarBytes,
     usuario,
     personaje,
     cargando,
@@ -95,7 +100,12 @@ export function SesionProvider({ children }) {
 
   return (
     <SesionContext.Provider value={valor}>
-      {errorCarga && <Mensaje tipo="error">{errorCarga}</Mensaje>}
+      {errorCarga && <Mensaje tipo="error">
+        {errorCarga}{' '}
+        <button type="button" onClick={() => refrescar().catch((error) => setErrorCarga(error.message))}>
+          Reintentar consulta
+        </button>
+      </Mensaje>}
       {children}
     </SesionContext.Provider>
   );

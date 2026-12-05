@@ -12,9 +12,10 @@ const CLAVE_CLIENTE = import.meta.env.VITE_API_CLAVE; // clave de esta aplicaci�
 
 // Error con código HTTP (status) y mensaje para mostrar al usuario. status 0 = no hubo respuesta.
 export class ErrorJuego extends Error {
-  constructor(status, mensaje) {
+  constructor(status, mensaje, codigo) {
     super(mensaje);
     this.status = status;
+    this.codigo = codigo;
   }
 }
 
@@ -114,12 +115,14 @@ async function pedir(metodo, ruta, cuerpo, token = leerSesion()?.token) {
     if (respuesta.status === 429) throw errorLimite(respuesta);
 
     // Los 401 de acceso son credenciales incorrectas; los demás indican que se requiere acceso.
-    if (respuesta.status === 401 && !esRutaPublicaSesion(ruta) && !sesionVencidaNotificada) {
+    if (respuesta.status === 401 && (datos?.codigo === 'SESION_INVALIDA' ||
+      /^Inicia sesi\u00f3n para continuar\.$|^Tu sesi\u00f3n venci\u00f3 o no es v\u00e1lida\./.test(datos?.error)) &&
+      token && leerSesion()?.token === token && !esRutaPublicaSesion(ruta) && !sesionVencidaNotificada) {
       sesionVencidaNotificada = true;
       borrarSesion();
       window.dispatchEvent(new Event(EVENTO_SESION_VENCIDA));
     }
-    throw new ErrorJuego(respuesta.status, datos?.error || mensaje || 'Ocurrió un error inesperado.');
+    throw new ErrorJuego(respuesta.status, datos?.error || mensaje || 'Ocurrió un error inesperado.', datos?.codigo);
   }
   return datos;
 }

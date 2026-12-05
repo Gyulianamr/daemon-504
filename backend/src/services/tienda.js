@@ -57,14 +57,14 @@ export const comprar = (personajeId, objetoId, cantidad) =>
     // 3. guardar cambios: los bytes nunca quedan negativos porque se comprobó arriba
     const bytes = personaje.bytes - total;
     await personajes.actualizar(db, personajeId, { bytes });
-    await inventario.sumar(db, personajeId, objetoId, cantidad);
+    const existencias = await inventario.sumar(db, personajeId, objetoId, cantidad);
 
     // 4. historial
     const mensaje = `Compraste ${cantidad} ${objeto.nombre} por ${total} bytes.`;
     await registrar(db, personajeId, 'COMPRA', mensaje);
 
     // 5. lo que recibe el cliente
-    return { mensaje, bytes };
+    return { mensaje, bytes, existencias };
   });
 
 // POST /api/santuario/curar → { mensaje }

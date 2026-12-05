@@ -7,7 +7,7 @@ import { registro } from '../utils/registro.js';
 // eslint-disable-next-line no-unused-vars -- Express reconoce el manejador de errores por sus 4 parámetros.
 export function manejarErrores(err, req, res, next) {
   if (err instanceof ErrorApi) {
-    return res.status(err.status).json({ error: err.message });
+    return res.status(err.status).json({ error: err.message, codigo: err.codigo });
   }
 
   // Cuerpo que no es JSON válido.

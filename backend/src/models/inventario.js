@@ -26,11 +26,13 @@ export async function cantidad(db, personajeId, objetoId) {
 
 // Suma unidades; si el jugador nunca tuvo ese objeto, crea la fila.
 export async function sumar(db, personajeId, objetoId, unidades = 1) {
-  await db.query(
+  const { rows } = await db.query(
     `INSERT INTO inventario (personaje_id, objeto_id, cantidad) VALUES ($1, $2, $3)
-     ON CONFLICT (personaje_id, objeto_id) DO UPDATE SET cantidad = inventario.cantidad + EXCLUDED.cantidad`,
+     ON CONFLICT (personaje_id, objeto_id) DO UPDATE SET cantidad = inventario.cantidad + EXCLUDED.cantidad
+     RETURNING cantidad`,
     [personajeId, objetoId, unidades],
   );
+  return rows[0].cantidad;
 }
 
 // Resta unidades. Devuelve false (sin cambiar nada) si no tenía suficientes: la comprobación y la resta

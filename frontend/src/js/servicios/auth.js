@@ -16,7 +16,8 @@ async function buscarPersonaje() {
   try {
     return await api.get('/personaje');
   } catch (err) {
-    if (err.status === 404) return null;
+    if (err.status === 404 && (err.codigo === 'PERSONAJE_NO_CREADO' ||
+      err.message === 'A\u00fan no has creado tu personaje.')) return null;
     throw err;
   }
 }
@@ -28,7 +29,7 @@ export async function obtenerSesion() {
   try {
     return { usuario: sesion.usuario, personaje: await buscarPersonaje() };
   } catch (err) {
-    if (err.status === 401) return SIN_SESION; // api.js ya borró la sesión vencida
+    if (err.status === 401 && !leerSesion()?.token) return SIN_SESION; // api.js ya borró la sesión vencida
     throw err;
   }
 }
