@@ -9,7 +9,7 @@ import { imagenZona } from '../js/utils/zonas.js';
 import relatos from '../data/cronicas.json';
 import '../css/cronicas.css';
 
-const apartados = ['Historia del Umbral', 'Bestiario', 'Regiones', 'Guardianes y sellos'];
+const apartados = ['Historia del Umbral', 'Bestiario', 'Regiones', 'Guardianes y sellos', 'Manual del guardián'];
 const clasificacion = { inicial: 'Inicial', salvaje: 'Salvaje', guardián: 'Guardián' };
 
 async function leerCatalogo(nombre) {
@@ -114,6 +114,22 @@ function Guardianes({ zonas, criaturas }) {
   );
 }
 
+function Manual() {
+  return (
+    <>
+      <h2>Manual del guardián</h2>
+      <div className="cronicas__manual">
+        {relatos.manual.map(({ titulo, parrafos }) => (
+          <section key={titulo}>
+            <h3>{titulo}</h3>
+            {parrafos.map((parrafo) => <p key={parrafo}>{parrafo}</p>)}
+          </section>
+        ))}
+      </div>
+    </>
+  );
+}
+
 function Archivo({ apartado }) {
   const { datos, cargando, error, recargar } = useCargar(cargarCatalogo);
   if (cargando) return <Cargando />;
@@ -165,7 +181,9 @@ export default function Cronicas() {
           ))}
         </nav>
         <div className="cronicas__pagina">
-          {apartado === 0 ? <Historia /> : <Archivo apartado={apartado} />}
+          {apartado === 0 && <Historia />}
+          {apartado === 4 && <Manual />}
+          {apartado > 0 && apartado < 4 && <Archivo apartado={apartado} />}
         </div>
       </div>
     </main>

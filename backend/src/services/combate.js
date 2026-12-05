@@ -9,7 +9,7 @@ import { registrar, TEXTO_CIERRE_FINAL } from './historial.js';
 import { DESAFIO_FINAL, tieneSellosFinales } from './desafio-final.js';
 import { iniciarEncuentro } from './exploracion.js';
 import { equipoActivo, vistaCriatura } from './equipo.js';
-import { estadisticas } from './reglas.js';
+import { estadisticas, vidaConCuraball } from './reglas.js';
 
 const EFECTIVIDAD_NORMAL = 1;
 const EFECTIVIDAD_FUERTE = 1.5;
@@ -19,7 +19,6 @@ const DANO_MINIMO = 1;
 const EXP_POR_NIVEL = 100;
 const EXP_RIVAL_POR_NIVEL = 10;
 const BYTES_RIVAL_POR_NIVEL = 5;
-const CURACION_CURABALL = 20;
 const PROBABILIDAD_HUIDA = 0.7;
 const TURNO_INICIAL = 1;
 const INCREMENTO_TURNO = 1;
@@ -262,29 +261,35 @@ export async function terminar(ctx, resultado, mensajes) {
     const experienciaGanada = encuentro.rival.nivel * EXP_RIVAL_POR_NIVEL;
     let experiencia = activa.experiencia + experienciaGanada;
     let nivel = activa.nivel;
+    let vida = activa.vida;
+    let anterior = ctx.activa.vista;
     mensajes.push(`Ganaste ${experienciaGanada} puntos de experiencia.`);
     emitir(ctx, { tipo: 'experiencia', cantidad: experienciaGanada });
 
     while (experiencia >= EXP_POR_NIVEL) {
       experiencia -= EXP_POR_NIVEL;
       nivel += INCREMENTO_NIVEL;
-      mensajes.push(
-        `${vistaCriatura(ctx.catalogo, { ...activa, nivel }).nombre} subió al nivel ${nivel}.`,
-      );
-      emitir(ctx, {
-        tipo: 'nivel',
-        nombre: vistaCriatura(ctx.catalogo, { ...activa, nivel }).nombre,
-        nivel,
-      });
+      const siguiente = vistaCriatura(ctx.catalogo, { ...activa, nivel });
+      const aumentos = {
+        vidaMax: siguiente.vidaMax - anterior.vidaMax,
+        ataque: siguiente.ataque - anterior.ataque,
+        defensa: siguiente.defensa - anterior.defensa,
+      };
+      const vidaNueva = Math.min(siguiente.vidaMax, vida + aumentos.vidaMax);
+      mensajes.push(`${siguiente.nombre} subió al nivel ${nivel}.`);
+      emitir(ctx, { tipo: 'nivel', nombre: siguiente.nombre, nivel, aumentos, recuperado: vidaNueva - vida });
+      vida = vidaNueva;
+      anterior = siguiente;
     }
 
     await ctx.db.query(
-      `UPDATE criaturas_jugador SET experiencia = $1, nivel = $2
-       WHERE personaje_id = $3 AND id = $4`,
-      [experiencia, nivel, ctx.personajeId, activa.id],
+      `UPDATE criaturas_jugador SET experiencia = $1, nivel = $2, vida = $3
+       WHERE personaje_id = $4 AND id = $5`,
+      [experiencia, nivel, vida, ctx.personajeId, activa.id],
     );
     activa.experiencia = experiencia;
     activa.nivel = nivel;
+    activa.vida = vida;
 
     const guardian = encuentro.guardianId && !encuentro.esFinal
       ? guardianes(ctx.catalogo).find((elemento) => elemento.id === encuentro.guardianId)
@@ -538,10 +543,7 @@ export const usarCuraball = (personajeId, encuentroId, turno) =>
     }
 
     const vidaAnterior = ctx.activa.criatura.vida;
-    const vida = Math.min(
-      ctx.activa.vista.vidaMax,
-      vidaAnterior + CURACION_CURABALL,
-    );
+    const vida = vidaConCuraball(vidaAnterior, ctx.activa.vista.vidaMax);
     await actualizarVidaCriatura(ctx, ctx.activa.criatura, vida);
     ctx.inventario[ID_CURABALL] = cantidad - CURABALL_USADA;
     const curado = vida - vidaAnterior;

@@ -20,3 +20,8 @@ export function estadisticas(criatura, nivel) {
     defensa: criatura.base.defensa + nivel,
   };
 }
+
+export function vidaConCuraball(vida, vidaMax) {
+  const curacion = Math.max(20, Math.round(vidaMax * 0.35));
+  return Math.min(vidaMax, vida + curacion);
+}
