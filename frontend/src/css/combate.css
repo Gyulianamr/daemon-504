@@ -76,14 +76,14 @@
   padding: 7px 11px 4px;
   border: 1px solid var(--batalla-borde);
   border-inline-start: 2px solid var(--bando);
-  background: linear-gradient(100deg, #1c1229f5, #120c1be5);
-  box-shadow: 0 5px 12px #110a17a0;
+  background: linear-gradient(100deg, #140e1cfb, #100a17f7);
+  box-shadow: 0 5px 16px #08050dcc, inset 0 0 0 1px #fff1;
 }
 .batalla__combatiente--rival .batalla__placa { justify-self: end; border-inline-start: 1px solid var(--batalla-borde); border-inline-end: 2px solid var(--bando); }
 .batalla__identidad { display: grid; gap: 2px; min-width: 0; }
 .batalla__identidad h2 { color: #fff0d6; font: 400 clamp(10px, 1.15vw, 18px)/1.65 var(--fuente-rpg, var(--fuente)); overflow-wrap: anywhere; }
 .batalla__bando { color: var(--bando); letter-spacing: .09em; text-transform: uppercase; font-weight: 700; font-size: .68rem; }
-.batalla__datos { color: #e6d5ee; font-size: .79rem; }
+.batalla__datos { color: #f3e8f5; font-size: .79rem; text-shadow: 1px 1px #0b0710; }
 .batalla .batalla__placa .barra-vida { height: 32px; min-width: 0; }
 .batalla .batalla__placa .barra-vida__rpgui { transform: scaleY(.76); transform-origin: top; }
 .batalla .batalla__placa .barra-vida__texto { font-size: .74rem; }
@@ -120,17 +120,18 @@
 .batalla .combate__resultado.rpgui-container {
   position: relative;
   border-width: 7px;
-  background: linear-gradient(110deg, #1e142af6, #130d1cf5);
+  background: linear-gradient(110deg, #171020fa, #100a17f8);
+  box-shadow: 0 5px 18px #08050dcc;
   padding: 8px 10px;
   min-width: 0;
 }
-.batalla .combate__etiqueta { color: var(--batalla-turquesa); font-size: .78rem; letter-spacing: .07em; }
+.batalla .combate__etiqueta { color: #b8f5e5; font-size: .78rem; letter-spacing: .07em; }
 .batalla .combate__lista { margin: 4px 0 0; padding: 0; list-style: none; }
-.batalla .combate__mensaje { margin: 0; padding: 2px 0; font: 400 clamp(14px, 1.2vw, 17px)/1.5 var(--fuente); color: #faedd6; }
+.batalla .combate__mensaje { margin: 0; padding: 2px 0; font: 400 clamp(14px, 1.2vw, 17px)/1.5 var(--fuente); color: #fff4e3; }
 .batalla .combate__mensaje + .combate__mensaje { border-top: 1px solid #c5a5d228; }
-.batalla .combate__lista > .combate__mensaje:not(:nth-last-child(-n+2)) { font-size: .84rem; color: #d4badc; }
+.batalla .combate__lista > .combate__mensaje:not(:nth-last-child(-n+2)) { font-size: .84rem; color: #e8d9ed; }
 .batalla .combate__lista { height: clamp(4.9rem, 13svh, 8.5rem); overflow-y: auto; overscroll-behavior: none; }
-.batalla__suministros { display: flex; flex-wrap: wrap; column-gap: 16px; row-gap: 3px; color: #eddcf2; font-size: .79rem; }
+.batalla__suministros { display: flex; flex-wrap: wrap; column-gap: 16px; row-gap: 3px; color: #f5eaf7; font-size: .79rem; }
 .batalla__suministros strong { color: var(--batalla-oro); }
 .batalla__acciones { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0,1fr); gap: 6px; margin-top: 6px; }
 .batalla .batalla__acciones .boton { min-height: 44px; padding-inline: 5px; }
@@ -146,7 +147,7 @@
 .acciones-captura__abreviada { display: none; }
 .batalla .acciones-captura[data-agotadas=true] { display: none; }
 .batalla .acciones-captura .imagen-objeto { --lado: 30px; padding: 1px; border-width: 1px; }
-.batalla .combate__nota { color: #e9c9dc; margin-top: 5px; font-size: .79rem; }
+.batalla .combate__nota { color: #f0d9e8; margin-top: 5px; font-size: .79rem; }
 .batalla .combate__resultado { display: grid; gap: 8px; justify-items: start; }
 .batalla .combate__resultado h2 { color: var(--batalla-oro); }
 

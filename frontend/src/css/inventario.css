@@ -13,8 +13,10 @@
   gap: 10px;
   padding: clamp(10px, 2vw, 24px);
   background: linear-gradient(135deg, #251a34, #151020);
+  overflow: visible;
 }
 
+.bolsa__distribucion:focus-within { z-index: 4; }
 .bolsa__contenido { min-width: 0; }
 .bolsa__contenido h2 { margin-bottom: 10px; }
 .bolsa__ranuras { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
@@ -38,8 +40,11 @@
 .bolsa__ranura span, .bolsa__existencias { color: #a7e5d8; }
 .bolsa .bolsa__ranura .imagen-objeto { --lado: 40px; border: 0; box-shadow: none; background: none; }
 .bolsa__detalle { display: grid; grid-template-columns: minmax(70px, .65fr) minmax(0, 1fr); gap: 10px; align-items: start; }
+.bolsa__detalle:focus-within { position: relative; z-index: 1; }
 .bolsa__ficha { min-width: 0; display: grid; align-content: center; gap: 8px; }
 .bolsa__ficha select { width: 100%; }
+.bolsa__ficha .campo:focus-within { position: relative; z-index: 2; }
+.bolsa__ficha select:focus { position: relative; z-index: 3; }
 .bolsa__ficha .boton { justify-self: start; max-width: 100%; }
 .bolsa__existencias { display: flex; gap: 8px; flex-wrap: wrap; font-size: .85rem; }
 .bolsa__vitrina {

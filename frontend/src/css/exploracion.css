@@ -65,7 +65,7 @@
 }
 
 .layout:has(> .layout__contenido > .umbral) .hud__placas { flex: 1; gap: 5px 14px; }
-.layout:has(> .layout__contenido > .umbral) .hud__placa { background: #15101db0; border: 1px solid #654a785f; box-shadow: none; min-width: 0; }
+.layout:has(> .layout__contenido > .umbral) .hud__placa { background: #100b19e8; border: 1px solid #806293a0; box-shadow: 0 3px 10px #08050d70; min-width: 0; }
 .layout:has(> .layout__contenido > .umbral) .hud__etiqueta { color: #cbb7d9; }
 .layout:has(> .layout__contenido > .umbral) .hud__texto, .layout:has(> .layout__contenido > .umbral) .hud__numero { color: var(--umbral-tinta); }
 
@@ -149,13 +149,13 @@
   padding: 9px 16px;
   border: 0;
   border-inline-start: 2px solid var(--umbral-luz);
-  box-shadow: none;
-  background: linear-gradient(90deg, #110c1aee, #110c1a76);
+  box-shadow: 0 5px 18px #08050dcc, inset 0 0 0 1px #fff1;
+  background: linear-gradient(100deg, #100b19f5, #100b19e8);
 }
 
 .layout:has(> .layout__contenido > .umbral) .escena__etiqueta { display: none; }
-.layout:has(> .layout__contenido > .umbral) .escena__nombre { color: var(--umbral-oro); font: 400 clamp(15px, 2.1vw, 31px)/1.55 var(--umbral-tipografia); overflow-wrap: anywhere; }
-.layout:has(> .layout__contenido > .umbral) .escena__nivel { color: var(--umbral-tinta); }
+.layout:has(> .layout__contenido > .umbral) .escena__nombre { color: #ffe4a0; font: 400 clamp(15px, 2.1vw, 31px)/1.55 var(--umbral-tipografia); text-shadow: 0 2px 5px #08050d; overflow-wrap: anywhere; }
+.layout:has(> .layout__contenido > .umbral) .escena__nivel { color: #fff7e8; text-shadow: 0 1px 4px #08050d; }
 .layout:has(> .layout__contenido > .umbral) .escena__evento { grid-area: evento; position: static; max-width: none; margin: 0; justify-self: end; }
 
 .layout:has(> .layout__contenido > .umbral) .umbral__accesos { grid-area: accesos; }
@@ -305,7 +305,7 @@
   border: 1px solid #59416e;
   background: #21152eea;
 }
-.umbral .ventana--comandos .comando__detalle { color: #cdbdd9; }
+.umbral .ventana--comandos .comando__detalle { color: #e8dced; }
 @media (max-width: 767px) {
   .layout:has(> .layout__contenido > .umbral) .hud__titulo {
     grid-area: marca;
