@@ -85,7 +85,7 @@ async function pedir(metodo, ruta, cuerpo, token = leerSesion()?.token) {
       body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
     });
   } catch {
-    if (metodo !== 'GET' || !URL_API_DIRECTA || URL_API_DIRECTA === URL_API) {
+    if (!URL_API_DIRECTA || URL_API_DIRECTA === URL_API) {
       throw new ErrorJuego(0, 'No se pudo conectar con el servidor. Revisa que la API esté encendida.');
     }
 

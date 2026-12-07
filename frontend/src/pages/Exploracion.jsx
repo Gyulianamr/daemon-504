@@ -109,7 +109,7 @@ export default function Exploracion() {
     <div className="umbral" data-region={zona.id} data-combate-pendiente={encuentroActivo}>
       <div className="umbral__fondo" aria-hidden="true">
         {paisaje && <img className="escena__paisaje" src={paisaje} alt="" width="1600" height="900"
-          fetchPriority="high" loading="eager" decoding="async" />}
+          fetchpriority="high" loading="eager" decoding="async" />}
         <span className="escena__ambiente" />
       </div>
       <EscenaZona zona={zona} combatePendiente={combatePendiente && !encuentroNuevo}
