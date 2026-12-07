@@ -29,6 +29,24 @@
   --ancho-max: 1180px;
 }
 
+@media (min-width: 1360px) {
+  :root {
+    --ancho-max: 1280px;
+  }
+}
+
+@media (min-width: 1600px) {
+  :root {
+    --ancho-max: 1560px;
+  }
+}
+
+@media (min-width: 2200px) {
+  :root {
+    --ancho-max: 2040px;
+  }
+}
+
 *, *::before, *::after { box-sizing: border-box; }
 html {
   -webkit-text-size-adjust: 100%;
