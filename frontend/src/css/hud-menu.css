@@ -66,6 +66,41 @@
 .hud__placa--sellos { grid-area: sellos; }
 .hud__salir { grid-area: salir; align-self: stretch; }
 
+/* Confirmación de salida: diálogo nativo accesible con marco de fantasía RPG. */
+.confirmacion-salida {
+  width: min(440px, calc(100vw - 32px));
+  max-width: none;
+  padding: 0;
+  color: #f7ecd7;
+  background: #171224;
+  border: 3px solid #d6ad55;
+  box-shadow: 0 0 0 3px #382b4d, 0 12px 40px #000b;
+  font-family: var(--fuente-rpg, var(--fuente));
+}
+
+.confirmacion-salida::backdrop { background: #080611c9; }
+
+.confirmacion-salida__marco {
+  padding: clamp(20px, 6vw, 32px);
+  background: linear-gradient(135deg, #211a32, #120f1c);
+  text-align: center;
+}
+
+.confirmacion-salida h2 {
+  margin: 0 0 24px;
+  color: #efd087;
+  font-size: clamp(1rem, 4vw, 1.3rem);
+  line-height: 1.6;
+  text-shadow: 2px 2px #000;
+}
+
+.confirmacion-salida__acciones { display: grid; gap: 12px; }
+.confirmacion-salida__acciones .boton { min-height: 46px; }
+
+@media (min-width: 480px) {
+  .confirmacion-salida__acciones { grid-template-columns: 1fr 1fr; }
+}
+
 .hud__etiqueta {
   /* En móvil la etiqueta solo la leen los lectores de pantalla */
   position: absolute;
