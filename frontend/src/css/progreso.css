@@ -101,56 +101,73 @@
 }
 
 
-.cronica__cabecera { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; }
+.cronica__cabecera { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; }
+.cronica .pestanas { display: flex; flex-wrap: wrap; gap: 8px; }
 .cronica__pestana, .cronica__enlace {
   display: inline-block;
   border: 1px solid #775886;
   background: #21162d;
   color: #fae8c8;
-  padding: 7px 10px;
+  padding: clamp(7px, 0.7vw, 12px) clamp(10px, 1.1vw, 20px);
   cursor: pointer;
 }
 .cronica__pestana {
-  min-height: 42px;
-  font: 400 .64rem/1.65 var(--fuente-rpg, var(--fuente));
+  min-height: clamp(42px, 3vw, 52px);
+  font: 400 clamp(.64rem, .74vw, .86rem)/1.65 var(--fuente-rpg, var(--fuente));
 }
 .cronica__pestana[aria-pressed=true] { border-color: #e6be7c; color: #f5ce8f; background: #382641; }
-.cronica__enlace { justify-self: start; margin-top: 5px; }
-.cronica__aventura, .cronica__estado { display: grid; gap: 10px; align-items: start; }
+.cronica__enlace { justify-self: start; margin-top: 6px; font-size: clamp(0.88rem, 0.9vw, 1.06rem); }
+.cronica__aventura, .cronica__estado { display: grid; gap: clamp(12px, 1.3vw, 24px); align-items: start; }
 .cronica__mapas, .cronica__estado { min-width: 0; }
 .cronica__estado .mision { margin: 0; }
-.cronica__resumen { display: grid; gap: 8px; margin: 0; }
+.cronica__resumen { display: grid; gap: clamp(8px, 0.8vw, 14px); margin: 0; font-size: clamp(0.95rem, 0.95vw, 1.12rem); }
 .cronica__resumen > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; }
 .cronica__resumen dd { margin: 0; color: #ace4d6; font-weight: 700; }
-.cronica__epilogo summary { min-height: 44px; padding-block: 8px; cursor: pointer; color: #edca87; }
+.cronica__epilogo summary { min-height: 44px; padding-block: 8px; cursor: pointer; color: #edca87; font-size: clamp(0.95rem, 0.95vw, 1.12rem); }
 .cronica__epilogo .epilogo { max-height: 45vh; overflow: auto; overscroll-behavior: none; }
-.objetivos { display: grid; gap: 8px; }
-.objetivos__item { border-inline-start: 2px solid #8668a3; background: #1b1328; padding: 9px 12px; }
+.objetivos { display: grid; gap: clamp(10px, 1vw, 16px); }
+.objetivos__item { border-inline-start: 2px solid #8668a3; background: #1b1328; padding: clamp(10px, 1vw, 16px) clamp(12px, 1.2vw, 18px); }
 .objetivos__item--cumplido { border-inline-start-color: #82d5b5; }
-.especies { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.especies { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .especies__item {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
   align-items: center;
-  gap: 2px 6px;
+  gap: 3px 8px;
   min-width: 0;
-  padding: 6px;
+  padding: clamp(7px, 0.75vw, 14px);
   background: #1d152a;
   border: 1px solid var(--color-borde);
 }
-.especies__item > .imagen-criatura { grid-column: 1; grid-row: 1 / span 3; width: 36px; }
-.especies__numero { font-size: .67rem; color: var(--color-texto-suave); }
-.especies__nombre { font-weight: 600; color: var(--color-principal); overflow-wrap: anywhere; }
-.especies__estado { grid-column: 2; font-size: .7rem; color: var(--color-texto-suave); }
-.especies__item > .texto-suave { grid-column: 2; font-size: .72rem; }
+.especies__item > .imagen-criatura { grid-column: 1; grid-row: 1 / span 3; width: clamp(38px, 3vw, 60px); }
+.especies__numero { font-size: clamp(.7rem, .7vw, .84rem); color: var(--color-texto-suave); }
+.especies__nombre { font-weight: 600; color: var(--color-principal); font-size: clamp(.88rem, .9vw, 1.08rem); overflow-wrap: break-word; }
+.especies__estado { grid-column: 2; font-size: clamp(.74rem, .75vw, .88rem); color: var(--color-texto-suave); }
+.especies__item > .texto-suave { grid-column: 2; font-size: clamp(.75rem, .76vw, .9rem); }
 .especies__item--desconocida { background: #181320; }
 .especies__item--capturada .especies__estado { color: #a1dfc4; }
 .especies__item--vista .especies__estado { color: #f0cc93; }
+@media (min-width: 640px) {
+  .especies { grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 10px; }
+}
 @media (min-width: 768px) {
-  .cronica__aventura { grid-template-columns: minmax(0, 1.9fr) minmax(235px, 1fr); }
+  .cronica__aventura { grid-template-columns: minmax(0, 1fr); }
+  .cronica__estado { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .objetivos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .especies { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 @media (min-width: 1024px) {
-  .especies { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .cronica__aventura { grid-template-columns: minmax(0, 2.15fr) minmax(290px, 1fr); }
+  .cronica__estado { grid-template-columns: minmax(0, 1fr); }
+  .especies { grid-template-columns: repeat(auto-fill, minmax(clamp(185px, 14vw, 245px), 1fr)); gap: clamp(10px, 1vw, 16px); }
+}
+@media (min-width: 1600px) {
+  .con-rpgui .cronica h1,
+  .cronica h1 { font-size: clamp(1.1rem, 1.2vw, 1.55rem); }
+  .con-rpgui .cronica .tarjeta__titulo,
+  .cronica .tarjeta__titulo,
+  .cronica .mision__titulo { font-size: clamp(0.84rem, 0.88vw, 1.08rem); }
+  .cronica .tarjeta__subtitulo,
+  .cronica .mision__texto,
+  .cronica .mision__nombre-sello,
+  .cronica .objetivos__fila { font-size: clamp(1rem, 0.95vw, 1.15rem); }
 }
