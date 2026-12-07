@@ -1,5 +1,6 @@
 import Boton from './Boton.jsx';
 import IconoPixel from './IconoPixel.jsx';
+import { useEffect, useRef, useState } from 'react';
 import { useSesion } from '../js/sesion/SesionContext.jsx';
 import '../css/hud-menu.css';
 
@@ -7,6 +8,15 @@ import '../css/hud-menu.css';
 // (personaje de la sesión); solo cambia cómo se presentan.
 export default function BarraSuperior({ children }) {
   const { personaje, cerrarSesion } = useSesion();
+  const [confirmarSalida, setConfirmarSalida] = useState(false);
+  const dialogoSalida = useRef(null);
+
+  useEffect(() => {
+    const dialogo = dialogoSalida.current;
+    if (!dialogo) return;
+    if (confirmarSalida && !dialogo.open) dialogo.showModal();
+    if (!confirmarSalida && dialogo.open) dialogo.close();
+  }, [confirmarSalida]);
 
   if (!personaje) return null;
 
@@ -64,10 +74,29 @@ export default function BarraSuperior({ children }) {
 
         {children}
 
-        <Boton variante="secundario" pequeno className="hud__salir" onClick={cerrarSesion}>
+        <Boton variante="secundario" pequeno className="hud__salir" onClick={() => setConfirmarSalida(true)}>
           Salir
         </Boton>
       </div>
+      <dialog
+        ref={dialogoSalida}
+        className="confirmacion-salida"
+        aria-labelledby="confirmacion-salida-titulo"
+        onCancel={() => setConfirmarSalida(false)}
+        onClose={() => setConfirmarSalida(false)}
+      >
+        <div className="confirmacion-salida__marco">
+          <h2 id="confirmacion-salida-titulo">¿Seguro que deseas cerrar sesión?</h2>
+          <div className="confirmacion-salida__acciones">
+            <Boton variante="secundario" ancho onClick={() => setConfirmarSalida(false)}>
+              Continuar jugando
+            </Boton>
+            <Boton variante="peligro" ancho onClick={cerrarSesion}>
+              Cerrar sesión
+            </Boton>
+          </div>
+        </div>
+      </dialog>
     </header>
   );
 }
