@@ -240,12 +240,13 @@
 
 
 .hud__navegacion { display: none; }
-.menu-desplegable { position: relative; z-index: 5; }
+.menu-desplegable { position: relative; z-index: 55; }
 .menu-desplegable summary { list-style: none; }
 .menu-desplegable summary::-webkit-details-marker { display: none; }
 .menu-desplegable .menu {
   position: absolute;
   inset: calc(100% + 6px) 0 auto auto;
+  z-index: 60;
   width: min(230px, calc(100vw - 24px));
   min-height: 0;
   max-height: min(350px, 60dvh);
@@ -268,7 +269,7 @@
 
 @media (min-width: 768px) {
   .layout > .menu { display: none; }
-  .hud:has(.hud__navegacion) { position: relative; z-index: 3; }
+  .hud:has(.hud__navegacion) { position: relative; z-index: 50; }
   .hud__navegacion { display: flex; align-items: center; gap: 5px; flex: none; }
   .hud__comando {
     display: inline-flex;
