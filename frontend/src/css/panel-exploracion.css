@@ -1,47 +1,353 @@
-/* Resultado con borde segun el tipo y lista de ultimos resultados. */
+/* Ventanas de la escena de Exploración: diálogo y menú de comandos (estilo RPG de 16 bits). */
 
-.panel-exploracion__resultado {
-  padding: var(--espacio-2);
-  background: var(--color-suave);
-  border-left: 6px solid var(--color-texto-suave);
-  border-radius: var(--radio);
+.ventana {
+  min-width: 0;
+  padding: var(--espacio-1) var(--espacio-2);
+  background: rgba(14, 11, 28, 0.9);
+  border: 4px solid #2a2440;
+  box-shadow: 0 0 0 2px #f0c75e, inset 0 0 0 2px #51477a;
+  color: var(--color-texto);
 }
 
-.panel-exploracion__resultado--criatura {
-  border-left-color: var(--color-secundario);
+.con-rpgui .ventana.rpgui-container.framed-grey {
+  background: rgba(14, 11, 28, 0.9);
+  box-shadow: none;
 }
 
-.panel-exploracion__resultado--objeto {
-  border-left-color: var(--color-exito);
+.con-rpgui .comando.rpgui-button,
+.con-rpgui .dialogo__accion.rpgui-button {
+  background-image: url('/vendor/rpgui/img/button.png');
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
 }
 
-.panel-exploracion__resultado--evento {
-  border-left-color: var(--color-aviso);
+.con-rpgui .comando.rpgui-button:hover:not(:disabled),
+.con-rpgui .comando.rpgui-button:focus-visible,
+.con-rpgui .dialogo__accion.rpgui-button:hover,
+.con-rpgui .dialogo__accion.rpgui-button:focus-visible {
+  background-image: url('/vendor/rpgui/img/button-hover.png');
 }
 
-.panel-exploracion__texto {
+.ventana__titulo,
+.dialogo__titulo {
   margin: 0 0 var(--espacio-1);
-  font-size: var(--texto-md);
+  color: var(--color-secundario);
+  font-size: var(--texto-sm);
+  letter-spacing: 2px;
+  text-transform: uppercase;
 }
 
-.panel-exploracion__titulo {
+/* ── Diálogo ── */
+.ventana--dialogo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-1);
+  max-height: 210px;
+  overflow-y: auto;
+}
+
+.dialogo__texto {
   margin: 0;
   font-size: var(--texto-md);
-  color: var(--color-secundario);
 }
 
-.panel-exploracion__historial {
+.dialogo__resultado {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--espacio-1);
+  padding: 6px var(--espacio-1);
+  background: rgba(58, 50, 88, 0.7);
+  border-left: 6px solid var(--color-texto-suave);
+}
+
+.dialogo__resultado--criatura { border-left-color: var(--color-secundario); }
+.dialogo__resultado--objeto { border-left-color: var(--color-exito); }
+.dialogo__resultado--evento { border-left-color: var(--color-aviso); }
+
+.dialogo__mensaje {
+  margin: 0;
+  font-weight: 600;
+}
+
+.dialogo__mensaje::before {
+  content: '▶ ';
+  color: var(--color-principal);
+}
+
+.dialogo__accion {
+  padding: 4px 12px;
+  background: #3a3258;
+  border: 2px solid #f0c75e;
+  color: var(--color-principal);
+  font: inherit;
+  font-size: var(--texto-sm);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.dialogo__historial {
   margin: 0;
   padding: 0;
   list-style: none;
 }
 
-.panel-exploracion__item {
-  padding: var(--espacio-1) 0;
+.dialogo__item {
+  padding: 3px 0;
   border-bottom: 1px solid var(--color-borde);
+  color: var(--color-texto-suave);
   font-size: var(--texto-sm);
 }
 
-.panel-exploracion__item:last-child {
-  border-bottom: none;
+.dialogo__item:last-child { border-bottom: none; }
+
+/* ── Selección previa de equipo contra guardianes ── */
+.seleccion-equipo {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-1);
+}
+
+.seleccion-equipo > p {
+  margin: 0;
+  font-size: var(--texto-sm);
+}
+
+.preparacion-guardian {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: var(--espacio-1);
+  padding: var(--espacio-1);
+  border: 1px solid var(--color-borde);
+  background: rgba(58, 50, 88, 0.55);
+  font-size: var(--texto-sm);
+}
+
+.preparacion-guardian__titulo,
+.preparacion-guardian__peligro,
+.preparacion-guardian__consejo,
+.preparacion-guardian__iniciales {
+  grid-column: 1 / -1;
+}
+
+.preparacion-guardian__titulo {
+  margin: 0;
+  color: var(--color-secundario);
+  font-size: var(--texto-md);
+}
+
+.preparacion-guardian__encabezado {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.preparacion-guardian__encabezado .imagen-criatura {
+  margin: 0;
+}
+
+.preparacion-guardian__datos {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  gap: var(--espacio-1);
+  margin: 0;
+}
+
+.preparacion-guardian__datos div {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.preparacion-guardian__datos dt {
+  color: var(--color-texto-suave);
+  font-size: var(--texto-xs);
+}
+
+.preparacion-guardian__datos dd {
+  margin: 0;
+  font-weight: 700;
+}
+
+.preparacion-guardian p {
+  margin: 0;
+}
+
+.preparacion-guardian__consejo {
+  color: var(--color-principal);
+}
+
+.seleccion-equipo__lista {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: var(--espacio-1);
+  border: 1px solid var(--color-borde);
+}
+
+.seleccion-equipo__lista legend {
+  padding: 0 4px;
+  color: var(--color-secundario);
+  font-size: var(--texto-sm);
+}
+
+.seleccion-equipo__criatura {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  font-size: var(--texto-sm);
+}
+
+.seleccion-equipo__acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--espacio-1);
+}
+
+.seleccion-equipo__acciones button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* ── Menú de comandos ── */
+.comandos {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.comando {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-1);
+  width: 100%;
+  min-height: 44px;
+  padding: 4px var(--espacio-1) 4px 22px;
+  position: relative;
+  background: transparent;
+  border: 2px solid transparent;
+  color: var(--color-texto);
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+/* Cursor ▶ del menú: aparece al pasar el mouse o con el teclado */
+.comando::before {
+  content: '▶';
+  position: absolute;
+  left: 4px;
+  color: var(--color-principal);
+  opacity: 0;
+}
+
+.comando:hover:not(:disabled),
+.comando:focus-visible {
+  background: rgba(240, 199, 94, 0.14);
+  border-color: #f0c75e;
+  outline: none;
+}
+
+.comando:hover:not(:disabled)::before,
+.comando:focus-visible::before,
+.comando--principal:not(:disabled)::before {
+  opacity: 1;
+}
+
+.comando--principal:not(:disabled) .comando__texto {
+  color: var(--color-principal);
+  font-size: var(--texto-lg);
+}
+
+.comando:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Explorando: el botón conserva el foco (no se deshabilita) pero no responde */
+.comando[aria-disabled='true'] {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+.comando__texto {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.comando__detalle {
+  color: var(--color-texto-suave);
+  font-size: var(--texto-xs);
+  font-weight: 400;
+}
+
+.comando--urgente {
+  background: rgba(214, 90, 90, 0.25);
+  border-color: #d65a5a;
+}
+
+.comando--urgente::before { opacity: 1; }
+
+.icono-pixel {
+  flex: none;
+  image-rendering: pixelated;
+}
+
+dialog.seleccion-equipo:not([open]) { display: none; }
+dialog.seleccion-equipo[open] {
+  display: block;
+  width: min(660px, calc(100% - 20px));
+  max-height: calc(100dvh - 24px);
+  margin: auto;
+  padding: 0;
+  border: 0;
+  overflow: auto;
+  overscroll-behavior: none;
+  color: #faecd7;
+  background: #1b1126;
+}
+.seleccion-equipo::backdrop { background: #090611c9; }
+.con-rpgui .seleccion-equipo__panel.rpgui-container {
+  position: relative;
+  display: grid;
+  gap: 7px;
+  padding: clamp(10px, 2vw, 20px);
+  background: #1b1126;
+}
+.seleccion-equipo__panel .preparacion-guardian {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  padding: 8px;
+  gap: 5px 9px;
+  background: #261832;
+}
+.seleccion-equipo__panel .preparacion-guardian__encabezado { flex-wrap: nowrap; }
+.seleccion-equipo__panel .preparacion-guardian__encabezado .imagen-criatura { width: 56px; flex: none; }
+.seleccion-equipo__panel .preparacion-guardian__datos { grid-column: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 8px; }
+.seleccion-equipo__lista { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.seleccion-equipo__criatura {
+  position: relative;
+  padding: 5px;
+  border: 1px solid #715786;
+  background: #21152e;
+  cursor: pointer;
+}
+.seleccion-equipo__criatura input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.seleccion-equipo__criatura:has(:checked) { border-color: #efc67f; background: #3a2545; }
+.seleccion-equipo__criatura:has(:focus-visible) { outline: 2px solid #a9e5d7; outline-offset: 2px; }
+.seleccion-equipo__criatura:has(:disabled) { opacity: .55; cursor: not-allowed; }
+.seleccion-equipo__criatura > span { display: grid; overflow-wrap: anywhere; }
+.seleccion-equipo__criatura > img { width: 42px; flex: none; }
+.seleccion-equipo__acciones { flex-wrap: wrap; }
+@media (max-width: 600px) {
+  .seleccion-equipo__panel .preparacion-guardian { grid-template-columns: minmax(0, 1fr); }
+  .seleccion-equipo__lista { grid-template-columns: repeat(2,minmax(0,1fr)); padding: 5px; }
 }

@@ -1,0 +1,174 @@
+{
+  "capitulos": [
+    {
+      "titulo": "Capítulo I. La era de la armonía",
+      "parrafos": [
+        "Durante generaciones, los habitantes del mundo y unas criaturas conocidas como daemons compartieron una existencia en equilibrio.",
+        "Los daemons no eran simples bestias. Cada uno poseía una conexión natural con las fuerzas que daban vida al mundo: el fuego, el agua, la vegetación, la electricidad, la roca y las sombras.",
+        "En distintas regiones se levantaron antiguos santuarios, protegidos por guardianes cuya responsabilidad era preservar los sellos que mantenían estable el Umbral.",
+        "Mientras los sellos conservaran su poder, las criaturas y los habitantes podían convivir en paz."
+      ]
+    },
+    {
+      "titulo": "Capítulo II. La ruptura del equilibrio",
+      "parrafos": [
+        "Con el paso del tiempo, algo comenzó a cambiar.",
+        "Los sellos perdieron fuerza, los caminos se volvieron peligrosos y muchas criaturas comenzaron a comportarse de manera agresiva.",
+        "Los guardianes, antes protectores de sus territorios, dejaron de responder como lo habían hecho durante generaciones.",
+        "El equilibrio que sostenía al mundo empezó a desaparecer.",
+        "Las localidades se convirtieron en refugios para los viajeros, mientras que los territorios más alejados quedaron expuestos a los peligros del Umbral.",
+        "Nadie conocía con certeza el origen de aquella alteración."
+      ]
+    },
+    {
+      "titulo": "Capítulo III. El despertar de un guardián",
+      "parrafos": [
+        "En el Valle del Encanto comienza la historia de un aprendiz destinado a investigar lo sucedido.",
+        "Su aventura inicia con la elección de un compañero: Flamix, Aquabit o Terrox.",
+        "Cada criatura representa una forma diferente de afrontar los peligros del mundo.",
+        "El aprendiz deberá explorar, fortalecer sus vínculos con los daemons, formar un equipo y aprender a utilizar sus capacidades durante los enfrentamientos.",
+        "Su objetivo no es dominar a todas las criaturas, sino comprenderlas y reunir la fuerza necesaria para recuperar los sellos."
+      ]
+    },
+    {
+      "titulo": "Capítulo IV. El camino de los cuatro sellos",
+      "parrafos": [
+        "Para avanzar hacia el origen del desequilibrio, el aprendiz deberá enfrentarse a cuatro guardianes.",
+        "Roblevigía protege el Sello de la Pradera.",
+        "El Centinela de Roble custodia el Sello del Bosque.",
+        "Tempestrón guarda el Sello de la Tormenta.",
+        "Umbráculo protege el Sello Oscuro.",
+        "Cada enfrentamiento representa una prueba de preparación, estrategia y perseverancia.",
+        "Recuperar los sellos permitirá abrir nuevos caminos y acercarse al misterio que amenaza al mundo.",
+        "Sin embargo, reunir los cuatro sellos no significa que la aventura haya terminado."
+      ]
+    },
+    {
+      "titulo": "Capítulo V. Más allá de las sombras",
+      "parrafos": [
+        "Entre bosques antiguos, lagos silenciosos, montañas azotadas por tormentas y ciudades abandonadas, el aprendiz descubre un mundo marcado por la pérdida del equilibrio.",
+        "Cada región conserva parte de la historia del Umbral.",
+        "Las criaturas encontradas durante el viaje pueden convertirse en aliados indispensables para superar los desafíos que aguardan.",
+        "La Ciudad Oscura representa una de las últimas pruebas antes de alcanzar el territorio donde convergen los misterios de los santuarios.",
+        "Una vez recuperados los cuatro sellos, el camino hacia la Cueva de Terror finalmente queda abierto."
+      ]
+    },
+    {
+      "titulo": "Capítulo VI. El último Umbral",
+      "parrafos": [
+        "En las profundidades de la Cueva de Terror aguarda el Custodio de la Grieta.",
+        "Los cuatro sellos permiten alcanzar este desafío, pero será la preparación del aprendiz y la fuerza de sus compañeros lo que determine el resultado.",
+        "El enfrentamiento final representa la culminación de todo lo aprendido durante la aventura.",
+        "El destino del Umbral permanece en manos del jugador."
+      ]
+    }
+  ],
+  "criaturas": {
+    "1": "Un pequeño daemon que alberga una llama persistente en su interior. Su energía representa el valor necesario para comenzar una aventura, incluso cuando el camino está lleno de incertidumbre.",
+    "2": "Una criatura vinculada a las corrientes y aguas cristalinas del mundo. Su naturaleza serena contrasta con la fuerza que puede demostrar cuando se encuentra amenazada.",
+    "3": "Un daemon nacido de la conexión entre la tierra y la vegetación. Representa la resistencia, la paciencia y la capacidad de crecer frente a la adversidad.",
+    "4": "Su cuerpo acumula energía que libera mediante pequeñas descargas. Su presencia suele asociarse con lugares donde la energía del entorno es intensa.",
+    "5": "Una criatura silenciosa que se confunde con la oscuridad. Su naturaleza misteriosa la convierte en uno de los daemons más difíciles de comprender.",
+    "6": "Su estructura mineral refleja la fortaleza de las antiguas montañas. Es una criatura resistente, acostumbrada a soportar condiciones adversas.",
+    "7": "Un pequeño espíritu de la vegetación. Su presencia recuerda que incluso las formas de vida más diminutas tienen un lugar en el equilibrio del mundo.",
+    "8": "Una criatura vinculada a pequeñas corrientes y depósitos de agua. Su apariencia tranquila esconde una notable capacidad de adaptación.",
+    "9": "Un daemon que conserva el calor de las brasas. Su energía interior permanece activa incluso en los ambientes más sombríos.",
+    "10": "Una criatura inquieta cuya energía produce vibraciones constantes. Su comportamiento refleja la naturaleza impredecible de la electricidad.",
+    "11": "Un daemon de aspecto robusto cuya apariencia recuerda las superficies erosionadas por el paso del tiempo.",
+    "12": "Una criatura asociada con la humedad y la vegetación que crece en lugares silenciosos. Representa la capacidad de la naturaleza para recuperar espacios olvidados.",
+    "13": "Su energía se manifiesta de forma irregular, como si existiera una interferencia en su propia esencia. Es uno de los daemons más enigmáticos del mundo.",
+    "14": "Una criatura vinculada a los cielos oscuros y al silencio nocturno. Su presencia evoca los misterios que permanecen ocultos entre las sombras.",
+    "15": "Un daemon adaptado a la penumbra. Su naturaleza discreta le permite desenvolverse en ambientes donde otras criaturas encuentran dificultades.",
+    "16": "Una criatura que concentra una intensa energía térmica. Su apariencia recuerda la fuerza que permanece oculta bajo la superficie del mundo.",
+    "17": "Protector del Sello de la Pradera. Representa el vínculo ancestral entre los santuarios y la naturaleza. Su enfrentamiento constituye la primera gran prueba del aprendiz.",
+    "18": "Custodio del Sello del Bosque. Su fortaleza simboliza la resistencia de los antiguos guardianes frente al paso de las generaciones.",
+    "19": "Protector del Sello de la Tormenta. Encarna la energía indomable de las montañas y la fuerza de los fenómenos naturales.",
+    "20": "Custodio del Sello Oscuro. Su presencia está vinculada a los misterios de la Ciudad Oscura y al camino que conduce hacia el último Umbral.",
+    "21": "El guardián que aguarda en las profundidades de la Cueva de Terror. Su enfrentamiento constituye el desafío definitivo de la aventura."
+  },
+  "regiones": {
+    "valle": "El punto de partida del aprendiz. Un refugio donde comienza el vínculo entre el jugador y su primera criatura.",
+    "pradera": "Un territorio donde la tranquilidad de la naturaleza contrasta con los peligros surgidos tras el debilitamiento de los sellos. Aquí aguarda la primera prueba de los guardianes.",
+    "lago": "Un paisaje de aguas silenciosas que refleja el carácter misterioso del mundo. Sus alrededores forman parte de los caminos que conectan la aventura.",
+    "umbral": "Una localidad que conserva su importancia como refugio para los viajeros. Representa la resistencia de sus habitantes frente al desequilibrio que amenaza las regiones.",
+    "bosque": "Un territorio de árboles antiguos y caminos ocultos. En él permanece el guardián responsable de proteger el Sello del Bosque.",
+    "montana": "Una región marcada por la fuerza de las tormentas y la majestuosidad de sus montañas. Tempestrón custodia uno de los sellos indispensables para continuar.",
+    "oscura": "Una ciudad abandonada donde las sombras dominan los antiguos caminos. En ella aguarda Umbráculo, protector del último de los cuatro sellos.",
+    "cueva": "El territorio final de la aventura. Sus profundidades albergan al Custodio de la Grieta y representan la culminación del viaje del aprendiz."
+  },
+  "prologo": [
+    {
+      "titulo": "Un mundo en equilibrio",
+      "parrafos": [
+        "Durante generaciones, humanos y daemons convivieron bajo la protección de los antiguos santuarios. Sus sellos mantenían estable el Umbral."
+      ],
+      "zona": "lago"
+    },
+    {
+      "titulo": "La ruptura",
+      "parrafos": [
+        "Pero algo debilitó los sellos. Las criaturas se alteraron, los caminos se volvieron peligrosos y los guardianes dejaron de responder."
+      ],
+      "zona": "oscura"
+    },
+    {
+      "titulo": "Tu primer compañero",
+      "parrafos": [
+        "Ahora, un aprendiz del Valle del Encanto deberá recorrer el mundo, reunir aliados y recuperar los cuatro sellos perdidos."
+      ],
+      "zona": "valle"
+    },
+    {
+      "titulo": "Tu aventura comienza",
+      "parrafos": [
+        "Más allá de las regiones conocidas aguarda el misterio del Umbral.",
+        "Elige a tus compañeros, supera las pruebas y descubre hasta dónde puede llevarte tu destino."
+      ],
+      "zona": "cueva"
+    }
+  ],
+  "epilogo": {
+    "titulo": "El legado del guardián",
+    "parrafos": [
+      "El Umbral vuelve a estar en calma. Has completado tu aventura.",
+      "Has recorrido los territorios del Umbral, recuperado los cuatro sellos y superado el desafío del Custodio de la Grieta.",
+      "Lo que comenzó como el viaje de un aprendiz se ha convertido en una historia de valor, perseverancia y compañerismo.",
+      "Cada criatura que te acompañó, cada enfrentamiento y cada decisión formaron parte de este camino.",
+      "Tu aventura ha alcanzado su culminación.",
+      "Desde hoy, tu historia forma parte de las Crónicas del Umbral."
+    ]
+  },
+  "manual": [
+    {
+      "titulo": "Turnos y daño",
+      "parrafos": [
+        "El combate se resuelve por turnos. Atacar reduce los HP del rival. Si el rival sigue en pie, responde. El daño combina ataque, defensa, ventaja de tipo y un factor aleatorio entre 0,85 y 1, con un mínimo de 1."
+      ]
+    },
+    {
+      "titulo": "Ventajas de tipo",
+      "parrafos": [
+        "Un ataque con ventaja inflige 1,5 veces el daño antes de redondear. Fuego vence a Planta; Agua, a Fuego y Roca; Planta, a Agua y Roca; Eléctrico, a Agua; Roca, a Fuego y Eléctrico; Sombra, a Eléctrico. Las demás combinaciones son neutrales."
+      ]
+    },
+    {
+      "titulo": "Experiencia",
+      "parrafos": [
+        "En una victoria, la criatura activa gana 10 EXP por nivel del rival. Cada 100 EXP sube un nivel y conserva el sobrante. Cada nivel da 3 HP máximos, 1 de ataque y 1 de defensa, y recupera únicamente el aumento del máximo de HP."
+      ]
+    },
+    {
+      "titulo": "Captura y huida",
+      "parrafos": [
+        "Debilitar a una criatura salvaje mejora la captura. La probabilidad usa sus HP restantes y la facilidad de la especie. MegaBall duplica la probabilidad de TamaBall antes del límite del 95 %. Un intento fallido consume la esfera y el rival responde. Huir también puede fallar."
+      ]
+    },
+    {
+      "titulo": "Curación y guardianes",
+      "parrafos": [
+        "CuraBall recupera 20 HP o el 35 % del máximo redondeado, lo que sea mayor, sin superar los HP faltantes. En combate consume el turno y el rival ataca. El santuario cura gratis, incluso a las criaturas debilitadas.",
+        "Para desafiar a un guardián, elige de una a tres criaturas del equipo en su orden actual. No puedes huir ni capturarlo. Los cuatro sellos abren el acceso al Custodio de la Grieta."
+      ]
+    }
+  ]
+}

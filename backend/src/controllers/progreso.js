@@ -9,3 +9,13 @@ import * as servicio from '../services/progreso.js';
 export async function obtener(req, res) {
   res.json(await servicio.obtenerProgreso(req.personajeId));
 }
+
+// GET /api/progreso/especies
+export async function especies(req, res) {
+  res.json(await servicio.listarEspecies(req.personajeId));
+}
+
+// GET /api/progreso/objetivos
+export async function objetivos(req, res) {
+  res.json(await servicio.listarObjetivos(req.personajeId));
+}

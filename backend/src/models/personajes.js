@@ -1,11 +1,12 @@
 // Consultas de personajes y de sus sellos (guardianes vencidos).
 import { actualizarFila } from '../db/pool.js';
 
-const COLUMNAS = `id, usuario_id AS "usuarioId", nombre, bytes,
-  zona_actual AS "zonaActual", ultima_localidad AS "ultimaLocalidad"`;
+const COLUMNAS = `id, usuario_id AS "usuarioId", nombre, bytes, victorias,
+  zona_actual AS "zonaActual", ultima_localidad AS "ultimaLocalidad",
+  aventura_completada_en AS "aventuraCompletadaEn"`;
 
 // Campos que se pueden cambiar con actualizar(): nombre en JavaScript → columna.
-const CAMPOS = { nombre: 'nombre', bytes: 'bytes', zonaActual: 'zona_actual', ultimaLocalidad: 'ultima_localidad' };
+const CAMPOS = { nombre: 'nombre', bytes: 'bytes', zonaActual: 'zona_actual', ultimaLocalidad: 'ultima_localidad', victorias: 'victorias' };
 
 export async function buscarPorUsuario(db, usuarioId) {
   const { rows } = await db.query(`SELECT ${COLUMNAS} FROM personajes WHERE usuario_id = $1`, [usuarioId]);
@@ -33,8 +34,18 @@ export async function crear(db, { usuarioId, nombre, bytes, zonaActual, ultimaLo
   return rows[0];
 }
 
-// cambios: { nombre?, bytes?, zonaActual?, ultimaLocalidad? }. Devuelve cuántas filas cambiaron.
+// cambios: { nombre?, bytes?, zonaActual?, ultimaLocalidad?, victorias? }. Devuelve cuántas filas cambiaron.
 export const actualizar = (db, id, cambios) => actualizarFila(db, 'personajes', CAMPOS, id, cambios);
+
+export async function marcarAventuraCompletada(db, id) {
+  const { rowCount } = await db.query(
+    `UPDATE personajes SET aventura_completada_en = now()
+     WHERE id = $1 AND aventura_completada_en IS NULL
+     RETURNING id`,
+    [id],
+  );
+  return rowCount === 1;
+}
 
 // Borra el personaje y, por ON DELETE CASCADE, toda su partida.
 export async function eliminar(db, id) {

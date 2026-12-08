@@ -1,4 +1,3 @@
-
 /* ═══════════════════════════════════════════════════════════════════
  * ESTA PARTE LA TIENE QUE INTEGRAR: Jatniel Oliva
  * Tarea A4-06 · Rama: feature/a4-equipo · Fecha límite: miércoles 25 de noviembre
@@ -7,20 +6,59 @@
 import { useState } from 'react';
 import { listarEquipo, hacerActiva, moverAReserva, moverAlEquipo, cambiarApodo, liberar } from '../js/servicios/equipo.js';
 import { useCargar } from '../js/utils/useCargar.js';
-import TarjetaCriatura from '../components/TarjetaCriatura.jsx';
+import BarraVida from '../components/BarraVida.jsx';
+import ImagenCriatura from '../components/ImagenCriatura.jsx';
 import Boton from '../components/Boton.jsx';
 import Mensaje from '../components/Mensaje.jsx';
 import Cargando from '../components/Cargando.jsx';
+import FichaCriatura from '../components/FichaCriatura.jsx';
 import '../css/equipo.css';
 
 // Equipo activo (máximo 6) y reserva. La criatura ★ es la primera en combatir.
 // Cada criatura se puede mover, renombrar con un apodo o liberar; todo lo valida el servidor.
+const EXPERIENCIA_POR_NIVEL = 100;
+
+function estadoCriatura({ vida, vidaMax }) {
+  if (vida === 0) return { clave: 'debilitada', texto: 'Debilitada' };
+  if (vida < vidaMax) return { clave: 'herida', texto: 'Herida' };
+  return { clave: 'sana', texto: 'Sana' };
+}
+
+function SelectorCriatura({ criatura, elegida, alSeleccionar }) {
+  const estado = estadoCriatura(criatura);
+  const activa = criatura.posicion === 1;
+
+  return (
+    <button className="equipo__ranura" type="button" data-tipo={criatura.tipo}
+      aria-pressed={elegida} aria-controls="equipo-detalle" onClick={() => alSeleccionar(criatura.id)}>
+      <span className="equipo__ranura-cabecera">
+        <span>{criatura.posicion === null ? 'Reserva' : String(criatura.posicion).padStart(2, '0')}</span>
+        {activa && <span className="equipo__activa">★ Activa</span>}
+      </span>
+      <ImagenCriatura id={criatura.criaturaId} nombre={criatura.especie} />
+      <strong>{criatura.nombre}</strong>
+      <span className="equipo__nivel-tipo">Nv {criatura.nivel} · {criatura.tipo}</span>
+      <span className="equipo__estado" data-estado={estado.clave}>{estado.texto}</span>
+    </button>
+  );
+}
+
 export default function Equipo() {
   const { datos, cargando, error, recargar } = useCargar(listarEquipo);
   const [ocupado, setOcupado] = useState(false);
   const [aviso, setAviso] = useState('');
   const [apodo, setApodo] = useState(null); // { id, texto } mientras se escribe un apodo
   const [porLiberar, setPorLiberar] = useState(null); // id de la criatura que espera confirmación
+  const [fichaDe, setFichaDe] = useState(null); // id de la criatura que muestra su ficha de referencia
+  const [seleccionId, setSeleccionId] = useState(null);
+
+  function seleccionar(id) {
+    if (id === seleccionId) return;
+    setSeleccionId(id);
+    setApodo(null);
+    setPorLiberar(null);
+    setFichaDe(null);
+  }
 
   if (cargando && !datos) return <Cargando />;
   if (error) return <Mensaje tipo="error">{error.message}</Mensaje>;
@@ -69,40 +107,120 @@ export default function Equipo() {
       <>
         <Boton pequeno variante="secundario" onClick={() => setApodo({ id: c.id, texto: c.apodo ?? '' })} disabled={ocupado}>Apodo</Boton>
         <Boton pequeno variante="peligro" onClick={() => setPorLiberar(c.id)} disabled={ocupado}>Liberar</Boton>
+        <Boton pequeno variante="secundario" onClick={() => setFichaDe(fichaDe === c.id ? null : c.id)}>{fichaDe === c.id ? 'Ocultar ficha' : 'Ficha'}</Boton>
+        {fichaDe === c.id && <FichaCriatura criaturaId={c.criaturaId} />}
       </>
     );
   }
 
+  const seleccionada = datos.activo.find((criatura) => criatura.id === seleccionId)
+    ?? datos.reserva.find((criatura) => criatura.id === seleccionId)
+    ?? datos.activo[0]
+    ?? datos.reserva[0];
+  const posiciones = new Map(datos.activo.map((criatura) => [criatura.posicion, criatura]));
+  const formacion = Array.from({ length: datos.maximo }, (_, i) => posiciones.get(i + 1));
+  const estado = seleccionada && estadoCriatura(seleccionada);
+
   return (
-    <div className="pila">
-      <div className="encabezado-pagina">
+    <div className="equipo">
+      <header className="equipo__cabecera">
         <h1>Equipo</h1>
-        <span className="texto-suave">{datos.activo.length}/{datos.maximo} criaturas activas</span>
-      </div>
+        <span>{datos.activo.length}/{datos.maximo} en formación</span>
+      </header>
       <Mensaje tipo="error" alCerrar={() => setAviso('')}>{aviso}</Mensaje>
 
-      <div className="rejilla rejilla--3">
-        {datos.activo.map((c) => (
-          <TarjetaCriatura key={c.id} criatura={c} activa={c.posicion === 1}>
-            {c.posicion !== 1 && <Boton pequeno onClick={() => cambiar(hacerActiva, c.id)} disabled={ocupado}>Hacer activa</Boton>}
-            <Boton pequeno variante="secundario" onClick={() => cambiar(moverAReserva, c.id)} disabled={ocupado}>A reserva</Boton>
-            {opciones(c)}
-          </TarjetaCriatura>
-        ))}
-        {Array.from({ length: datos.maximo - datos.activo.length }, (_, i) => (
-          <div key={i} className="equipo__libre">Espacio libre</div>
-        ))}
-      </div>
+      <div className="equipo__distribucion">
+        <section className="equipo__formacion" aria-labelledby="equipo-formacion">
+          <h2 id="equipo-formacion">Formación</h2>
+          <ol className="equipo__ranuras">
+            {formacion.map((criatura, indice) => (
+              <li key={indice + 1}>
+                {criatura ? (
+                  <SelectorCriatura criatura={criatura} elegida={criatura.id === seleccionada?.id} alSeleccionar={seleccionar} />
+                ) : (
+                  <div className="equipo__libre">
+                    <span>{String(indice + 1).padStart(2, '0')}</span>
+                    <span aria-hidden="true">◇</span>
+                    <span>Espacio libre</span>
+                  </div>
+                )}
+              </li>
+            ))}
+          </ol>
+        </section>
 
-      <h2 className="equipo__subtitulo">Reserva</h2>
-      {datos.reserva.length === 0 && <p className="texto-suave">No tienes criaturas en reserva.</p>}
-      <div className="rejilla rejilla--3">
-        {datos.reserva.map((c) => (
-          <TarjetaCriatura key={c.id} criatura={c}>
-            <Boton pequeno onClick={() => cambiar(moverAlEquipo, c.id)} disabled={ocupado || datos.activo.length >= datos.maximo}>Pasar al equipo</Boton>
-            {opciones(c)}
-          </TarjetaCriatura>
-        ))}
+        <details className="equipo__reserva">
+          <summary>Reserva <span>({datos.reserva.length})</span></summary>
+          {datos.reserva.length === 0 ? (
+            <p>No tienes criaturas en reserva.</p>
+          ) : (
+            <ul className="equipo__ranuras">
+              {datos.reserva.map((criatura) => (
+                <li key={criatura.id}>
+                  <SelectorCriatura criatura={criatura} elegida={criatura.id === seleccionada?.id} alSeleccionar={seleccionar} />
+                </li>
+              ))}
+            </ul>
+          )}
+        </details>
+
+        <section id="equipo-detalle" className="equipo__detalle rpgui-container framed-grey"
+          aria-label="Criatura seleccionada" data-tipo={seleccionada?.tipo}>
+          <span className="equipo__anuncio" aria-live="polite">
+            {seleccionada && 'Seleccionada: ' + seleccionada.nombre}
+          </span>
+          {seleccionada ? (
+            <>
+              <header className="equipo__identidad">
+                <p className="equipo__nivel-tipo">
+                  Nv {seleccionada.nivel} · {seleccionada.tipo}
+                  {seleccionada.posicion === 1 && <span className="equipo__activa"> · ★ Activa</span>}
+                  {seleccionada.posicion === null && <span> · Reserva</span>}
+                </p>
+                <h2>{seleccionada.nombre}</h2>
+                {seleccionada.nombre !== seleccionada.especie && <p className="equipo__especie">{seleccionada.especie}</p>}
+              </header>
+              <div className="equipo__retrato" key={seleccionada.id}>
+                <ImagenCriatura id={seleccionada.criaturaId} nombre={seleccionada.especie} />
+              </div>
+              <div className="equipo__ficha">
+                <div className="equipo__medidor">
+                  <span>Salud</span>
+                  <span className="equipo__estado" data-estado={estado.clave}>{estado.texto}</span>
+                  <BarraVida vida={seleccionada.vida} vidaMax={seleccionada.vidaMax} />
+                </div>
+                {seleccionada.experiencia !== undefined && (
+                  <div className="equipo__medidor">
+                    <span>Experiencia</span>
+                    <span>{seleccionada.experiencia} / {EXPERIENCIA_POR_NIVEL} EXP</span>
+                    <progress aria-label="Experiencia" value={seleccionada.experiencia} max={EXPERIENCIA_POR_NIVEL} />
+                  </div>
+                )}
+                <dl className="equipo__estadisticas">
+                  <div><dt>Ataque</dt><dd>{seleccionada.ataque}</dd></div>
+                  <div><dt>Defensa</dt><dd>{seleccionada.defensa}</dd></div>
+                </dl>
+              </div>
+              <div className="equipo__acciones">
+                {seleccionada.posicion === null ? (
+                  <Boton pequeno onClick={() => cambiar(moverAlEquipo, seleccionada.id)}
+                    disabled={ocupado || datos.activo.length >= datos.maximo}>Pasar al equipo</Boton>
+                ) : (
+                  <>
+                    {seleccionada.posicion !== 1 && (
+                      <Boton pequeno onClick={() => cambiar(hacerActiva, seleccionada.id)} disabled={ocupado}>Hacer activa</Boton>
+                    )}
+                    <Boton pequeno variante="secundario" onClick={() => cambiar(moverAReserva, seleccionada.id)}
+                      disabled={ocupado}>A reserva</Boton>
+                  </>
+                )}
+                {opciones(seleccionada)}
+              </div>
+            </>
+          ) : (
+            <p>No tienes criaturas en el equipo ni en reserva.</p>
+          )}
+        </section>
       </div>
     </div>
   );

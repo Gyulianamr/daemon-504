@@ -2,13 +2,20 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import AccionesCaptura from '../components/AccionesCaptura.jsx';
 import Boton from '../components/Boton.jsx';
+import BotonSonido from '../components/BotonSonido.jsx';
+import CapaEfectos from '../components/CapaEfectos.jsx';
 import Cargando from '../components/Cargando.jsx';
 import Mensaje from '../components/Mensaje.jsx';
+import Epilogo from '../components/Epilogo.jsx';
+import RegistroCombate from '../components/RegistroCombate.jsx';
 import Tarjeta from '../components/Tarjeta.jsx';
-import TarjetaCriatura from '../components/TarjetaCriatura.jsx';
+import BarraVida from '../components/BarraVida.jsx';
+import ImagenCriatura from '../components/ImagenCriatura.jsx';
+import useAnimacionCombate from '../hooks/useAnimacionCombate.js';
 import { useSesion } from '../js/sesion/SesionContext.jsx';
 import { atacar, obtenerEncuentro, huir, usarCuraball } from '../js/servicios/combate.js';
 import { capturar } from '../js/servicios/captura.js';
+import { estiloFondoZona } from '../js/utils/zonas.js';
 import '../css/combate.css';
 
 const TEXTOS_FINAL = {
@@ -18,17 +25,58 @@ const TEXTOS_FINAL = {
   huida: 'Escapaste',
 };
 
+function Combatiente({ criatura, lado, etiqueta, retratoRef }) {
+  return (
+    <section className={'batalla__combatiente batalla__combatiente--' + lado} aria-label={etiqueta}>
+      <header className="batalla__placa">
+        <div className="batalla__identidad">
+          <span className="batalla__bando">{etiqueta}</span>
+          <h2>{criatura.nombre}</h2>
+          <p className="batalla__datos">{criatura.tipo} · Nv {criatura.nivel}</p>
+        </div>
+        <BarraVida vida={criatura.vida} vidaMax={criatura.vidaMax} />
+      </header>
+      <div className="batalla__retrato" ref={retratoRef}>
+        <ImagenCriatura id={criatura.criaturaId} nombre={criatura.especie ?? criatura.nombre} />
+      </div>
+    </section>
+  );
+}
+
 export default function Combate() {
-  const { refrescar } = useSesion();
+  const { refrescar, personaje } = useSesion();
   const [encuentro, setEncuentro] = useState(null);
-  const [mensajes, setMensajes] = useState([]);
   const [final, setFinal] = useState(null);
+  const [resumenFinal, setResumenFinal] = useState(null);
+  const [aventuraCompletada, setAventuraCompletada] = useState(false);
   const [cargando, setCargando] = useState(true);
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState(null);
   const envioRef = useRef(false);
   const montadoRef = useRef(false);
   const refrescoFinalRef = useRef(false);
+  const rivalRef = useRef(null);
+  const jugadorRef = useRef(null);
+  const capaRef = useRef(null);
+  const volverRef = useRef(null);
+  const relatoRef = useRef(null);
+  const animacion = useAnimacionCombate({ rivalRef, jugadorRef, capaRef });
+  const { entrar, mensajes, enCurso } = animacion;
+  const escribiendo = Boolean(enCurso);
+
+  useEffect(() => {
+    const lista = relatoRef.current?.querySelector('.combate__lista');
+    if (lista) lista.scrollTop = lista.scrollHeight;
+  }, [mensajes, escribiendo]);
+
+  useEffect(() => {
+    if (final) volverRef.current?.focus();
+  }, [final]);
+
+  // Al empezar un combate las dos criaturas entran a la escena (una sola vez por encuentro).
+  useEffect(() => {
+    if (encuentro?.id) entrar(encuentro.id);
+  }, [encuentro?.id, entrar]);
 
   useEffect(() => {
     let activo = true;
@@ -86,11 +134,23 @@ export default function Combate() {
 
       if (!montadoRef.current) return;
 
-      setMensajes((anteriores) => [...anteriores, ...respuesta.mensajes]);
+      // El resultado ya lo decidió el servidor: aquí solo se representa (movimientos, sonido y mensajes).
+      // El encuentro nuevo se pide antes para que las barras terminen en el valor real.
+      const actualizado = respuesta.final ? null : await obtenerEncuentro();
+      if (!montadoRef.current) return;
+      await animacion.reproducir(respuesta, encuentro, actualizado);
+      if (!montadoRef.current) return;
 
       if (respuesta.final) {
         setEncuentro(null);
         setFinal(respuesta.final);
+        setResumenFinal({
+          retrato: respuesta.final === 'captura' ? encuentro.rival : encuentro.activa,
+          premios: (respuesta.eventos ?? []).filter(({ tipo }) => tipo === 'bytes' || tipo === 'experiencia'),
+          niveles: (respuesta.eventos ?? []).filter(({ tipo, aumentos }) => tipo === 'nivel' && aumentos),
+        });
+        setAventuraCompletada(encuentro.esFinal && respuesta.final === 'victoria');
+        animacion.liberar();
         if (!refrescoFinalRef.current) {
           refrescoFinalRef.current = true;
           try {
@@ -101,10 +161,9 @@ export default function Combate() {
         }
       } else {
         // El servicio devuelve el encuentro sin las vistas que usa la pantalla;
-        // pedimos el encuentro completo para redibujar las tarjetas.
-        const actualizado = await obtenerEncuentro();
-        if (!montadoRef.current) return;
+        // se pidió el encuentro completo para redibujar las tarjetas.
         setEncuentro(actualizado);
+        animacion.liberar();
       }
     } catch (errorAccion) {
       if (!montadoRef.current) return;
@@ -170,7 +229,7 @@ export default function Combate() {
       <div className="combate__sin-combate">
         <Tarjeta titulo="Sin combate">
           <p>No tienes un combate activo.</p>
-          <Link className="boton boton--principal" to="/exploracion">
+          <Link className="boton boton--principal rpgui-button golden" to="/exploracion">
             Volver a explorar
           </Link>
         </Tarjeta>
@@ -178,112 +237,108 @@ export default function Combate() {
     );
   }
 
-  const mensajesVisibles = mensajes.slice(-8);
+  const rival = animacion.vista?.rival ?? encuentro?.rival;
+  const activa = animacion.vista?.activa ?? encuentro?.activa;
+  const clase = encuentro?.esFinal ? 'final' : encuentro?.esGuardian ? 'guardian' : 'salvaje';
+  const participantes = encuentro?.criaturasParticipantes;
 
   return (
-    <div className="pila">
-      <Mensaje tipo="error" alCerrar={alCerrar}>
-        {error}
-      </Mensaje>
+    <div className="batalla" data-combate={clase} style={estiloFondoZona(aventuraCompletada ? 'cueva' : encuentro?.zonaId || personaje?.zonaId)}>
+      <div className="batalla__paisaje" aria-hidden="true" />
+      <header className="batalla__encabezado">
+        <div>
+          {encuentro && (
+            <p className="batalla__contexto">
+              {encuentro.esFinal ? 'Desafío final' : encuentro.esGuardian ? 'Desafío de guardián' : 'Encuentro salvaje'}
+              <span>Turno {encuentro.turno}</span>
+            </p>
+          )}
+          <h1>Combate</h1>
+        </div>
+        <BotonSonido />
+      </header>
 
-      <div className="encabezado-pagina">
-        <h1>Combate</h1>
-        {encuentro && (
-          <span className="texto-suave">Turno {encuentro.turno}</span>
-        )}
-      </div>
+      <Mensaje tipo="error" alCerrar={alCerrar}>{error}</Mensaje>
 
       {encuentro && (
-        <>
-          <div className="combate__rivales">
-            <section className="combate__lado">
-              <h2 className="combate__etiqueta">Rival</h2>
-              <TarjetaCriatura criatura={encuentro.rival} />
-            </section>
-            <section className="combate__lado">
-              <h2 className="combate__etiqueta">Criatura activa</h2>
-              <TarjetaCriatura criatura={encuentro.activa} activa />
-            </section>
-          </div>
+        <div className="combate__escena batalla__arena">
+          <Combatiente criatura={activa} lado="jugador" etiqueta="Criatura activa" retratoRef={jugadorRef} />
+          <Combatiente criatura={rival} lado="rival"
+            etiqueta={encuentro.esFinal ? 'Jefe final' : encuentro.esGuardian ? 'Guardián' : 'Rival'}
+            retratoRef={rivalRef} />
+          <CapaEfectos ref={capaRef} />
+        </div>
+      )}
 
-          {!final && (
-            <>
-              <div className="combate__recursos">
-                <span>Curaballs disponibles</span>
-                <strong>{encuentro.curaballs}</strong>
-              </div>
+      <div className="batalla__consola" data-cierre={Boolean(final && !aventuraCompletada)}>
+        <div className="batalla__relato" ref={relatoRef}>
+          <RegistroCombate mensajes={animacion.mensajes} enCurso={animacion.enCurso}
+            aviso={enviando ? 'Resolviendo el turno…' : 'Elige tu acción.'} />
+        </div>
 
-              <div className="combate__acciones">
-                <Boton
-                  className="combate__accion"
-                  disabled={enviando}
-                  onClick={alAtacar}
-                >
-                  Atacar
-                </Boton>
-                <Boton
-                  className="combate__accion"
-                  variante="secundario"
-                  disabled={enviando || encuentro.curaballs <= 0}
-                  onClick={alUsarCuraball}
-                >
-                  Usar curaball
-                </Boton>
-                {!encuentro.esGuardian ? (
-                  <Boton
-                    className="combate__accion"
-                    variante="secundario"
-                    disabled={enviando}
-                    onClick={alHuir}
-                  >
-                    Huir
-                  </Boton>
-                ) : (
-                  <p className="combate__nota">
-                    No puedes huir de un combate contra un guardián.
-                  </p>
-                )}
-              </div>
-
-              {!encuentro.esGuardian && (
-                <section className="combate__captura">
-                  <h2 className="combate__etiqueta">Capturar</h2>
-                  <AccionesCaptura
-                    esferas={encuentro.esferas}
-                    alCapturar={alCapturar}
-                    deshabilitado={enviando}
-                  />
-                </section>
+        {encuentro && (
+          <section className="batalla__comandos rpgui-container framed-golden" aria-label="Comandos de combate" aria-busy={enviando}>
+            <div className="batalla__suministros">
+              <span>Curaballs <strong>{encuentro.curaballs}</strong></span>
+              {encuentro.esGuardian && participantes?.length > 0 && (
+                <span>Criaturas seleccionadas <strong>{participantes.length}</strong></span>
               )}
-            </>
-          )}
-        </>
-      )}
+            </div>
+            <div className="batalla__acciones">
+              <Boton disabled={enviando} onClick={alAtacar}>Atacar</Boton>
+              <Boton variante="secundario" disabled={enviando || encuentro.curaballs <= 0} onClick={alUsarCuraball}>
+                Curar
+              </Boton>
+              {!encuentro.esGuardian && (
+                <Boton variante="secundario" disabled={enviando} onClick={alHuir}>Huir</Boton>
+              )}
+            </div>
+            {encuentro.esGuardian ? (
+              <p className="combate__nota">La captura y la huida están bloqueadas en este desafío.</p>
+            ) : (
+              <section className="batalla__captura" aria-label="Capturar">
+                <AccionesCaptura esferas={encuentro.esferas} alCapturar={alCapturar} deshabilitado={enviando} />
+              </section>
+            )}
+          </section>
+        )}
 
-      {mensajesVisibles.length > 0 && (
-        <section className="combate__registro">
-          <h2 className="combate__etiqueta">Registro del combate</h2>
-          <ol className="combate__lista">
-            {mensajesVisibles.map((mensaje, indice) => (
-              <li
-                className="combate__mensaje"
-                key={mensajes.length - mensajesVisibles.length + indice}
-              >
-                {mensaje}
-              </li>
-            ))}
-          </ol>
-        </section>
-      )}
-
-      {final && (
-        <section className={`combate__resultado combate__resultado--${final}`}>
-          <h2>{TEXTOS_FINAL[final] || 'Combate finalizado'}</h2>
-          <Link className="boton boton--principal" to="/exploracion">
-            Volver a explorar
-          </Link>
-        </section>
-      )}
+        {final && (
+          <section className={'combate__resultado rpgui-container framed-golden combate__resultado--' + final} aria-label="Resultado del combate">
+            <h2>{TEXTOS_FINAL[final] || 'Combate finalizado'}</h2>
+            {aventuraCompletada ? <Epilogo /> : resumenFinal && (
+              <>
+                {resumenFinal.retrato && (
+                  <div className="combate__retrato-final">
+                    <ImagenCriatura id={resumenFinal.retrato.criaturaId} nombre={resumenFinal.retrato.especie ?? resumenFinal.retrato.nombre} />
+                    <p>{resumenFinal.retrato.nombre}</p>
+                  </div>
+                )}
+                {resumenFinal.premios.length > 0 && (
+                  <ul className="combate__premios" aria-label="Recompensas">
+                    {resumenFinal.premios.map(({ tipo, cantidad }) => (
+                      <li key={tipo}>+{cantidad} {tipo === 'bytes' ? 'bytes' : 'EXP'}</li>
+                    ))}
+                  </ul>
+                )}
+              </>
+            )}
+            {resumenFinal?.niveles.length > 0 && (
+              <ul className="combate__premios" aria-label="Subidas de nivel">
+                {resumenFinal.niveles.map(({ nivel, aumentos, recuperado }) => (
+                  <li key={nivel}>
+                    Nivel {nivel} · +{aumentos.vidaMax} HP máx. · +{aumentos.ataque} ATQ · +{aumentos.defensa} DEF
+                    {recuperado > 0 && ` · Recuperó ${recuperado} HP`}
+                  </li>
+                ))}
+              </ul>
+            )}
+            <Link ref={volverRef} className="boton boton--principal rpgui-button golden" to="/exploracion">
+              Volver a explorar
+            </Link>
+          </section>
+        )}
+      </div>
     </div>
   );
 }

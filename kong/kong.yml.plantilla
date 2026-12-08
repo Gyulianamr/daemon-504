@@ -1,0 +1,93 @@
+_format_version: "3.0"
+_transform: true
+
+services:
+  - name: mi-api-service
+    url: http://host.docker.internal:3000
+    routes:
+      - name: mi-api-route
+        paths:
+          - /api
+        strip_path: false
+
+consumers:
+  - username: cliente-alpha
+    custom_id: client_001
+    keyauth_credentials:
+      - key: __FRONTEND_API_KEY__
+
+  - username: cliente-beta
+    custom_id: client_002
+    keyauth_credentials:
+      - key: __TEST_API_KEY__
+
+plugins:
+  - name: cors
+    service: mi-api-service
+    config:
+      origins:
+        - http://localhost:5173
+      methods:
+        - GET
+        - POST
+        - PATCH
+        - DELETE
+        - OPTIONS
+      headers:
+        - Content-Type
+        - Authorization
+        - apikey
+      exposed_headers: [Retry-After]
+      credentials: false
+      preflight_continue: false
+
+  # 1. Exigir API Key por cliente en la cabecera "apikey"
+  - name: key-auth
+    service: mi-api-service
+    config:
+      key_names:
+        - apikey
+      key_in_header: true
+      key_in_query: false
+      key_in_body: false
+      hide_credentials: true
+
+  # 2. Limitar peticiones por consumidor (ej. 10 por minuto, 200 por hora)
+  - name: rate-limiting
+    service: mi-api-service
+    config:
+      minute: 10
+      hour: 200
+      policy: local
+      limit_by: consumer
+      fault_tolerant: true
+      hide_client_headers: false
+
+  # 3. Registrar cada consumo en un archivo JSON
+  - name: file-log
+    service: mi-api-service
+    config:
+      path: /logs/consumo.log
+      reopen: true
+
+  - name: rate-limiting
+    consumer: cliente-beta
+    config:
+      minute: 3
+      hour: 30
+      policy: local
+      limit_by: consumer
+      fault_tolerant: true
+      hide_client_headers: false
+
+  # cliente-alpha es el Front-End real: límite más alto para que navegar no lo corte.
+  # cliente-beta sigue con el límite bajo (3/min) para demostrar el 429 a propósito.
+  - name: rate-limiting
+    consumer: cliente-alpha
+    config:
+      minute: 300
+      hour: 10000
+      policy: local
+      limit_by: consumer
+      fault_tolerant: true
+      hide_client_headers: false

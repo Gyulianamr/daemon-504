@@ -10,6 +10,7 @@ import { obtenerCatalogo, buscarZona, buscarCriatura, buscarObjeto } from '../mo
 import * as personajes from '../models/personajes.js';
 import * as encuentros from '../models/encuentros.js';
 import * as criaturas from '../models/criaturasJugador.js';
+import { marcarVista } from '../models/especies.js';
 import { sumar } from '../models/inventario.js';
 import { equipoActivo } from './equipo.js';
 import { estadisticas } from './reglas.js';
@@ -19,12 +20,13 @@ import { fallar } from '../middleware/ErrorApi.js';
 
 // Crea el encuentro con el rival a vida completa. La primera criatura del equipo con vida es la que pelea.
 // También la usa el combate para desafiar a un guardián.
-export async function iniciarEncuentro(db, catalogo, personajeId, criaturaId, nivel, guardianId = null) {
+export async function iniciarEncuentro(db, catalogo, personajeId, criaturaId, nivel, opciones) {
   const activa = equipoActivo(await criaturas.listar(db, personajeId)).find((c) => c.vida > 0);
   if (!activa) fallar(409, 'Tu equipo está debilitado. Cúralo en el santuario de una localidad.');
   const { vidaMax } = estadisticas(buscarCriatura(catalogo, criaturaId), nivel);
   const rival = { criaturaId, nivel, vida: vidaMax };
-  return encuentros.crear(db, personajeId, { rival, guardianId, activaId: activa.id });
+  await marcarVista(db, personajeId, criaturaId); // registro de especies: ya la vio
+  return encuentros.crear(db, personajeId, { ...opciones, rival, activaId: activa.id });
 }
 
 // POST /api/exploracion

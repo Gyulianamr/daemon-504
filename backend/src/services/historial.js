@@ -5,6 +5,7 @@ import * as historial from '../models/historial.js';
 
 export const TIPOS = ['MOVIMIENTO', 'EXPLORACION', 'ENCUENTRO', 'COMBATE', 'CAPTURA', 'OBJETO', 'CURACION', 'COMPRA', 'DESBLOQUEO'];
 export const POR_PAGINA = 10;
+export const TEXTO_CIERRE_FINAL = 'El Umbral vuelve a estar en calma. Has completado tu aventura.';
 
 // db es el cliente de la transacción del servicio que llama: si la acción falla, el evento tampoco se guarda.
 export async function registrar(db, personajeId, tipo, texto) {

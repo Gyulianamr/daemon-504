@@ -1,0 +1,177 @@
+.mapa {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.mapa__camino {
+  stroke: var(--color-exito);
+  stroke-width: 3;
+}
+
+.mapa__camino--bloqueado {
+  stroke: var(--color-borde);
+  stroke-dasharray: 6 6;
+}
+
+.mapa__icono {
+  stroke-width: 3;
+}
+
+.mapa__icono--actual {
+  fill: var(--color-principal);
+  stroke: var(--color-secundario);
+}
+
+.mapa__icono--desbloqueada {
+  fill: var(--color-tarjeta);
+  stroke: var(--color-exito);
+}
+
+.mapa__icono--completada {
+  fill: var(--color-tarjeta);
+  stroke: var(--color-exito);
+  stroke-width: 4;
+}
+
+.mapa__icono--bloqueada {
+  fill: var(--color-suave);
+  stroke: var(--color-aviso);
+  stroke-dasharray: 5 4;
+}
+
+.mapa__simbolo {
+  font-size: 16px;
+  font-weight: 700;
+  fill: var(--color-texto);
+  pointer-events: none;
+}
+
+.mapa__zona--actual .mapa__simbolo {
+  fill: var(--color-tarjeta);
+}
+
+.mapa__zona--desbloqueada .mapa__simbolo,
+.mapa__zona--completada .mapa__simbolo {
+  fill: var(--color-exito);
+}
+
+.mapa__zona--bloqueada .mapa__simbolo {
+  fill: var(--color-aviso);
+}
+
+.mapa__nombre {
+  font-size: 12px;
+  font-weight: 600;
+  fill: var(--color-texto);
+}
+
+.mapa__zona--bloqueada .mapa__nombre {
+  fill: var(--color-texto-suave);
+}
+/* ── Mapa de fantasía oscura estilo RPG (solo con RPGUI) ── */
+.con-rpgui .mapa {
+  border: 4px solid #51477a;
+  background: linear-gradient(180deg, #121830 0%, #1a1533 100%);
+  image-rendering: pixelated;
+}
+
+/* Fondo: ilustración del mundo con un velo suave para que los nodos y nombres destaquen */
+.con-rpgui .mapa__fondo {
+  shape-rendering: crispEdges;
+}
+
+.con-rpgui .mapa__fondo image {
+  image-rendering: pixelated;
+}
+
+.con-rpgui .mapa__velo {
+  fill: rgba(10, 8, 28, 0.28);
+}
+
+/* Caminos: delgados, con un resplandor discreto */
+.con-rpgui .mapa__camino {
+  stroke: #f0d98a;
+  stroke-width: 3;
+  stroke-linecap: round;
+  opacity: 0.95;
+  filter: drop-shadow(0 0 2px #000);
+}
+
+.con-rpgui .mapa__camino--bloqueado {
+  stroke: #b9a6ff;
+  stroke-dasharray: 4 7;
+  opacity: 0.7;
+  filter: drop-shadow(0 0 2px #000);
+}
+
+/* Nodos */
+.con-rpgui .mapa__icono {
+  stroke-width: 3;
+}
+
+.con-rpgui .mapa__icono--actual {
+  fill: #f0c75e;
+  stroke: #fff1b8;
+  filter: drop-shadow(0 0 5px rgba(240, 199, 94, 0.8));
+}
+
+.con-rpgui .mapa__icono--desbloqueada {
+  fill: #10201a;
+  stroke: #6fe0a6;
+}
+
+.con-rpgui .mapa__icono--completada {
+  fill: #10201a;
+  stroke: #6fe0a6;
+  stroke-width: 4;
+  filter: drop-shadow(0 0 3px rgba(111, 224, 166, 0.55));
+}
+
+.con-rpgui .mapa__icono--bloqueada {
+  fill: #161229;
+  stroke: #8a76d6;
+  stroke-dasharray: none;
+}
+
+.con-rpgui .mapa__simbolo {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.con-rpgui .mapa__zona--actual .mapa__simbolo {
+  fill: #2a1d05;
+  font-size: 16px;
+}
+
+.con-rpgui .mapa__zona--desbloqueada .mapa__simbolo,
+.con-rpgui .mapa__zona--completada .mapa__simbolo {
+  fill: #5fbf8f;
+}
+
+.con-rpgui .mapa__candado path {
+  fill: none;
+  stroke: #9b88d8;
+  stroke-width: 2;
+}
+
+.con-rpgui .mapa__candado rect {
+  fill: #9b88d8;
+}
+
+/* Etiquetas: crema con contorno oscuro para que siempre se lean */
+.con-rpgui .mapa__nombre {
+  fill: #f6ecd0;
+  font-size: 12px;
+  font-family: 'Press Start 2P', var(--fuente);
+  font-weight: 700;
+  letter-spacing: 0;
+  stroke: #0b0a1c;
+  stroke-width: 4;
+  paint-order: stroke;
+  stroke-linejoin: round;
+}
+
+.con-rpgui .mapa__zona--bloqueada .mapa__nombre {
+  fill: #b9aee0;
+}

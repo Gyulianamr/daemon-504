@@ -1,5 +1,6 @@
 // Punto de entrada de todas las rutas de la API (se monta en /api).
 // Cada módulo nuevo agrega aquí su línea con su prefijo.
+import criaturas from './criaturas.js';
 import { Router } from 'express';
 import { requiereSesion } from '../middleware/sesion.js';
 import { exigirPersonaje } from '../middleware/exigirPersonaje.js';
@@ -28,6 +29,7 @@ router.get('/salud', (req, res) => {
   res.json({ estado: 'ok', fecha: new Date().toISOString() });
 });
 
+router.use('/criaturas', requiereSesion, criaturas); // ficha de referencia (servicio externo)
 router.use('/catalogo', catalogo); // público: no requiere usuario
 router.use('/acceso', acceso); // público: registro e inicio de sesión
 router.use('/historial', jugador, historial);

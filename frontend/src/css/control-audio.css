@@ -1,0 +1,99 @@
+/* Control de audio: botón flotante con panel de música y efectos (sin animaciones de movimiento). */
+.control-audio {
+  position: fixed;
+  left: 8px;
+  bottom: calc(76px + env(safe-area-inset-bottom, 0px));
+  z-index: 40;
+}
+
+@media (min-width: 768px) {
+  .control-audio {
+    bottom: 12px;
+  }
+}
+
+.control-audio__boton {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  line-height: 1;
+  color: var(--color-principal, #f0c75e);
+  background: rgba(16, 13, 25, 0.92);
+  border: 2px solid #51477a;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.control-audio__boton:hover {
+  border-color: var(--color-principal, #f0c75e);
+}
+
+.control-audio__boton:focus-visible,
+.control-audio__volumen:focus-visible,
+.control-audio__interruptor input:focus-visible {
+  outline: 3px solid #f0c75e;
+  outline-offset: 2px;
+}
+
+.control-audio__panel {
+  position: absolute;
+  left: 0;
+  bottom: 52px;
+  width: min(280px, calc(100vw - 16px));
+  display: grid;
+  gap: 10px;
+  padding: 10px;
+  color: #f6ecd0;
+  background: rgba(16, 13, 25, 0.96);
+  border: 2px solid var(--color-principal, #f0c75e);
+  border-radius: 4px;
+}
+
+.control-audio__fila {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 4px;
+}
+
+.control-audio__interruptor {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.control-audio__interruptor input {
+  width: 22px;
+  height: 22px;
+  accent-color: #f0c75e;
+}
+
+.control-audio__volumen {
+  width: 100%;
+  min-height: 32px;
+  accent-color: #f0c75e;
+}
+
+.control-audio__valor {
+  justify-self: end;
+  font-size: 12px;
+  color: #b9afd6;
+}
+
+@media (max-width: 767px) {
+  body:has(.layout .hud) .control-audio {
+    position: absolute;
+    inset: 7px 8px auto auto;
+  }
+
+  body:has(.layout .hud) .control-audio__panel {
+    inset: 52px 0 auto auto;
+    max-height: calc(100dvh - 70px);
+    overflow-y: auto;
+    overscroll-behavior: none;
+  }
+}

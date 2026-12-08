@@ -13,7 +13,13 @@ import ImagenCriatura from './ImagenCriatura.jsx';
 export default function TarjetaCriatura({ criatura, activa = false, children }) {
   const debilitada = criatura.vida === 0;
   const tieneApodo = criatura.especie && criatura.especie !== criatura.nombre;
-  const clases = ['tarjeta-criatura', activa && 'tarjeta-criatura--activa', debilitada && 'tarjeta-criatura--debilitada'].filter(Boolean).join(' ');
+  const clases = [
+    'tarjeta-criatura',
+    'rpgui-container',
+    activa ? 'framed-golden' : 'framed-grey',
+    activa && 'tarjeta-criatura--activa',
+    debilitada && 'tarjeta-criatura--debilitada',
+  ].filter(Boolean).join(' ');
   return (
     <article className={clases}>
       <ImagenCriatura id={criatura.criaturaId} nombre={criatura.especie ?? criatura.nombre} />

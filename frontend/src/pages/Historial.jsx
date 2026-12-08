@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { listarHistorial, TIPOS } from '../js/servicios/historial.js';
 import Boton from '../components/Boton.jsx';
+import Tarjeta from '../components/Tarjeta.jsx';
 import Mensaje from '../components/Mensaje.jsx';
 import Cargando from '../components/Cargando.jsx';
 import '../css/historial.css';
@@ -27,7 +28,7 @@ export default function Historial() {
   if (!datos) return <Cargando />;
 
   return (
-    <div className="pila">
+    <div className="pila bitacora">
       <div className="encabezado-pagina">
         <h1>Historial</h1>
         <div className="campo historial__filtro">
@@ -40,16 +41,18 @@ export default function Historial() {
           </select>
         </div>
       </div>
-      {datos.eventos.length === 0 && <p className="texto-suave">No hay eventos registrados.</p>}
-      <ul className="historial__lista">
-        {datos.eventos.map((e) => (
-          <li key={e.id} className="historial__evento">
-            <span className="historial__tipo">{e.tipo}</span>
-            <span className="texto-suave">{fecha(e.fecha)}</span>
-            <span>{e.texto}</span>
-          </li>
-        ))}
-      </ul>
+      <Tarjeta titulo="Eventos de la aventura">
+        {datos.eventos.length === 0 && <p className="texto-suave">No hay eventos registrados.</p>}
+        <ul className="historial__lista">
+          {datos.eventos.map((e) => (
+            <li key={e.id} className="historial__evento" data-tipo={e.tipo}>
+              <span className="historial__tipo">{e.tipo}</span>
+              <time className="texto-suave" dateTime={e.fecha}>{fecha(e.fecha)}</time>
+              <span>{e.texto}</span>
+            </li>
+          ))}
+        </ul>
+      </Tarjeta>
       <div className="historial__paginacion">
         <Boton pequeno variante="secundario" disabled={pagina === 1} onClick={() => setPagina(pagina - 1)}>
           Anterior

@@ -4,9 +4,13 @@
 import { Sequelize } from 'sequelize';
 import { config } from '../config/config.js';
 
+if (!config.baseDatos.url) {
+  throw new Error('Falta configurar DATABASE_URL en el .env: revisa backend/.env.example.');
+}
+
 export const sequelize = new Sequelize(config.baseDatos.url, {
   dialect: 'postgres',
   logging: false,
-  dialectOptions: config.baseDatos.ssl ? { ssl: { require: true, rejectUnauthorized: false } } : {},
+  dialectOptions: config.baseDatos.ssl ? { ssl: { require: true, ...config.baseDatos.ssl } } : {},
   pool: { max: 2, min: 0, idle: 10000 },
 });

@@ -10,9 +10,7 @@ pg.types.setTypeParser(pg.types.builtins.INT8, Number);
 
 export const pool = new pg.Pool({
   connectionString: config.baseDatos.url,
-  // Supabase exige SSL. Su pooler usa un certificado que Node no reconoce por defecto,
-  // por eso no se rechaza (la conexión igual va cifrada).
-  ssl: config.baseDatos.ssl ? { rejectUnauthorized: false } : false,
+  ssl: config.baseDatos.ssl,
   // El Session pooler de Supabase deja 15 conexiones para TODO el proyecto (y las compartimos entre el
   // equipo): con 10 por servidor se agotaban (EMAXCONNSESSION). Con 5, las demás solicitudes esperan turno.
   max: 5,

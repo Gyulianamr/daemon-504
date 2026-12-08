@@ -12,14 +12,14 @@
 POST {{api}}/acceso/iniciar-sesion
 Content-Type: application/json
 
-{ "correo": "demo@daemon504.hn", "contrasena": "demo1234" }
+{ "correo": "demo@daemon504.hn", "contrasena": "{{$processEnv DEMO_PASSWORD}}" }
 
 ### Iniciar sesión con la cuenta sin personaje
 # @name loginNuevo
 POST {{api}}/acceso/iniciar-sesion
 Content-Type: application/json
 
-{ "correo": "nuevo@daemon504.hn", "contrasena": "nuevo1234" }
+{ "correo": "nuevo@daemon504.hn", "contrasena": "{{$processEnv NUEVO_PASSWORD}}" }
 
 ### Progreso del demo → 200 (siguiente: Montaña de la Tormenta, Sello del Bosque, guardián nivel 9)
 GET {{api}}/progreso
@@ -57,3 +57,32 @@ Content-Type: application/json
 ### Cuenta nueva: progreso → 200 (siguiente: el guardián de la Pradera)
 GET {{api}}/progreso
 Authorization: Bearer {{registro.response.body.token}}
+
+# ─────────────── A6-01 · Especies, objetivos y catálogo de objetos ───────────────
+
+### Especies del demo → 200 { especies: [...], vistas, capturadas, total: 20 } (las 5 del demo capturadas; el resto «???»)
+GET {{api}}/progreso/especies
+Authorization: Bearer {{login.response.body.token}}
+
+### Objetivos del demo → 200 [{ id, texto, progreso, meta, cumplido }]
+GET {{api}}/progreso/objetivos
+Authorization: Bearer {{login.response.body.token}}
+
+### Especies sin token → 401
+GET {{api}}/progreso/especies
+
+### Objetivos sin token → 401
+GET {{api}}/progreso/objetivos
+
+### Cuenta nueva: especies → 200 (solo la inicial capturada)
+GET {{api}}/progreso/especies
+Authorization: Bearer {{registro.response.body.token}}
+
+### Catálogo de objetos (público) → 200 con los 3 objetos reales: TamaBall, MegaBall y Curaball, con seEncuentra y vendidoEn
+GET {{api}}/catalogo/objetos
+
+### Catálogo de objetos solo de lectura: POST → 404 «No existe la ruta POST /api/catalogo/objetos.»
+POST {{api}}/catalogo/objetos
+Content-Type: application/json
+
+{ "nombre": "Inventado" }

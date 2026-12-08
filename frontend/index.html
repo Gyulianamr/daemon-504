@@ -4,10 +4,15 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" href="/vendor/rpgui/rpgui.min.css" />
     <title>DAEMON 504 · Guardianes del Umbral</title>
   </head>
   <body>
     <div id="root"></div>
+        <script src="/vendor/rpgui/rpgui.min.js"></script>
+    <script>
+    if (window.RPGUI) document.documentElement.classList.add('con-rpgui');
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

@@ -5,7 +5,7 @@ import reactRefresh from 'eslint-plugin-react-refresh';
 
 // Reglas de calidad compartidas por todo el equipo: npm run lint debe pasar antes de abrir un PR.
 export default [
-  { ignores: ['dist'] },
+  { ignores: ['dist', 'public/vendor'] },
   {
     files: ['**/*.{js,jsx}'],
     languageOptions: {

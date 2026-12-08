@@ -2,28 +2,6 @@
   width: 100%;
 }
 
-.acceso__pestanas {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: var(--espacio-1);
-}
-
-.acceso__pestana {
-  padding: var(--espacio-1);
-  border: solid var(--color-borde);
-  border-radius: var(--radio);
-  background: var(--color-tarjeta);
-  color: var(--color-texto-suave);
-  cursor: pointer;
-}
-
-.acceso__pestana--activa {
-  border-color: var(--color-principal);
-  background: var(--color-suave);
-  color: var(--color-principal);
-  font-weight: 600;
-}
-
 .acceso__formulario,
 .acceso__cuenta {
   display: flex;
@@ -40,4 +18,252 @@
 .acceso__cuenta h2 {
   color: var(--color-principal);
   font-size: var(--texto-md);
+}
+
+/* ── Pantalla de acceso estilo RPG, hecha solo con CSS (solo con RPGUI) ── */
+.con-rpgui .acceso-pagina {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(180deg, #0b0a1c 0%, #1b1740 55%, #3a2b63 100%);
+}
+
+/* Estrellas: una sola sombra repetida en distintas posiciones */
+.con-rpgui .acceso-pagina::before {
+  content: '';
+  z-index: 0;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 3px;
+  height: 3px;
+  background: #fff;
+  box-shadow:
+    8vw 6vh #fff, 17vw 14vh #b79cff, 26vw 4vh #fff, 34vw 19vh #f0c75e,
+    43vw 8vh #fff, 52vw 16vh #fff, 61vw 5vh #b79cff, 70vw 12vh #fff,
+    79vw 20vh #fff, 88vw 7vh #f0c75e, 94vw 17vh #fff, 4vw 24vh #fff,
+    13vw 31vh #fff, 31vw 28vh #b79cff, 47vw 26vh #fff, 66vw 29vh #fff,
+    84vw 33vh #fff, 97vw 27vh #b79cff;
+  pointer-events: none;
+}
+
+/* Luna y colinas pixel con clip-path */
+.con-rpgui .acceso-pagina::after {
+  content: '';
+  z-index: 0;
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 18vh;
+  background: #0d0b1f;
+  clip-path: polygon(
+    0 60%, 8% 60%, 8% 45%, 18% 45%, 18% 30%, 28% 30%, 28% 50%, 38% 50%,
+    38% 62%, 48% 62%, 48% 40%, 60% 40%, 60% 22%, 70% 22%, 70% 42%, 82% 42%,
+    82% 55%, 92% 55%, 92% 38%, 100% 38%, 100% 100%, 0 100%
+  );
+  pointer-events: none;
+}
+
+.con-rpgui .acceso-pagina > .acceso.tarjeta.rpgui-container {
+  position: relative;
+  z-index: 2;
+  margin-bottom: 8vh;
+}
+
+/* El autocompletado del navegador pinta los campos de blanco: se mantiene el tema oscuro */
+.con-rpgui .acceso .campo input:-webkit-autofill,
+.con-rpgui .acceso .campo input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--color-texto);
+  box-shadow: 0 0 0 100px #15121f inset;
+  caret-color: var(--color-texto);
+}
+
+.con-rpgui .acceso.tarjeta.rpgui-container {
+  position: relative;
+  border-width: 7px;
+  background: rgba(27, 23, 38, 0.94);
+  border-radius: 0;
+  image-rendering: pixelated;
+}
+
+.con-rpgui .acceso h1 {
+  color: var(--color-principal);
+  text-shadow: 2px 2px 0 #000;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+
+/* ── Portal de ingreso: una sola tarjeta, un solo botón de envío ── */
+.acceso {
+  max-width: 440px;
+}
+
+.acceso__marca {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+
+.acceso__sellos {
+  display: inline-flex;
+  gap: 6px;
+}
+
+.acceso__subtitulo {
+  margin: 0;
+  color: var(--color-secundario);
+  font-size: var(--texto-sm);
+  font-weight: 700;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+.con-rpgui .acceso h1 {
+  margin: 0;
+  font-size: var(--texto-xl);
+  text-align: center;
+}
+
+.acceso__descripcion {
+  margin: 0;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+  text-align: center;
+}
+
+.acceso__separador {
+  height: 3px;
+  margin: var(--espacio-2) 0;
+  border: 0;
+  background: linear-gradient(90deg, transparent, var(--color-principal), transparent);
+  opacity: 0.6;
+}
+
+.con-rpgui .acceso .campo label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--color-texto);
+  font-size: var(--texto-xs);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.acceso__clave {
+  position: relative;
+  display: flex;
+}
+
+.acceso__clave input {
+  flex: 1;
+  padding-right: 92px;
+}
+
+.acceso__ojo {
+  position: absolute;
+  top: 50%;
+  right: 8px;
+  min-height: 32px;
+  padding: 0 8px;
+  transform: translateY(-50%);
+  background: transparent;
+  border: 2px solid var(--color-borde);
+  color: var(--color-texto-suave);
+  font: inherit;
+  font-size: var(--texto-xs);
+  cursor: pointer;
+}
+
+.acceso__ojo:hover,
+.acceso__ojo[aria-pressed='true'] {
+  border-color: var(--color-principal);
+  color: var(--color-principal);
+}
+
+.acceso .acceso__enviar {
+  width: 100%;
+  align-self: stretch;
+}
+
+.acceso__alterno {
+  margin: var(--espacio-2) 0 0;
+  color: var(--color-texto-suave);
+  font-size: var(--texto-sm);
+  text-align: center;
+}
+
+.acceso__enlace {
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid var(--color-principal);
+  color: var(--color-principal);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.acceso__enlace:focus-visible,
+.acceso__ojo:focus-visible {
+  outline: 3px solid #fff;
+  outline-offset: 2px;
+}
+
+
+.con-rpgui .acceso .acceso__enviar.rpgui-button {
+  width: 100%;
+  min-width: 0;
+  align-self: stretch;
+}
+
+.con-rpgui .acceso.tarjeta.rpgui-container {
+  padding: var(--espacio-3) var(--espacio-3);
+}
+
+.con-rpgui .acceso-pagina {
+  background: linear-gradient(90deg,#0d091559,#0d0915d1), url('/img/zonas/cueva.webp') center / cover no-repeat;
+}
+.con-rpgui .acceso-pagina::before, .con-rpgui .acceso-pagina::after { display:none; }
+.con-rpgui .acceso-pagina > .acceso.tarjeta.rpgui-container {
+  margin:0;
+  background:#130d20ed;
+  box-shadow:0 24px 75px #060412ad;
+}
+@media (min-width: 900px) { .con-rpgui .acceso-pagina { justify-items:end; align-items:center; padding-inline-end:clamp(32px,10vw,180px); } }
+@media (max-width: 390px) { .con-rpgui .acceso.tarjeta.rpgui-container { padding:18px; } }
+
+.con-rpgui .acceso-pagina { justify-items: center; align-content: center; gap: 14px; padding: 16px; }
+.con-rpgui .acceso-pagina > .acceso.tarjeta.rpgui-container {
+  width: min(100%, 370px);
+  padding: 14px 18px;
+}
+.acceso__formulario { gap: 10px; }
+.acceso__separador { margin-block: 8px; }
+.acceso-pagina > .acceso__cronicas {
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  width: fit-content;
+  padding: 6px 10px;
+  color: #f3d698;
+  background: #1b1126f5;
+  border: 1px solid #ac8650;
+  text-decoration: none;
+  font-size: .85rem;
+}
+.acceso__libro {
+  display: grid;
+  place-items: center;
+  width: 33px;
+  height: 42px;
+  border: 1px solid #e0ba77;
+  border-inline-start: 4px solid #9e7148;
+  background: linear-gradient(130deg,#59366d,#281833);
+  box-shadow: 2px 3px #e1c99b;
+}
+.acceso__cronicas:hover, .acceso__cronicas:focus-visible { outline: 2px solid #edca87; outline-offset: 3px; }
+@media (min-width: 1050px) {
+  .acceso-pagina > .acceso__cronicas { position: absolute; inset: auto clamp(18px, 5vw, 84px) clamp(18px, 6vh, 52px) auto; }
 }

@@ -1,3 +1,8 @@
+/* ═══════════════════════════════════════════════════════════════════
+ * ESTA PARTE LA TIENE QUE INTEGRAR: Dinora Padilla
+ * Tarea A6-03 · Rama: feature/a6-rpg-base · Fecha límite: domingo 29 de noviembre
+ * Commit: "style(rpg): botones y tarjetas con RPGUI y respaldo CSS"
+ * ═══════════════════════════════════════════════════════════════════ */
 
 export default function Tarjeta({
   titulo,
@@ -7,7 +12,7 @@ export default function Tarjeta({
   children,
 }) {
   return (
-    <section className={`tarjeta ${destacada ? 'tarjeta--destacada' : ''}`}>
+    <section className={`tarjeta rpgui-container framed-grey ${destacada ? 'tarjeta--destacada' : ''}`}>
       {(titulo || subtitulo || extra) && (
         <header className="tarjeta__encabezado">
           <div>

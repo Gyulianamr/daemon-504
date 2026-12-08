@@ -2,10 +2,7 @@ import { api } from '../api.js';
 
 export const obtenerTienda = () => api.get('/tienda');
 
-export async function comprar(objetoId, cantidad) {
-  const { mensaje } = await api.post('/tienda/comprar', { objetoId, cantidad });
-  return mensaje;
-}
+export const comprar = (objetoId, cantidad) => api.post('/tienda/comprar', { objetoId, cantidad });
 
 export async function curarEquipo() {
   const { mensaje } = await api.post('/santuario/curar');

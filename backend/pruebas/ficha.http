@@ -1,0 +1,52 @@
+# Pruebas de GET /api/criaturas/:id/ficha (A5-05). Enviarlas EN ORDEN con REST Client.
+# Antes: npm run db:preparar y npm run dev. La ficha necesita internet para llegar a la PokéAPI.
+@api = http://localhost:3000/api
+
+### 1. Iniciar sesión con la cuenta demo → 200 { usuario, token }
+# @name login
+POST {{api}}/acceso/iniciar-sesion
+Content-Type: application/json
+
+{ "correo": "demo@daemon504.hn", "contrasena": "{{$processEnv DEMO_PASSWORD}}" }
+
+### El token de la respuesta anterior se reutiliza en las demás pruebas
+@token = {{login.response.body.token}}
+
+### 2. Ficha de Flamix (id 1) → 200 { criaturaId, nombre, fuente, especieReferencia: "charmander", altura (m), peso (kg), tipos en español, estadisticasBase, habilidades }
+GET {{api}}/criaturas/1/ficha
+Authorization: Bearer {{token}}
+
+### 3. Ficha de Voltix (id 4) → 200 (especieReferencia: "pikachu")
+GET {{api}}/criaturas/4/ficha
+Authorization: Bearer {{token}}
+
+### 4. La misma ficha otra vez → 200 igual y más rápida (sale de la memoria, sin nueva consulta externa)
+GET {{api}}/criaturas/1/ficha
+Authorization: Bearer {{token}}
+
+### 5. Criatura que no existe → 404 "No existe una criatura con ese id."
+GET {{api}}/criaturas/99/ficha
+Authorization: Bearer {{token}}
+
+### 6. Id que no es número → 400
+GET {{api}}/criaturas/abc/ficha
+Authorization: Bearer {{token}}
+
+### 7. Sin token → 401
+GET {{api}}/criaturas/1/ficha
+
+### 8. Token inventado o vencido → 401
+GET {{api}}/criaturas/1/ficha
+Authorization: Bearer 0000000000000000000000000000000000000000000000000000000000000000
+
+### 9. Servicio externo caído → 502 (el resto de la API sigue respondiendo)
+# Poner POKEAPI_URL=http://localhost:9 en backend/.env, reiniciar la API y enviar la solicitud 10.
+# Al terminar, volver a dejar POKEAPI_URL=https://pokeapi.co/api/v2 y reiniciar.
+###
+# (Para una criatura distinta de las ya pedidas, porque las fichas pedidas antes quedan en memoria hasta reiniciar.)
+GET {{api}}/criaturas/7/ficha
+Authorization: Bearer {{token}}
+
+### 10. Resto de la API con el servicio externo caído → 200 (el juego sigue funcionando)
+GET {{api}}/personaje
+Authorization: Bearer {{token}}

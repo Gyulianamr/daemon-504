@@ -8,7 +8,7 @@
 POST {{api}}/acceso/iniciar-sesion
 Content-Type: application/json
 
-{ "correo": "demo@daemon504.hn", "contrasena": "demo1234" }
+{ "correo": "demo@daemon504.hn", "contrasena": "{{$processEnv DEMO_PASSWORD}}" }
 
 ### El token de la respuesta anterior se reutiliza en las demás pruebas
 @token = {{login.response.body.token}}

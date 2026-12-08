@@ -1,0 +1,77 @@
+/* Ranura oscura para las imágenes de objetos (PNG con transparencia). Marco de piedra como las
+   placas del HUD; la imagen conserva su proporción (contain) y no se deforma. */
+.imagen-objeto {
+  --lado: 64px;
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: var(--lado);
+  height: var(--lado);
+  padding: 4px;
+  background: radial-gradient(circle at 50% 45%, #2a2440 0%, #15121f 80%);
+  border: 3px solid var(--color-borde);
+  box-shadow: inset 0 0 0 2px #0b0a1c;
+}
+
+.imagen-objeto--sm { --lado: 48px; padding: 3px; }
+.imagen-objeto--md { --lado: 64px; }
+.imagen-objeto--lg { --lado: 96px; }
+
+.imagen-objeto img {
+  display: block;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.6));
+}
+
+/* Respaldo: icono de ranura vacía de RPGUI, pixelado y atenuado */
+.imagen-objeto--vacia img {
+  width: 60%;
+  height: 60%;
+  image-rendering: pixelated;
+  opacity: 0.6;
+  filter: none;
+}
+
+/* Fila: imagen + texto */
+.objeto-fila {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-1);
+  min-width: 0;
+}
+
+.objeto-fila > div { min-width: 0; }
+
+/* Combate: imagen de la esfera dentro de su botón de captura (el botón sigue siendo el mismo) */
+.acciones-captura__contenido {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--espacio-1);
+  text-align: left;
+}
+
+.acciones-captura .boton:not(:disabled):hover .imagen-objeto,
+.acciones-captura .boton:focus-visible .imagen-objeto {
+  border-color: var(--color-principal);
+  box-shadow: inset 0 0 0 2px #0b0a1c, 0 0 8px rgba(240, 199, 94, 0.6);
+}
+
+.acciones-captura .boton:disabled .imagen-objeto { opacity: 0.5; filter: grayscale(1); }
+
+/* Móvil: una esfera por fila para que el texto del botón no se parta en tres líneas */
+@media (max-width: 479px) {
+  .acciones-captura .boton.rpgui-button { flex: 1 1 100%; justify-content: flex-start; }
+  .acciones-captura .boton > p,
+  .acciones-captura__contenido { min-width: 0; max-width: 100%; }
+
+  .acciones-captura__contenido > span:last-child {
+    flex: 1;
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}

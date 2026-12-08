@@ -1,0 +1,118 @@
+/* Efectos de combate: capa sobre la escena, texto flotante, impactos, esfera y aura (estilo 16-bit). */
+.combate__escena {
+  position: relative;
+}
+
+.efectos {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.efecto {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform: translate(-50%, -50%);
+  will-change: transform, opacity;
+}
+
+.efecto--texto {
+  font-weight: 700;
+  font-size: 22px;
+  line-height: 1;
+  white-space: nowrap;
+  color: #fff;
+  text-shadow: 2px 0 #100d19, -2px 0 #100d19, 0 2px #100d19, 0 -2px #100d19, 2px 2px #100d19;
+}
+
+.efecto--dano-rival,
+.efecto--dano-jugador { color: #ff6b6b; font-size: 26px; }
+.efecto--curacion { color: #6ee7a0; font-size: 24px; }
+.efecto--experiencia { color: #f0c75e; font-size: 18px; }
+.efecto--bytes { color: #8fd3ff; font-size: 16px; }
+.efecto--eficaz { color: #f0c75e; font-size: 20px; }
+.efecto--nivel { color: #f0c75e; font-size: 24px; }
+
+.efecto--particula {
+  color: #6ee7a0;
+  font-weight: 700;
+  font-size: 20px;
+  text-shadow: 1px 1px #100d19;
+}
+
+.efecto--impacto {
+  width: 72px;
+  height: 72px;
+  background: radial-gradient(circle, #fff 0 22%, #ffd9a0 23% 48%, #ff8f5a 49%);
+  clip-path: polygon(50% 0, 62% 35%, 100% 38%, 70% 58%, 82% 100%, 50% 75%, 18% 100%, 30% 58%, 0 38%, 38% 35%);
+}
+
+.efecto--impacto-fuerte {
+  width: 104px;
+  height: 104px;
+  background: radial-gradient(circle, #fff 0 22%, #f0c75e 23% 48%, #e0a437 49%);
+}
+
+.efecto--aura {
+  width: 96px;
+  height: 96px;
+  border: 4px solid #f0c75e;
+  border-radius: 50%;
+  box-shadow: 0 0 14px #f0c75e, inset 0 0 14px #f0c75e;
+}
+
+.efecto--esfera {
+  width: 56px;
+  height: 56px;
+}
+
+.efecto--esfera img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.efecto--esfera-vacia {
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fff, #c0392b 45%, #5a1a14);
+}
+
+/* Barra de vida RPGUI: baja de forma gradual al sincronizarse con el daño */
+@media (prefers-reduced-motion: no-preference) {
+  .con-rpgui .barra-vida .rpgui-progress-fill {
+    transition: width 0.5s ease-out;
+  }
+}
+
+.combate__mensaje--escribiendo::after {
+  content: '▌';
+  margin-left: 2px;
+  opacity: 0.8;
+}
+
+.combate__sonido {
+  min-height: 44px;
+}
+
+/* Visible solo para lectores de pantalla */
+.efectos__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+@media (max-width: 480px) {
+  .efecto--texto { font-size: 18px; }
+  .efecto--dano-rival,
+  .efecto--dano-jugador { font-size: 22px; }
+}

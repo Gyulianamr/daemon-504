@@ -1,4 +1,4 @@
-// Modelo Sequelize de la tabla sesiones: un token por inicio de sesión, con fecha de vencimiento.
+// La columna token almacena el jti del JWT, con fecha de vencimiento.
 import { DataTypes, Op } from 'sequelize';
 import { sequelize } from '../db/sequelize.js';
 
@@ -22,7 +22,7 @@ export async function buscarUsuarioId(token) {
   return sesion.usuarioId;
 }
 
-export const eliminar = (token) => Sesion.destroy({ where: { token } });
+export const eliminar = (token, usuarioId) => Sesion.destroy({ where: { token, usuarioId } });
 
 // Borra todas las sesiones vencidas (se llama al iniciar sesión para que la tabla no crezca sin fin).
 export const limpiarVencidas = () => Sesion.destroy({ where: { expiraEn: { [Op.lte]: new Date() } } });
