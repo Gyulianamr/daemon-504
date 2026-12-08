@@ -106,6 +106,37 @@ El build genera `frontend/dist/`. Las pruebas unitarias se ejecutan desde la ra�
 
 La validación integral de la renovación usó Chrome, Express y PostgreSQL 16 en una instancia local aislada. Cubrió registro, acceso con JWT, prólogo, exploración, combate, captura, inventario, compra, Crónicas y el epílogo persistido. Se preparó el estado previo al desafío final en los datos de prueba. Las suites de Node registraron 21 pruebas aprobadas y una omitida, correspondiente a Kong. Después, se comprobó por separado que Kong rechazaba peticiones sin clave, aplicaba CORS y cuota con una clave válida y rechazaba una ruta protegida sin JWT.
 
+## Estructura del repositorio
+
+```text
+backend/    API REST (Express 5). 14 archivos de rutas en src/routes (37 endpoints, incluida /api/salud), controladores, servicios con las reglas del juego, modelos y src/db con esquema.sql (19 tablas), semilla y migraciones
+frontend/   React 18 + Vite: pages, components, css, hooks, js y public/data (catálogo JSON de 21 especies)
+kong/       Gateway Kong declarativo: docker-compose.yml, kong.yml.plantilla, generar-config.ps1 y README.txt
+docs/       Evidencia por avance y entrega final (ver docs/README.md)
+Dockerfile, render.yaml   Despliegue del backend con Kong y del frontend estático en Render
+```
+
+La documentación por avance está en el [índice de docs](docs/README.md). El repositorio es <https://github.com/Gyulianamr/daemon-504>.
+
+### Scripts
+
+| Carpeta | Comando | Uso |
+|---|---|---|
+| `backend` | `npm run dev` | API con recarga automática en el puerto 3000 |
+| `backend` | `npm start` | API sin recarga automática |
+| `backend` | `npm run db:preparar` | Crea las tablas y carga el catálogo. Borra lo que haya |
+| `backend` | `npm run lint` | ESLint |
+| `backend` | `npm run pruebas` | Suite de pruebas contra la API en marcha. Requiere `DEMO_PASSWORD` y `NUEVO_PASSWORD` y una base preparada con `npm run db:preparar -- --con-demo`. **Sobrescribe `docs/avance5/resultados-pruebas.md` y `.json`**. Opción `--sin-limite` omite la prueba de límite de intentos |
+| `frontend` | `npm run dev` | Vite en `http://localhost:5173` |
+| `frontend` | `npm run build` | Build estático en `frontend/dist/` |
+| `frontend` | `npm run lint` | ESLint |
+
+### Pruebas
+
+- `node --test backend/pruebas/aventura-final.test.mjs backend/pruebas/seleccion-guardianes.test.mjs` desde la raíz ejecuta las pruebas unitarias. Las suites `jwt-integracion.test.mjs` y `custodio-integracion.test.mjs` requieren un PostgreSQL aislado, como se describe en [backend/README.md](backend/README.md).
+- `npm --prefix backend run pruebas` ejecuta las pruebas de seguridad y de la API contra el servidor encendido.
+- Los archivos `.http` de `backend/pruebas/` sirven para pruebas manuales con REST Client.
+
 ## Render y Supabase
 
 - Configura `JWT_SECRET` como secreto del servicio backend en Render. Genera el valor en un entorno privado con `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"` y guárdalo en el gestor de secretos. Conserva la misma clave entre reinicios. Cambiarla invalida los JWT emitidos.
