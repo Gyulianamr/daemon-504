@@ -10,3 +10,14 @@ kong/logs/
 .DS_Store
 .vscode/*
 !.vscode/extensions.json
+
+# Variables de entorno reales (los .env.example sí se versionan)
+.env.*
+!.env.example
+!.env.render.example
+
+# Registros y temporales
+logs/
+*.tmp
+*.bak
+Thumbs.db
