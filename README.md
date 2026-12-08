@@ -145,11 +145,10 @@ La documentación por avance está en el [índice de docs](docs/README.md). El r
 - Antes de publicar, rota el acceso previamente expuesto de `demo@daemon504.hn`. Un administrador autorizado debe confirmar la identidad por correo, actualizar solo su hash bcrypt con una contraseña aleatoria guardada en privado y revocar sus sesiones en la misma transacción. Revisa también `nuevo@daemon504.hn` si existe en producción con su contraseña histórica. Conserva los IDs y las filas de usuarios y personajes.
 - Si aparece una regresión, mantén las contraseñas rotadas y programa la reversión en una ventana de mantenimiento. Revoca todas las sesiones antes de volver a servir el backend anterior, porque éste acepta identificadores opacos que podrían seguir vigentes. Conserva las partidas y pide a los usuarios que vuelvan a entrar. Si también reviertes el frontend, esa versión vuelve a mostrar las credenciales demo históricas.
 
-### Defensa técnica
+### Puntos extra
 
-1. **Kong (+2).** Con el gateway local, pide `GET /api/salud` sin `apikey` y muestra el `401`. Repite con la clave del consumidor para ver `200`. En `GET /api/acceso/sesion`, demuestra `401` con solo la clave y `200` al añadir el JWT de un usuario que inició sesión. Muestra el preflight CORS para `Authorization` y `apikey`, el origen permitido y los encabezados de cuota. Kong configura 300 peticiones por minuto y 10.000 por hora para el consumidor del frontend, tanto localmente como en Render. Los jugadores que usan la misma API Key comparten la cuota. El consumidor local de demostración conserva 3 peticiones por minuto. Ante un 429, el frontend muestra la espera indicada en `Retry-After` si está disponible. Express mantiene su límite independiente para registro e inicio de sesión.
-2. **RPGUI (+3).** Abre el acceso, explora y ejecuta un turno. Enseña los marcos y botones de RPGUI en pantallas funcionales y cambia entre vista móvil y escritorio. La biblioteca se carga desde `frontend/public/vendor/rpgui`.
-3. **PokéAPI.** Abre la ficha de Flamix y muestra `GET /api/criaturas/1/ficha` en la red del navegador. Explica que el `fetch` externo se ejecuta en Express. La ficha traduce tipos y adapta estadísticas, altura, peso y habilidades de la referencia. El juego conserva sus estadísticas y progreso. Con caché disponible se reutiliza la ficha y, si la consulta externa falla sin caché, el endpoint devuelve `502`.
+- **Kong Gateway (+2 puntos).** Gestiona CORS, valida la clave del consumidor y limita las peticiones antes de reenviarlas a Express.
+- **RPGUI (+3 puntos).** Aporta marcos, botones y barras de vida al acceso, la exploración y el combate. La interfaz se adapta a escritorio y móvil.
 
 ## Integrantes
 

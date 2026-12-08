@@ -30,8 +30,8 @@ Los documentos de los avances 1 a 4 son evidencia de la fecha de cada entrega. P
 |---|---|
 | Aplicación funcional | Producción: [juego](https://daemon504-web.onrender.com) y [API](https://daemon504-api.onrender.com). Ejecución local en el [README de la raíz](../README.md) |
 | Repositorio | <https://github.com/Gyulianamr/daemon-504> |
-| Informe técnico | Pendiente de incorporar a esta carpeta como `docs/informe-final/` |
-| Demostración | Guía de defensa técnica en el [README de la raíz](../README.md#defensa-técnica). Pendiente de incorporar el guion de la exposición |
+| Informe técnico | [Informe final (.docx)](informe-final/DAEMON504_Informe_Final.docx) |
+| Puntos extra | [Kong Gateway y RPGUI](../README.md#puntos-extra) |
 
 ## Referencias técnicas
 
